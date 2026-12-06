@@ -23,7 +23,7 @@ When starting a session:
   - Never skip steps in research derivations; verify every step thoroughly.
   - Be explicit about scope when it matters physically (Hilbert space, locality class, fixed point vs. perturbed Hamiltonian).
   - Never cite or trust numbers/claims from `archive/Levin_Wen_QCA_SSE_note_zh.pdf` without independent verification; keep `archive/` originals untouched.
-  - **Exact BibTeX**: Every entry in `literature/bibliography.bib` must be verified against publisher or arXiv metadata—never write citation details from memory.
+  - **Exact BibTeX & DOI**: Every entry in `literature/bibliography.bib`—including authors, title, journal, volume, pages, year, and DOI—must be independently verified against publisher or arXiv metadata. Never write citations or DOIs from memory.
 - **Clean Git**: Use `git` to track meaningful research steps with clear messages. Keep third-party downloaded PDFs inside gitignored `literature/cache/`.
 
 ---
