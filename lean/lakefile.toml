@@ -1,0 +1,9 @@
+name = "ty_sign_free"
+version = "1.0.0"
+defaultTargets = ["TYSignFree"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "TYSignFree"
