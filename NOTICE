@@ -1,0 +1,7 @@
+Tambara-Yamagami String-Nets Are Sign Problem-Free
+Research release by Shen-Hao Xu, Yin-Kai Yu, and Zhong-Chao Wei, December 2026.
+
+Unless noted otherwise, the manuscript sources, C++17 cluster/worm stochastic
+series expansion solvers, Python verification scripts, Lean 4 formalization
+(lean/TYSignFree/), and web reader tools are released under the Apache License,
+Version 2.0 (see LICENSE).

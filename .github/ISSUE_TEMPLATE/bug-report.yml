@@ -1,0 +1,32 @@
+name: Bug or Build Issue
+description: Report a reproduction issue in the Lean 4 formalization, C++17 QMC solvers, LaTeX build, or web reader.
+title: "[Build / Verification]: "
+labels: ["verification"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Lean 4.20.0 formalization (lean/TYSignFree)
+        - C++17 cluster/worm SSE solvers & pytest suite (code/)
+        - LaTeX PDF compilation (paper/main.tex)
+        - HTML/Markdown exporter (scripts/export_paper.py)
+        - GitHub Pages deployment
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, compiler/Python/uv version, Lean/elan toolchain, or TeX Live distribution.
+      placeholder: "e.g., Ubuntu 24.04 on WSL2, Lean 4.20.0, g++ 13, Python 3.12, TeX Live 2026"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Command and full error output
+      render: shell
+    validations:
+      required: true

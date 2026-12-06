@@ -1,0 +1,39 @@
+name: Lean 4 Formalization Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - "verification/**"
+      - "scripts/check.sh"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - "verification/**"
+      - "scripts/check.sh"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-lean:
+    name: Build TYSignFree & Check Kernel Axioms
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean package and check axioms
+        run: |
+          bash scripts/check.sh > /tmp/axioms_out.txt
+          diff -u verification/axioms.txt /tmp/axioms_out.txt

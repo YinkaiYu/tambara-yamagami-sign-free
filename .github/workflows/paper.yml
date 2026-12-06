@@ -1,0 +1,59 @@
+name: Paper Build & Sync Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "paper/**"
+      - "scripts/export_paper.py"
+      - "scripts/paper_zh.py"
+      - ".github/workflows/paper.yml"
+  pull_request:
+    paths:
+      - "paper/**"
+      - "scripts/export_paper.py"
+      - "scripts/paper_zh.py"
+      - ".github/workflows/paper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    name: Compile LaTeX PDF & Check Export Sync
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify HTML, Markdown, citations, and links
+        run: python3 scripts/export_paper.py --check
+
+      - name: Compile LaTeX manuscript
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: paper
+          root_file: main.tex
+          compiler: latexmk
+          args: -pdf -bibtex -interaction=nonstopmode -halt-on-error
+
+      - name: Verify zero LaTeX or BibTeX undefined references
+        run: |
+          if grep -E "(Warning--)|(LaTeX Warning: Reference)|(LaTeX Warning: Citation)|(There were undefined references)" paper/main.log paper/main.blg; then
+            echo "::error::LaTeX or BibTeX warnings detected"
+            exit 1
+          fi
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error

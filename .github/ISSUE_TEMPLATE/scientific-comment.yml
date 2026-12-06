@@ -1,0 +1,34 @@
+name: Scientific Comment or Erratum
+description: Report a physics question, derivation clarification, citation check, or typographic fix in the manuscript.
+title: "[Manuscript]: "
+labels: ["manuscript"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reading the manuscript carefully. Please indicate the section, equation, or figure in `paper/main.tex` / `paper/SM.tex` (or the synchronized web edition).
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Manuscript edition inspected
+      options:
+        - PDF (paper/main.pdf)
+        - Online Bilingual Reader (paper/main.html)
+        - Markdown (paper/main.md)
+        - LaTeX source (paper/main.tex / paper/SM.tex)
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Section, figure, equation, or page reference
+      placeholder: "e.g., Eq. (2), Fig. 3b, Supplemental Material Sec. S4"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description of comment or correction
+      description: Explain the physics point, notation question, missing hypothesis, or citation correction.
+    validations:
+      required: true

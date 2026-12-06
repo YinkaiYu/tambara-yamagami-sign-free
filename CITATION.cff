@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript and repository if you use this work."
+type: software
+title: "Tambara–Yamagami String-Nets Are Sign Problem-Free"
+authors:
+  - family-names: Xu
+    given-names: Shen-Hao
+    orcid: "https://orcid.org/0009-0009-7186-9321"
+  - family-names: Yu
+    given-names: Yin-Kai
+    affiliation: "Institute of Physics, Chinese Academy of Sciences"
+    email: "yuyinkai@iphy.ac.cn"
+    orcid: "https://orcid.org/0009-0006-2589-2772"
+  - family-names: Wei
+    given-names: Zhong-Chao
+    email: "zcwei@thp.uni-koeln.de"
+    orcid: "https://orcid.org/0000-0002-1708-4306"
+version: 1.0.0
+date-released: 2026-12-06
+license: Apache-2.0
+repository-code: "https://github.com/YinkaiYu/tambara-yamagami-sign-free"
+url: "https://www.yykspace.com/tambara-yamagami-sign-free/"
