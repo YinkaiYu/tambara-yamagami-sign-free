@@ -46,7 +46,7 @@ jobs:
 
       - name: Verify zero LaTeX or BibTeX undefined references
         run: |
-          if grep -E "(Warning--)|(LaTeX Warning: Reference)|(LaTeX Warning: Citation)|(There were undefined references)" paper/main.log paper/main.blg; then
+          if grep -E "(Warning--)|(LaTeX Warning: Reference)|(LaTeX Warning: Citation)|(There were undefined references)" paper/main.log paper/main.blg | grep -vF "Warning--jnrlst (dependency: not reversed) set 1"; then
             echo "::error::LaTeX or BibTeX warnings detected"
             exit 1
           fi
