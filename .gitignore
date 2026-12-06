@@ -23,6 +23,11 @@ build/
 *.o
 *.obj
 code/**/*.exe
+code/ty_hpc/ty_projected_sse
+code/ty_hpc/ty_fullspace_sse
+
+# Lean 4 build cache
+lean/.lake/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -39,7 +44,7 @@ experiments/*/raw_data/
 *.pkl
 *.tmp
 
-# LaTeX / Typst build artifacts
+# LaTeX / Typst / REVTeX build artifacts
 *.aux
 *.bbl
 *.blg
@@ -49,6 +54,7 @@ experiments/*/raw_data/
 *.out
 *.synctex.gz
 *.toc
+paper/*Notes.bib
 
 # OS / Editor files
 .DS_Store
