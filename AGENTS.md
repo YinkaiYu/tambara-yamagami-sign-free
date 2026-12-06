@@ -8,7 +8,7 @@ Multiple AI agents (e.g., Antigravity, Codex, or any fresh session) will enter a
 
 ## 1. Quick Context Bootstrap
 When starting a session:
-1. Read [`STATE.md`](STATE.md) (current scientific picture, open directions, file map).
+1. Read [`STATE.md`](STATE.md) (current scientific picture, open questions, file map).
 2. Check `git log -n 5 --oneline` to see the latest changes.
 3. Open only the specific files in `notes/`, `literature/`, or `archive/` relevant to the current task.
 
@@ -18,10 +18,20 @@ When starting a session:
 
 - **Context First, Zero Bloat**: Put nontrivial derivations, counterexamples, or findings into `notes/` (not lost in ephemeral chat), and keep `STATE.md` short and up-to-date when conclusions or directions shift. Only commit established context, real results, and settled decisions—keep tentative brainstorming out of the repo so future sessions stay unboxed.
 - **Occam's Razor & Organic RSI (*如非必要，勿增实体*)**: The repo structure should fit the *current* research stage—never create empty scaffolding in advance. Add folders (e.g. `code/`, `paper/`) only when real code or drafts emerge, and merge, refactor, or prune files whenever the structure starts causing friction.
-- **Scientific Honesty**:
+- **Scientific & Academic Integrity**:
   - Clearly distinguish what is **proven/verified** from what is a **conjecture, working idea, or unverified claim**.
-  - Be explicit about scope when it matters physically (Hilbert space: full tensor-product vs. $A_v=1$ vs. flux-free subspace; locality class: FDLU vs. 2D/3D QCA vs. subspace QCA vs. MPO/SQC duality; fixed point vs. perturbed Hamiltonian).
-  - Never silently treat the unperturbed commuting-projector fixed point as solving the perturbed QMC problem.
-  - Keep `archive/` originals untouched; do not trust numbers or claims from `archive/Levin_Wen_QCA_SSE_note_zh.pdf` without independent verification.
-- **Physics-First Communication**: Be mathematically rigorous, yet **clear, direct, and accessible to a working physicist**. Lead with physical intuition and elementary derivations before formalism; avoid unnecessary defensive hedging or gratuitous abstraction.
-- **Clean Git**: Use `git` to track meaningful research steps with clear, informative commit messages (git history is our chronological log). Keep third-party downloaded PDFs inside gitignored `literature/cache/`.
+  - Never skip steps in research derivations; verify every step thoroughly.
+  - Be explicit about scope when it matters physically (Hilbert space, locality class, fixed point vs. perturbed Hamiltonian).
+  - Never cite or trust numbers/claims from `archive/Levin_Wen_QCA_SSE_note_zh.pdf` without independent verification; keep `archive/` originals untouched.
+  - **Exact BibTeX**: Every entry in `literature/bibliography.bib` must be verified against publisher or arXiv metadata—never write citation details from memory.
+- **Clean Git**: Use `git` to track meaningful research steps with clear messages. Keep third-party downloaded PDFs inside gitignored `literature/cache/`.
+
+---
+
+## 3. Physics-First Derivation & Writing Standards
+
+Apply these principles across research notes and especially when drafting papers or supplementary material:
+- **Reader-Friendly & Physics-First**: Write for broad working physicists, not a narrow math clique. Minimize obscure mathematical jargon, minimize newly introduced variables/notations (*如非必要，勿增实体*), and never coin internal abbreviations or unexplained shorthand that shift cognitive burden onto the reader.
+- **Smooth, Step-by-Step Logic**: Guide the reader patiently from start to finish with no logical jumps. Write supplementary material like clear lecture notes so others can follow and reproduce every detail.
+- **Self-Contained & Confident Prose**: Assume the reader has zero internal collaboration context. Write directly and confidently—no unnecessary defensive hedging that undersells the physics, and never include meta-sentences written merely to echo an author's prompt or preference.
+- **Avoid AIGC Prose Habits**: Avoid repetitive "not A, but B" (*不是……而是……*) constructions, excessive colons/semicolons, and laundry lists of piled-up buzzwords.

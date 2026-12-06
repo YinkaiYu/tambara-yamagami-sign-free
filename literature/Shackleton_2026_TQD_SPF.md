@@ -57,5 +57,5 @@ Shackleton leverages **Hen's refined SSE criterion** (Hen 2019–2021):
 
 - Note the exact mathematical nature of Shackleton's $\tilde{U}$:
   - It is **NOT** a tensor-product QCA on the full Hilbert space (it is highly non-local!).
-  - It **IS** a **diagonal subspace-restricted QCA (EC-sQCA)** on the flux-free gauge-invariant operator algebra: $\tilde{U}$ preserves locality of $A_v, B_p$, and diagonal gauge-invariant observables, AND because it is diagonal, its computational cost in SSE is **zero** (phases cancel identically without evaluating $\tilde{U}$)!
+  - Restricted to the flux-free gauge-invariant operator algebra, $\tilde{U}$ acts as a locality-preserving diagonal unitary: it preserves the locality of $A_v$, $B_p$, and diagonal gauge-invariant observables, and because it is diagonal, its computational cost in SSE is zero (phases cancel identically without evaluating $\tilde{U}$).
 - This clarifies why TQD works at zero runtime cost and sharpens the open question raised by Wei (2026-12-26): what other classes of efficiently computable, beyond-FDLU transformations can preserve locality and sign-freedom outside group-like TQDs?

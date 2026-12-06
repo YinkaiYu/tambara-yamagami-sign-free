@@ -28,6 +28,6 @@ Smith–Golan–Ringel define an **intrinsic sign problem** under **two specific
 ## 3. Classification Consequences
 
 - **Toric Code ($\mathbb{Z}_2^0$)**: $\theta = \{1, 1, 1, -1\} = \{1\} \cup \{1\} \cup \{1, -1\}$ $\to$ passes (and is stoquastic).
-- **Double Semion ($\mathbb{Z}_2^1$)**: $\theta = \{1, i, -i, 1\}$ $\to$ fails! Proves no FDLU makes Double Semion locally stoquastic (yet Shackleton 2026 proves it IS SSE-SPF via non-stoquastic diagonal EC-sQCA!).
+- **Double Semion ($\mathbb{Z}_2^1$)**: $\theta = \{1, i, -i, 1\}$ $\to$ fails! Proves no FDLU makes Double Semion locally stoquastic (yet Shackleton 2026 proves it is SSE sign-problem-free via a non-local diagonal unitary).
 - **All twisted $\mathbb{Z}_N^p$ ($p \neq 0$) string-nets**: Proven in Appendix D to fail the root-of-unity criterion (yet ALL are SSE-SPF via Shackleton 2026!).
 - **Non-Abelian theories**: Smith–Golan–Ringel check rank $\le 4$ UMTCs, Kitaev's 16-fold way, and $\mathrm{SU}(2)_k$ (up to $k=1000$) and conjecture that non-Abelian topological orders generically fail their criterion. Note, however, that untwisted non-Abelian Kitaev quantum doubles $\mathcal{D}(G)$ (e.g., $\mathcal{D}(S_3)$, rank 8, topological spins $\{1,1,1,1,1,-1,\omega,\omega^2\}$) *do* satisfy the root-of-unity criterion and are locally stoquastic in the standard group-element basis (and Shackleton 2026 further shows all twisted $\mathcal{D}^\omega(G)$ are SSE sign-problem-free).
