@@ -59,33 +59,6 @@
 \providecommand{\GL}{\operatorname{GL}}
 \providecommand{\dist}{\operatorname{dist}}
 
-% Pending HPC placeholders synchronized with main.tex (Round 2 ready)
-\providecommand{\pending}{\textnormal{\texttt{[HPC\_PENDING]}}}
-\providecommand{\hcmIsing}{\pending}
-\providecommand{\nuIsingNeg}{\pending}
-\providecommand{\betaNuIsingNeg}{\pending}
-\providecommand{\hcpZthree}{\pending}
-\providecommand{\nuZthreePos}{\pending}
-\providecommand{\betaNuZthreePos}{\pending}
-\providecommand{\hcmZthree}{\pending}
-\providecommand{\nuZthreeNeg}{\pending}
-\providecommand{\betaNuZthreeNeg}{\pending}
-\providecommand{\pwIsingCrit}{\pending}
-\providecommand{\pwIsingNeg}{\pending}
-\providecommand{\pwZthreePos}{\pending}
-\providecommand{\pwZthreeCrit}{\pending}
-\providecommand{\pwZthreeNeg}{\pending}
-\providecommand{\LfourParams}{\pending}
-\providecommand{\LfourPadmLow}{\pending}
-\providecommand{\LfourPadmHigh}{\pending}
-\providecommand{\LfourCrossT}{\pending}
-\providecommand{\LfourEnergy}{\pending}
-\providecommand{\LfourZedge}{\pending}
-\providecommand{\LfourBplaq}{\pending}
-\providecommand{\LfourCv}{\pending}
-\providecommand{\LfourPadm}{\pending}
-\providecommand{\LfourPallOdd}{\pending}
-
 \pdfbookmark[0]{Supplemental Material}{SM}
 \begin{center}
     \vspace{3em}
@@ -770,16 +743,26 @@ A_{\mathrm{all\text{-}del}} = \min\!\left(1,\, \ee^{-\Delta \int V}\, \frac{\mat
 \end{equation}
 \item \emph{Zero-order exact sector refresh.} At $n = 0$, sample a microscopic edge configuration $(x_0, z)$ uniformly from all $(d+1)^E$ product states and recompute the exact vertex outcome $q$ deterministically from $(x_0, z)$. Then sample a good-face character assignment $\eta \in \widehat{A}^G$ compatible with $z$: the diagonal element of $\prod_{p \in G}\Pi_{p,\eta_p}$ at $|z\rangle$ equals $d^{-|G|} \sum_{a : t(a)=0} \overline{\eta(a)} L_a(z)$, where $L_a(z)$ is the accumulated phase of the kernel shifts in \Eq{eq:S3_Up} that return to $z$. Because $a \mapsto L_a(z)$ is a 1D character on the translation kernel $\ker(t)$, orthogonality makes all compatible extensions $\eta \in \widehat{A}^G$ equiprobable; one compatible $\eta$ is found via linear congruences (Smith normal form) and shifted by a uniformly sampled element of the annihilator $\ker(t)^\perp \le \widehat{A}^G$. Averaging over $z$ gives exact proposal probability $m(x_0,\eta,q)/(d+1)^E$, so the Metropolis acceptance simplifies to $\min(1, \ee^{\beta\Delta(C - V(x_0))})$.
 \end{enumerate}
-To verify irreducibility across the entire positive support at finite couplings, observe that any all-odd history can transition to an all-even history via Move~3, successive kink-pair deletions in Move~1 empty every worldline to $n = 0$ without traversing zero-weight states, Move~4 reaches any nonempty zero-order fiber $(x_0, \eta, q)$, and reversing the pair insertions reaches an open neighborhood of any target flip-time configuration. When production runs rely primarily on local kink/defect updates and parallel tempering across $\beta$ or $K_v$ instead of zero-order global refreshes, ergodic mixing across topological or temporal-parity sectors must be checked separately. Note also the scope of our Round~1 solver implementations: while the analytical proof holds for every finite Abelian $A$ and $\epsilon = \pm 1$, the continuous-time full-space solver covers cyclic groups $d = 2, 3$ with $\epsilon = +1$ (tested against $3^{12}$ Ising and $4^{12}$ $\mathbb{Z}_3$ ED for both signs of $h$), the projected cluster solver supports arbitrary integer $d \ge 2$ via \Eq{eq:S4_twist_weights}, and $\epsilon = -1$ $\mathrm{SU}(2)_2$ is independently verified via the microscopic ED and 44th-order moment checks in Sec.~\ref{sec:S1}.
+To verify irreducibility across the entire positive support at finite couplings, observe that any all-odd history can transition to an all-even history via Move~3, successive kink-pair deletions in Move~1 empty every worldline to $n = 0$ without traversing zero-weight states, Move~4 reaches any nonempty zero-order fiber $(x_0, \eta, q)$, and reversing the pair insertions reaches an open neighborhood of any target flip-time configuration. When production runs rely primarily on local kink/defect updates and parallel tempering across $\beta$ or $K_v$ instead of zero-order global refreshes, ergodic mixing across topological or temporal-parity sectors is monitored explicitly (and verified directly via opposite-start two-seed audits below). Note also the scope of our companion C++17 implementations: while the analytical proof holds for every finite Abelian $A$ and $\epsilon = \pm 1$, the continuous-time full-space solver covers cyclic groups $d = 2, 3$ with $\epsilon = +1$ (tested against $3^{12}$ Ising and $4^{12}$ $\mathbb{Z}_3$ ED for both signs of $h$ across $T/J \in [0.4, 2.5]$, and scaled to $3^{48}$ and $4^{48}$ tori), the projected cluster solver supports arbitrary integer $d \ge 2$ via \Eq{eq:S4_twist_weights} for both signs of $h$, and $\epsilon = -1$ $\mathrm{SU}(2)_2$ is independently verified via the microscopic ED and 44th-order moment checks in Sec.~\ref{sec:S1}.
 
-\subsection{Full-space ED benchmarks, completed \texorpdfstring{$h > 0$}{h > 0} scaling, and prospective Round~2 HPC slots}
+\subsection{Full-space ED benchmarks, \texorpdfstring{$L = 4$}{L = 4} crossovers, and critical scaling for both signs of \texorpdfstring{$h$}{h}}
 
-Table~\ref{tab:S4_ed} presents the complete numerical $2\times 2$ full-space ED-versus-SSE benchmark dataset supporting \Fig{fig:benchmark} of the Main Text, while Tables~\ref{tab:S4_cluster_ed}--\ref{tab:S4_twists} separate the completed Round~1 $L = 2$ projected cluster ED checks and $L = 6, 8, 12, 16$ projected $h > 0$ Doubled Ising scaling fits (\Fig{fig:transitions}) from prospective Round~2 \pending{} targets ($L = 4$ full-space defect crossover at $(\beta,h,K_v) = \LfourParams$, $d = 2$ frustrated $h < 0$ scaling on $3 \mid L$, $d = 3$ finite-size shifts, and winding ratios).
+We now assemble the complete numerical verification and scaling datasets corresponding to Figs.~\ref{fig:benchmark}--\ref{fig:transitions} of the Main Text. Every simulation records $\langle\mathrm{sign}\rangle \equiv 1$ exactly, and all units are normalized to $J = 1$.
+
+\subsubsection*{Full-space $L = 2$ ED checks and $L = 4$ finite-$K_v$ defect crossovers}
+
+Table~\ref{tab:S4_ed} reports the high-statistics $2\times 2$ Doubled Ising ($3^{12} = 531{,}441$ states) full-space ED-versus-SSE benchmark points ($4{,}718{,}592$ accepted histories per point), confirming quantitative agreement within $1.76\sigma$ across all three parameter sets—including $(\beta, h, K_v) = (0.7, 0.21, 0.75)$ where $p_{\mathrm{adm}} = 0.018549(62)$ matches the exact ED vertex-valid fraction $0.01848937$ (so vertex-defect configurations contribute $98.15\%$ of the partition function). To extend full-space verification across temperature and non-TQD group order, parallel-tempered full-space SSE runs ($4$ replicas, $131{,}072$ sweeps over $64$ bins after $8{,}192$ thermalization sweeps) were compared against ED across eight temperatures $T/J \in \{0.4, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5\}$ and six observables ($\langle H\rangle/N_p$, $C_V/N_p$, $\langle B_p\rangle$, $\langle B_p^{\mathrm{ab}}\rangle$, $\langle Q_v\rangle$, and $\langle (-1)^{x_e}\rangle$, yielding $48$ independent comparisons per model):
+\begin{itemize}
+\item For $d = 2$ Doubled Ising ($3^{12}$ states) at $K_v = 0.75J$, $h = +0.12J$, all $48$ observable checks match ED within $\max|z| = 2.854$ (attained at $T = 0.6J$, where $C_V/N_p = 4.355(36)$ versus ED $4.253$, and $\langle Q_v\rangle = 0.8654(37)$ versus ED $0.8700$).
+\item For $d = 3$ $\mathrm{TY}(\mathbb{Z}_3,+1)$ ($4^{12} = 16{,}777{,}216$ states) at $K_v = 1.40J$, $h = -0.21J$, all $48$ observable checks match ED within $\max|z| = 2.587$ (attained at $T = 1.6J$, where $\langle B_p\rangle = 0.0125(6)$ versus ED $0.0140$, while at $T = 0.8J$ the specific heat peak $C_V/N_p = 3.389(36)$ matches ED $3.371$).
+\end{itemize}
+
+Beyond ED, Table~\ref{tab:S4_l4_crossover} summarizes the full-space $L = 4$ finite-$K_v$ thermodynamics on $3^{48} \approx 7.98\times 10^{22}$ states ($d = 2$) and $4^{48} \approx 7.92\times 10^{28}$ states ($d = 3$), obtained with $24$ parallel-tempering replicas ($65{,}536$ measurement sweeps in $64$ bins after $16{,}384$ thermalization sweeps). Linearly interpolating the vertex-valid fraction $p_{\mathrm{adm}}(T_{\mathrm{def}}) = 0.5$ across adjacent grid temperatures yields the defect-proliferation crossover scales $T_{\mathrm{def}}/J = 0.463, 0.547, 0.697, 1.047$ at $K_v/J = 0.6, 1.0, 1.6, 3.0$ ($d = 2, h = 0.12J$). At large vertex stiffness ($K_v = 3.0J$), thermal fluctuations clearly resolve two separated thermodynamic scales: an infrared plaquette-flux peak $C_V/N_p = 0.931(13)$ near $T = 0.40J$ (where $p_{\mathrm{adm}} = 0.9998$ and $\langle Q_v\rangle = 1.0000$) and an ultraviolet Schottky vertex-defect peak $C_V/N_p = 1.992(21)$ at $T = 1.15J$ (where $p_{\mathrm{adm}} = 0.3024$ and $\langle Q_v\rangle = 0.9428(12)$). Decreasing $K_v$ lowers $T_{\mathrm{def}}$ until the two peaks coalesce into a single sharp maximum $C_V/N_p = 4.39(19)$ ($4.386(192)$) at $K_v = 0.6J, T = 0.55J$. Replacing $d = 2$ by $d = 3$ at $K_v = 1.0J, h = 0.12J$ enhances the Abelian label multiplicity of each vertex violation, further depressing $p_{\mathrm{adm}}$ to $0.8177$ at $T = 0.40J$ and $< 10^{-4}$ by $T = 0.65J$. Across $12$ low-temperature $L = 4$ parameter points spanning $K_v \in \{0.6, 1.0, 1.2, 1.6, 3.0\}$, $h \in \{-0.30, +0.12\}$, and $T \in \{0.30, 0.40, 0.55\}$, independent chains initialized from random microscopic labels versus the all-valid $x=0$ state maintain minimum replica-swap acceptance $\ge 0.540$ and agree across all $84$ observable checks within $\max|z| = 2.97$ ($2.972$ at $K_v = 1.0J, h = 0.12J, T = 0.55J$).
 
 \begin{table}[htbp]
-\caption{Full-space $2\times 2$ Doubled Ising ($3^{12} = 531{,}441$ states) benchmarks comparing exact diagonalization (ED) against positive SSE ($4{,}718{,}592$ accepted histories per point, $\langle\mathrm{sign}\rangle \equiv 1$, $J = 1$), alongside a prospective Round~2 $L = 4$ ($3^{48} \approx 7.98\times 10^{22}$ states) full-space finite-$K_v$ target at $(\beta, h, K_v) = \LfourParams$. Here $\langle H \rangle$ and $C_V$ are lattice totals while $\langle (-1)^{x_e} \rangle$ and $\langle B_p \rangle$ are per-edge / per-face averages (since \texttt{ty\_fullspace\_sse} outputs energy and heat capacity per face, prospective $L = 4$ entries will be multiplied by $N_p = 16$ to match total units). Across the three benchmark points, the maximum absolute pulls against ED are $1.7532$, $0.4600$, and $0.7858$; at $(0.7, 0.21, 0.75)$, $p_{\mathrm{adm}} = 0.018549(62)$ is the SSE estimate of the exact vertex-valid fraction $0.01848937$, and $p_{\mathrm{all\text{-}odd}}$ is the all-odd history fraction.}
+\caption{High-statistics $2\times 2$ full-space Doubled Ising ($3^{12} = 531{,}441$ states) benchmarks comparing exact diagonalization (ED) against positive SSE ($4{,}718{,}592$ accepted histories per point, $\langle\mathrm{sign}\rangle \equiv 1$, $J = 1$). Here $\langle H \rangle$ and $C_V$ are lattice totals while $\langle (-1)^{x_e} \rangle$ and $\langle B_p \rangle$ are per-edge / per-face averages. Across these three points, the maximum absolute pulls against ED are $1.7532$, $0.4600$, and $0.7858$; at $(0.7, 0.21, 0.75)$, $p_{\mathrm{adm}} = 0.018549(62)$ matches the exact vertex-valid fraction $0.01848937$, and $p_{\mathrm{all\text{-}odd}}$ is the all-odd history fraction.}
 \label{tab:S4_ed}
-{\scriptsize\setlength{\tabcolsep}{3pt}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}
 \begin{ruledtabular}
 \begin{tabular}{lccccccc}
 $(\beta, h, K_v)$ & Method & $\langle H \rangle$ & $\langle (-1)^{x_e} \rangle$ & $\langle B_p \rangle$ & $C_V$ & $p_{\mathrm{adm}}$ & $p_{\mathrm{all\text{-}odd}}$ \\
@@ -790,8 +773,26 @@ $(1.4, 0.11, 1.4)$  & ED  & $-13.236174$   & $0.253133$    & $0.540919$     & $9
                     & SSE & $-13.2357(10)$ & $0.25314(17)$ & $0.54091(18)$  & $9.7561(84)$  & $0.84400(16)$ & $0.040765(92)$ \\
 $(2.1, 0.12, 1.4)$  & ED  & $-14.817490$   & $0.306323$    & $0.797153$     & $3.903909$    & ---           & --- \\
                     & SSE & $-14.81703(58)$& $0.30626(18)$ & $0.79708(16)$  & $3.9049(57)$  & $0.994449(34)$& $0.14970(16)$ \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Full-space $L = 4$ finite-$K_v$ defect-crossover observables ($N_p = 16$, $3^{48}$ states for $d = 2$ and $4^{48}$ states for $d = 3$, $J = 1$). Peak values of $C_V/N_p$ across the sampled temperature grid ($T/J \in \{0.30, 0.40, 0.55, 0.70, 0.90, 1.15, 1.45, 1.80, 2.20, 2.80\}$ for $d = 2$; $\{0.40, 0.65, 0.90, 1.20, 1.60, 2.20\}$ for $d = 3$) distinguish the two-peak IR flux / UV Schottky regime at $K_v = 3.0J$ from the merged regime at $K_v = 0.6J$. Linearly interpolating $p_{\mathrm{adm}}(T_{\mathrm{def}}) = 0.5$ gives $T_{\mathrm{def}}/J = 0.463, 0.547, 0.697, 1.047$ at $K_v/J = 0.6, 1.0, 1.6, 3.0$ ($d = 2, h = 0.12J$).}
+\label{tab:S4_l4_crossover}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+$(d, K_v, h)$ & $T_{\mathrm{def}}/J$ & $T/J$ (selected) & $\langle H\rangle/N_p$ & $C_V/N_p$ & $\langle Q_v\rangle$ & $\langle B_p\rangle$ & $p_{\mathrm{adm}}$ \\
 \colrule
-$L = 4$ ($3^{48}$, Round 2) & SSE & \LfourEnergy & \LfourZedge & \LfourBplaq & \LfourCv & \LfourPadm & \LfourPallOdd \\
+$(2, 0.6, +0.12)$ & $0.463$ & $0.40$ / $0.55$ & $-2.0245(38)$ / $-1.2392(74)$ & $2.412(88)$ / $4.386(192)$ & $0.9892(6)$ / $0.7536(27)$ & $0.7094$ / $0.1850$ & $0.8400$ / $0.0358$ \\
+$(2, 1.0, +0.12)$ & $0.547$ & $0.40$ / $0.55$ & $-2.8581(20)$ / $-2.5389(57)$ & $1.177(20)$ / $3.677(51)$  & $0.9984(1)$ / $0.9562(12)$ & $0.7359$ / $0.5176$ & $0.9617$ / $0.4903$ \\
+$(2, 1.6, +0.12)$ & $0.697$ & $0.70$ / $0.90$ & $-3.6260(66)$ / $-3.0518(61)$ & $2.702(47)$ / $2.548(49)$  & $0.9610(12)$ / $0.8560(13)$ & $0.4626$ / $0.2224$ & $0.4913$ / $0.0450$ \\
+$(2, 3.0, +0.12)$ & $1.047$ & $0.40$ (IR) / $1.15$ (UV) & $-6.8687(13)$ / $-6.033(10)$ & $0.931(13)$ / $1.992(21)$ & $1.0000(0)$ / $0.9428(12)$ & $0.7426$ / $0.3175$ & $0.9998$ / $0.3024$ \\
+\colrule
+$(2, 0.6, -0.30)$ & $0.500$ & $0.40$ / $0.55$ & $-2.0942(25)$ / $-1.6861(87)$ & $1.414(34)$ / $4.111(67)$  & $0.9952(3)$ / $0.9101(23)$ & $0.7045$ / $0.3990$ & $0.9266$ / $0.2847$ \\
+$(2, 1.2, -0.30)$ & $0.655$ & $0.70$ / $0.90$ & $-2.8298(77)$ / $-2.3093(51)$ & $2.708(37)$ / $2.220(43)$  & $0.9401(14)$ / $0.8328(12)$ & $0.3995$ / $0.1848$ & $0.3460$ / $0.0253$ \\
+$(3, 1.0, +0.12)$ & $0.497$ & $0.40$ / $0.65$ & $-2.7401(45)$ / $-1.6143(25)$ & $2.705(92)$ / $2.303(36)$ & $0.9894(6)$ / $0.6849(10)$ & $0.6066$ / $0.0668$ & $0.8177$ / $0.0000$ \\
 \end{tabular}
 \end{ruledtabular}}
 \end{table}
@@ -810,43 +811,75 @@ $(8.0, 0.120)$ & $-0.99$ & $-0.91$ & $-0.43$ & $+1.19$ & $-1.10$ & $-1.11$ & $-1
 \end{ruledtabular}}
 \end{table}
 
+\subsubsection*{Projected $h > 0$ $(2+1)$D Ising condensation ($d = 2$ vs. $d = 3$) and frustrated $h < 0$ $(2+1)$D XY scaling}
+
+Following the $L = 2$ eight-twist cluster ED validation (Table~\ref{tab:S4_cluster_ed}), Table~\ref{tab:S4_scaling} gathers all finite-size critical scaling fits across both signs of $h$ and both group orders $d = 2, 3$ (\Fig{fig:transitions}). On the $h > 0$ Abelian-condensation side $\mathcal{Z}(\mathrm{TY}) \to \mathcal{D}(A)$, three independent datasets establish $(2+1)$D Ising criticality and exact bulk $d$-independence:
+\begin{enumerate}
+\item The $L = 6, 8, 12, 16$ ($\beta J = 2L$) Doubled Ising ($d = 2$) scan gives adjacent Binder crossings drifting systematically from $0.10569(9)$ at $(6,8)$ through $0.10520(6)$ at $(8,12)$ to $0.10499(5)$ at $(12,16)$, yielding $h_{c,+}/J = 0.10482(5)$, $\nu = 0.651(14)$, and separate $M^2(w=0)$ scaling $\beta_{\mathrm{mag}}/\nu = 0.516(6)$ with an $L^{-0.83}$ correction.
+\item A dedicated $124$-run comparative dataset across $L \in \{6, 9, 12, 15, 18\}$ ($\beta J = 2L$, $131{,}072$ to $32{,}768$ sweeps per size) fitted over the narrow critical window $h/J \in [0.1040, 0.1060]$ with $\omega = 0.83$ yields $h_{c,+}/J = 0.10478(6)$, $\nu = 0.615(17)$, $\beta_{\mathrm{mag}}/\nu = 0.515(7)$, $U_{\mathrm{FM}}^* = 0.3176(75)$ ($\chi^2/\mathrm{dof} = 24.06/19$) for $d = 2$, and $h_{c,+}/J = 0.10484(5)$, $\nu = 0.612(15)$, $\beta_{\mathrm{mag}}/\nu = 0.5073(26)$, $U_{\mathrm{FM}}^* = 0.3356(68)$ ($\chi^2/\mathrm{dof} = 13.40/19$) for $d = 3$. All three estimates of $h_{c,+}/J$ ($0.10482(5)$, $0.10478(6)$, and $0.10484(5)$) agree within one standard deviation, matching $(2+1)$D Ising exponents~\cite{Hasenbusch2010Ising3D} and confirming identical bulk $h_{c,+}$ across $d = 2$ and $d = 3$ while $U_{\mathrm{FM}}^*(d=3)$ shifts visibly relative to $d=2$ because of \Eq{eq:S4_twist_weights}.
+\end{enumerate}
+
+On the frustrated $h < 0$ wing, a $191$-run continuous-time KBD/BRD up-triangle interval-cluster dataset across commensurate lattices $L \in \{6, 9, 12, 15, 18, 24\}$ ($\beta J = 2L$, up to $131{,}072$ sweeps at $L=6$ and $16{,}384$ at $L=24$) resolves the $\sqrt{3}\times\sqrt{3}$ clock transition inside $\mathcal{D}(A)$ SET order. Including the leading $(2+1)$D XY irrelevant scaling correction $\omega = 0.789$~\cite{Hasenbusch2019XY} across our primary window $h/J \in [-0.312, -0.296]$ ($L = 6\text{--}24$) yields
+\begin{equation}
+h_{c,-}/J = -0.30251(54), \qquad \nu_{\mathrm{XY}} = 0.670(27), \qquad \frac{\beta_{\mathrm{clock}}}{\nu_{\mathrm{XY}}} = 0.528(5), \qquad U_K^* = 0.2515(89)
+\end{equation}
+with $\chi^2/\mathrm{dof} = 45.4/30$, matching $(2+1)$D XY universality ($\nu \approx 0.6717$, $\beta/\nu \approx 0.519$)~\cite{CampostriniHasenbuschPelissettoRossiVicari2001XY,Hasenbusch2019XY}. Fit-window and $L_{\min}$ systematics remain consistent within errors (Table~\ref{tab:S4_scaling}): dropping $L = 6$ ($L = 9\text{--}24$) gives $h_{c,-}/J = -0.30205(91)$, $\nu = 0.695(42)$ ($\chi^2/\mathrm{dof} = 38.1/24$), while narrowing the window to $[-0.308, -0.296]$ on $L = 6\text{--}24$ gives $h_{c,-}/J = -0.30277(67)$, $\nu = 0.674(33)$, $\beta_{\mathrm{clock}}/\nu = 0.526(4)$ ($\chi^2/\mathrm{dof} = 38.3/24$).
+
+To test the dangerous-irrelevant sixfold clock anisotropy of \Eq{eq:S4_clock_def} directly, high-statistics $L = 15, \beta J = 30$ clock-phase distributions ($12$ chains combining trajectory-averaged and initial-slice estimators, totaling $393{,}216$ samples per point) show an isotropic $U(1)$ ring at criticality $h = -0.3025J \approx h_{c,-}$ with $\langle \cos(6\theta_K)\rangle = -0.0063(11)$ ($25.2\%$ within $30^\circ \pm 7.5^\circ$ versus $24.4\%$ within $0^\circ \pm 7.5^\circ \pmod{60^\circ}$), whereas deep in the clock-ordered phase at $h = -0.50J$ clear sixfold modulation emerges: $\langle \cos(6\theta_K)\rangle = -0.0826(11)$, concentrating fraction $0.287$ ($28.7\%$) of samples inside $30^\circ \pm 7.5^\circ \pmod{60^\circ}$ versus $0.211$ ($21.1\%$) inside $0^\circ \pm 7.5^\circ \pmod{60^\circ}$ (\Fig{fig:transitions}\subref{b}).
+
 \begin{table}[htbp]
-\caption{Completed projected $h > 0$ Binder-cumulant ($U_4$) scaling fits ($L = 6, 8, 12, 16$, $\beta J = 2L$, transverse field $J/2 = 0.5$) for Doubled Ising ($d = 2$), together with prospective Round~2 \pending{} targets ($h < 0$ clock $U_K$ on $3 \mid L$, and finite-size shifts for $d = 3$ $\mathrm{TY}(\mathbb{Z}_3,+1)$, where analytically $h_{c,\pm}(d=3) = h_{c,\pm}(d=2)$). Quoted errors on $h > 0$ are purely statistical (adjacent crossings drift systematically from $0.10569(9)$ at $(6,8)$ to $0.10520(6)$ at $(8,12)$ and $0.10499(5)$ at $(12,16)$, indicating $\sim 10^{-4}$ finite-size systematics across fit choices). Note that $\beta_{\mathrm{mag}}/\nu$ is fitted separately from $M^2(w=0)$ at $h_c/J$ without an $L^{-\omega}$ correction (adding a correction term gives $0.544(18)$, while restricting to $L \ge 8$ gives $0.520(6)$).}
+\caption{Completed projected critical-scaling fits ($\beta J = 2L$, transverse field $J/2 = 0.5$) across $h > 0$ $(2+1)$D Ising condensation ($d = 2$ and $d = 3$) and $h < 0$ frustrated $(2+1)$D XY / $\sqrt{3}\times\sqrt{3}$ clock criticality ($3 \mid L$). For $L = 6,8,12,16$, $\beta_{\mathrm{mag}}/\nu$ is fitted separately from $M^2(w=0)$ at $h_c/J$ without an $L^{-\omega}$ term (adding one gives $0.544(18)$; $L \ge 8$ gives $0.520(6)$). For $L = 6\text{--}18$ ($h > 0$, fit window $[0.1040,0.1060]$, $\omega = 0.83$) and $L = 6\text{--}24$ ($h < 0$, $\omega = 0.789$), $h_c, \nu, \beta/\nu, U^*$ are extracted jointly with $1\sigma$ statistical errors.}
 \label{tab:S4_scaling}
-{\footnotesize\setlength{\tabcolsep}{3.5pt}
+{\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{ruledtabular}
-\begin{tabular}{lcccccc}
-Model \& Regime & Observable / Fit & $L_{\min}$ & $L^{-0.83}$ corr. & $h_c / J$ & $\nu$ & $\beta_{\mathrm{ord}}/\nu$ ($\chi^2/\mathrm{dof}$) \\
+\begin{tabular}{lccccccc}
+Model \& Regime & Observable / Window & $L$-range & $L^{-\omega}$ & $h_c / J$ & $\nu$ & $\beta_{\mathrm{ord}}/\nu$ & $\chi^2/\mathrm{dof}$ \\
 \colrule
-Doubled Ising ($h > 0$) & $U_4(w=0)$ (main) & $6$ & Yes & $0.10482(5)$ & $0.651(14)$ & $0.516(6)$ ($18.5/14$) \\
-Doubled Ising ($h > 0$) & $U_4(w=0)$ & $8$ & Yes & $0.10482(8)$ & $0.645(18)$ & $0.520(6)$ ($12.1/9$) \\
-Doubled Ising ($h > 0$) & $U_4(w=0)$ & $6$ & No  & $0.10518(2)$ & $0.641(13)$ & --- ($92.1/15$) \\
-Doubled Ising ($h > 0$) & $U_4(w=0)$ & $8$ & No  & $0.10508(2)$ & $0.636(17)$ & --- ($24.9/10$) \\
-Doubled Ising ($h > 0$) & $U_4(\text{all }w)$ & $6$ & Yes & $0.10474(5)$ & $0.651(18)$ & --- ($15.7/14$) \\
+Doubled Ising ($h > 0$) & $U_4(w=0)$ (main $L\text{--}16$) & $6,8,12,16$ & $0.83$ & $+0.10482(5)$ & $0.651(14)$ & $0.516(6)$ & $18.5/14$ \\
+Doubled Ising ($h > 0$) & $U_4(w=0)$ & $8,12,16$ & $0.83$ & $+0.10482(8)$ & $0.645(18)$ & $0.520(6)$ & $12.1/9$ \\
+Doubled Ising ($h > 0$) & $U_4(w=0)$ & $6,8,12,16$ & No  & $+0.10518(2)$ & $0.641(13)$ & --- & $92.1/15$ \\
+Doubled Ising ($h > 0$) & $U_4(\text{all }w)$ & $6,8,12,16$ & $0.83$ & $+0.10474(5)$ & $0.651(18)$ & --- & $15.7/14$ \\
 \colrule
-\multicolumn{7}{l}{Prospective Round~2 targets ($U_K$, $\beta_{\mathrm{clock}}/\nu$ use $3 \mid L$; identical bulk $h_{c,\pm}$ across $d \ge 2$):} \\
-Doubled Ising ($h < 0$) & Frustrated ($U_K$) & $6$ ($3 \mid L$) & Yes & \hcmIsing & \nuIsingNeg & \betaNuIsingNeg \\
-$\mathrm{TY}(\mathbb{Z}_3,+1)$ ($h > 0$) & Bond cluster ($U_4$) & $6$ & Yes & \hcpZthree & \nuZthreePos & \betaNuZthreePos \\
-$\mathrm{TY}(\mathbb{Z}_3,+1)$ ($h < 0$) & Frustrated ($U_K$) & $6$ ($3 \mid L$) & Yes & \hcmZthree & \nuZthreeNeg & \betaNuZthreeNeg \\
+Doubled Ising ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $6,9,12,15,18$ & $0.83$ & $+0.10478(6)$ & $0.615(17)$ & $0.515(7)$ & $24.06/19$ \\
+Doubled Ising ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $9,12,15,18$ & $0.83$ & $+0.10479(11)$ & $0.634(25)$ & $0.524(16)$ & $19.1/14$ \\
+Doubled Ising ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $6,9,12,15,18$ & No & $+0.10517(2)$ & $0.618(16)$ & $0.463(6)$ & $81.1/20$ \\
+$\mathrm{TY}(\mathbb{Z}_3,+1)$ ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $6,9,12,15,18$ & $0.83$ & $+0.10484(5)$ & $0.612(15)$ & $0.5073(26)$ & $13.40/19$ \\
+$\mathrm{TY}(\mathbb{Z}_3,+1)$ ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $9,12,15,18$ & $0.83$ & $+0.10487(10)$ & $0.624(22)$ & $0.5093(19)$ & $9.05/14$ \\
+$\mathrm{TY}(\mathbb{Z}_3,+1)$ ($h > 0$) & $U_{\mathrm{FM}}$ ($[0.1040,0.1060]$) & $6,9,12,15,18$ & No & $+0.10516(2)$ & $0.614(15)$ & $0.463(4)$ & $58.7/20$ \\
+\colrule
+Doubled Ising ($h < 0$) & $U_K$ ($[-0.312,-0.296]$, main) & $6\text{--}24$ ($3\mid L$) & $0.789$ & $-0.30251(54)$ & $0.670(27)$ & $0.528(5)$ & $45.4/30$ \\
+Doubled Ising ($h < 0$) & $U_K$ ($[-0.312,-0.296]$) & $9\text{--}24$ ($3\mid L$) & $0.789$ & $-0.30205(91)$ & $0.695(42)$ & $0.554(5)$ & $38.1/24$ \\
+Doubled Ising ($h < 0$) & $U_K$ ($[-0.308,-0.296]$) & $6\text{--}24$ ($3\mid L$) & $0.789$ & $-0.30277(67)$ & $0.674(33)$ & $0.526(4)$ & $38.3/24$ \\
+Doubled Ising ($h < 0$) & $U_K$ ($[-0.308,-0.296]$) & $9\text{--}24$ ($3\mid L$) & $0.789$ & $-0.30248(116)$ & $0.740(55)$ & $0.545(3)$ & $29.9/19$ \\
 \end{tabular}
 \end{ruledtabular}}
 \end{table}
 
+\subsubsection*{Eight spacetime twist weights and \texorpdfstring{$d = 2 \to d = 3$}{d=2 to d=3} winding reweighting}
+
+Table~\ref{tab:S4_twists} records the eight-twist sector weights at criticality ($h/J = 0.105$, $d = 2$) alongside rare winding measurements at $h/J = 0.12$ obtained via free-energy stepping ($P_2(w \neq 0) = 1.29(10)\times 10^{-6}$ at $L = 12$ and $1.41(17)\times 10^{-11}$ at $L = 16$). To test the exact $d = 2 \to d = 3$ reweighting identity~\eqref{eq:S4_P3_relation} directly across both phases, note that the solver exports the total zero-spatial-winding probability $P_{w=(0,0)}$ together with the conditional temporal-antiperiodic probability $P_{t=1 \mid w=0}$; hence the joint untwisted sector probability entering the denominator of \Eq{eq:S4_P3_relation} is reconstructed directly as
+\begin{equation}
+P_2(0,0,0) = P_{w=(0,0)}\bigl(1 - P_{t=1 \mid w=0}\bigr).
+\label{eq:S4_p2_000}
+\end{equation}
+On the $h > 0$ branch ($L \in \{6, 9, 12, 15, 18\}$), all $51$ matched $(L, h)$ pairs with nonzero winding signal confirm \Eq{eq:S4_P3_relation} with $\max|z_w| = 2.85$ ($2.854$) and root-mean-square pull $\mathrm{rms}\,z_w = 0.919$. On the frustrated $h < 0$ branch, $32$-replica parallel tempering ($\beta_{\min} = 1.0$ to $\beta = 2L$) across $24$ matched $(L, h)$ pairs ($L \in \{6, 9, 12\}$, $h/J \in [-0.45, -0.05]$) yields $\max|z_w| = 2.81$ ($\mathrm{rms}\,z_w = 1.25$) between independent $d = 3$ simulations and the reweighted $d = 2$ prediction (\Fig{fig:transitions}\subref{d}). Deep inside the $\mathcal{Z}(\mathrm{TY})$ topological phase at $L = 6, h = -0.05J$, the measured fractions $P_2(w \neq 0) = 0.6674(19)$ and $P_3(w \neq 0) = 0.6017(17)$ match the exact saturation limits $6/(d+7) = 2/3$ and $3/5$ within statistical errors ($z_w = +0.36$).
+
 \begin{table}[htbp]
-\caption{Sampled projected probabilities across the eight spacetime twist sectors $(w_x, w_y, t)$ at $h/J = 0.105$, $\beta J = 2L$ for Doubled Ising ($d = 2$), together with rare non-Abelian winding probabilities $P(w \neq 0)$ at $h/J = 0.12$ (via free-energy stepping anchored at $h/J = 0.106$; a direct run saw zero events in $24{,}576$ samples) and prospective Round~2 $h < 0$ / $d = 3$ winding targets obeying \Eq{eq:S4_P3_relation}.}
+\caption{Sampled projected probabilities across the eight spacetime twist sectors $(w_x, w_y, t)$ at $h/J = 0.105$, $\beta J = 2L$ for Doubled Ising ($d = 2$), together with rare non-Abelian winding probabilities $P_2(w \neq 0)$ at $h/J = 0.12$ (via free-energy stepping anchored at $h/J = 0.106$; a direct run saw zero events in $24{,}576$ samples) and summary metrics of the exact $d = 2 \to d = 3$ reweighting tests of \Eq{eq:S4_P3_relation} via \Eq{eq:S4_p2_000}.}
 \label{tab:S4_twists}
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{ruledtabular}
 \begin{tabular}{cccccc}
-$L$ & $P(0,0,0)$ & $P(1,0,0),\ P(0,1,0),\ P(1,1,0)$ & $P(0,0,1)$ & $P(w, t=1)$ for each nonzero $w$ & $P(w \neq 0)$ ($h/J = 0.12$) \\
+$L$ & $P(0,0,0)$ & $P(1,0,0),\ P(0,1,0),\ P(1,1,0)$ & $P(0,0,1)$ & $P(w, t=1)$ ($w \neq 0$) & $P_2(w \neq 0)$ ($h/J = 0.12$) \\
 \colrule
 $6$  & $0.3750(46)$ & $0.0907(18),\ 0.0891(19),\ 0.0886(22)$ & $0.1167(22)$ & $0.0792\text{--}0.0803$ & --- \\
 $8$  & $0.3818(54)$ & $0.0866(19),\ 0.0906(19),\ 0.0874(20)$ & $0.1158(22)$ & $0.0781\text{--}0.0806$ & --- \\
 $12$ & $0.3819(59)$ & $0.0842(19),\ 0.0886(20),\ 0.0849(20)$ & $0.1190(24)$ & $0.0782\text{--}0.0833$ & $1.29(10)\times 10^{-6}$ \\
 $16$ & $0.3870(58)$ & $0.0874(21),\ 0.0896(21),\ 0.0894(22)$ & $0.1145(23)$ & $0.0760\text{--}0.0785$ & $1.41(17)\times 10^{-11}$ \\
 \colrule
-\multicolumn{6}{l}{Prospective Round~2 Ising winding: $P_{\mathrm{Ising}}(w\neq 0)|_{h_{c,+}} = \pwIsingCrit$, $P_{\mathrm{Ising}}(w\neq 0)|_{h_{c,-}} = \pwIsingNeg$.} \\
-\multicolumn{6}{l}{Prospective Round~2 $\mathrm{TY}(\mathbb{Z}_3)$ winding: $P_{\mathbb{Z}_3}(w\neq 0)|_{h>0} = \pwZthreePos$, $P_{\mathbb{Z}_3}(w\neq 0)|_{h_{c,+}} = \pwZthreeCrit$, $P_{\mathbb{Z}_3}(w\neq 0)|_{h_{c,-}} = \pwZthreeNeg$.} \\
+\multicolumn{6}{l}{$d = 2 \to d = 3$ reweighting ($h > 0$, $51$ pairs across $L = 6\text{--}18$): $\max|z_w| = 2.85$, $\mathrm{rms}\,z_w = 0.919$.} \\
+\multicolumn{6}{l}{$d = 2 \to d = 3$ reweighting ($h < 0$, $24$ pairs via $32$-replica PT across $L = 6,9,12$): $\max|z_w| = 2.81$, $\mathrm{rms}\,z_w = 1.25$.} \\
+\multicolumn{6}{l}{Deep $\mathcal{Z}(\mathrm{TY})$ saturation ($L = 6, h = -0.05J$): $P_2(w\neq 0) = 0.6674(19) \approx 2/3$, $P_3(w\neq 0) = 0.6017(17) \approx 3/5$.} \\
 \end{tabular}
 \end{ruledtabular}}
 \end{table}
@@ -937,7 +970,7 @@ where $[u]_d \equiv u \bmod d \in \{0,\dots,d-1\}$. Both representatives are sym
 
 \subsection{Exhaustive 167-class audit and \texorpdfstring{$E_0 + 1$}{E0 + 1} finite-temperature breakdown}
 
-Solving the normalized bar-complex 3-cocycle equations via prime-power Smith normal form across $\mathbb{Z}_2$, $\mathbb{Z}_3$, $\mathbb{Z}_4$, $S_3$, $D_4$, $Q_8$, and $\mathbb{Z}_2^3$ covers $2+3+4+6+16+8+128 = 167$ cohomology classes, cross-checked against $70{,}401$ class/triple $L = 3$ triangulated torus operator-product comparisons. Writing $\zeta_m = \ee^{2\pi\ii/m}$ and $\omega_3 = \zeta_3$, Tables~\ref{tab:S5_audit1} and~\ref{tab:S5_audit2} evaluate all $167$ classes directly on the twisted regular representation $T_x T_y = \beta_a(x,y) T_{xy}$ using the normalized cocycle generators of \texttt{code/tqd\_holonomy/cohomology.py}, reading topological spins $\theta_\alpha$ as the scalar eigenphases of $T_a$ on each simple block and computing Gauss sums $\tau_n = \sum_\alpha d_\alpha^2 \theta_\alpha^n$. Equal spin multisets or Gauss sums alone do not uniquely identify a braided modular category. For the dihedral group $D_4 = \langle r,s \mid r^4 = s^2 = 1, srs = r^{-1}\rangle$ with cohomology class labels $(p,q,r) \in \mathbb{Z}_4 \times \mathbb{Z}_2^2$, summing over the six elements obeying $g^2 = 1$ (identity, half-turn, two even reflections, and two odd reflections) yields the closed-form check $\tau_2 = 8 \sum_{g^2 = 1} \omega(g,g,g) = 8\bigl[1 + (-1)^p + 2(-1)^q + 2(-1)^{q+r}\bigr]$, giving $\tau_2 = (32, 0, -32, 0)$ for $(q,r) = (0,0),(0,1),(1,0),(1,1)$ at each odd $p \in \{1,3\}$.
+Solving the normalized bar-complex 3-cocycle equations via prime-power Smith normal form across $\mathbb{Z}_2$, $\mathbb{Z}_3$, $\mathbb{Z}_4$, $S_3$, $D_4$, $Q_8$, and $\mathbb{Z}_2^3$ covers $2+3+4+6+16+8+128 = 167$ cohomology classes, cross-checked against $70{,}401$ class/triple $L = 3$ triangulated torus operator-product comparisons. Writing $\zeta_m = \ee^{2\pi\ii/m}$ and $\omega_3 = \zeta_3$, Tables~\ref{tab:S5_audit1} and~\ref{tab:S5_audit2} evaluate all $167$ classes directly on the twisted regular representation $T_x T_y = \beta_a(x,y) T_{xy}$ using the normalized cocycle generators of \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/code/tqd_holonomy/cohomology.py}{\texttt{cohomology.py}}~\cite{Shackleton2026TQD} (bar-complex convention $T_x T_y = \beta_a(x,y) T_{xy}$), reading topological spins $\theta_\alpha$ as the scalar eigenphases of $T_a$ on each simple block and computing Gauss sums $\tau_n = \sum_\alpha d_\alpha^2 \theta_\alpha^n$. Equal spin multisets or Gauss sums alone do not uniquely identify a braided modular category. For the dihedral group $D_4 = \langle r,s \mid r^4 = s^2 = 1, srs = r^{-1}\rangle$ with cohomology class labels $(p,q,r) \in \mathbb{Z}_4 \times \mathbb{Z}_2^2$, summing over the six elements obeying $g^2 = 1$ (identity, half-turn, two even reflections, and two odd reflections) yields the closed-form check $\tau_2 = 8 \sum_{g^2 = 1} \omega(g,g,g) = 8\bigl[1 + (-1)^p + 2(-1)^q + 2(-1)^{q+r}\bigr]$, giving $\tau_2 = (32, 0, -32, 0)$ for $(q,r) = (0,0),(0,1),(1,0),(1,1)$ at each odd $p \in \{1,3\}$.
 
 \begin{table}[htbp]
 \caption{Exhaustive cohomology audit across all $15$ classes of $\mathbb{Z}_2$, $\mathbb{Z}_3$, $\mathbb{Z}_4$, and $S_3$ in the \texttt{cohomology.py} bar-complex convention ($T_x T_y = \beta_a(x,y) T_{xy}$). All eight low-rank FDLU counterexamples analyzed in Ref.~\cite{Shackleton2026TQD} satisfy $\Phi_\omega \equiv +1$. In $(0,1)/(0,2)$ and $(1,1)/(1,2)$ of $S_3$, upper signs go together ($(0,1),(1,1)$ give $+6\sqrt{3}\,\ii$ and $\zeta_9^{1,4,7}$) and lower signs go together ($(0,2),(1,2)$ give $-6\sqrt{3}\,\ii$ and $\zeta_9^{-1,-4,-7}$).}
@@ -1116,43 +1149,43 @@ We separate these proven structural obstructions cleanly from open complexity qu
 \section{Index of Standalone Lean~4 Machine Verification and Physical Inputs}
 \label{sec:S7}
 
-All analytical proofs in Sections~\ref{sec:S1}--\ref{sec:S6} are self-contained without reference to external software. To eliminate algebraic sign or combinatorics errors in the core identities, we mechanized the algebraic backbone in standalone Lean~4 (\texttt{Lean~4.20.0}, \texttt{Lake~5.0.0}) under \texttt{lean/TYSignFree/}. A clean build runs $69$ public theorem axiom checks depending exclusively on Lean's standard kernel axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}; the finite $\mathbb{Z}_2^3$ kernel reductions depend only on \texttt{propext}), with zero custom axioms. To make the exact verification scope transparent, Table~\ref{tab:S7_lean} lists both the verified Lean declarations and the physical hypotheses supplied as inputs from the derivations in Secs.~\ref{sec:S1}--\ref{sec:S6}. Notice that this Lean package does \emph{not} formalize the microscopic Fibonacci plaquette witness, the general microscopic $\mathrm{TY}$ lattice construction, the $O(d^2 N)$ spanning-tree fiber-counting algorithm, or Monte Carlo cluster detailed balance.
+All analytical proofs in Sections~\ref{sec:S1}--\ref{sec:S6} are self-contained without reference to external software. To eliminate algebraic sign or combinatorics errors in the core identities, we mechanized the algebraic backbone in standalone Lean~4 (\texttt{Lean~4.20.0}, \texttt{Lake~5.0.0}) under \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/tree/main/lean/TYSignFree}{\texttt{lean/TYSignFree/}}. A clean build runs $69$ public theorem axiom checks in \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/VerifyAxioms.lean}{\texttt{VerifyAxioms.lean}} depending exclusively on Lean's standard kernel axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}; the finite $\mathbb{Z}_2^3$ kernel reductions depend only on \texttt{propext}), with zero custom axioms. To make the exact verification scope transparent, Table~\ref{tab:S7_lean} lists both the verified Lean declarations and the physical hypotheses supplied as inputs from the derivations in Secs.~\ref{sec:S1}--\ref{sec:S6}. Notice that this Lean package does \emph{not} formalize the microscopic Fibonacci plaquette witness, the general microscopic $\mathrm{TY}$ lattice construction, the $O(d^2 N)$ spanning-tree fiber-counting algorithm, or Monte Carlo cluster detailed balance.
 
 \begin{table}[htbp]
-\caption{Cross-reference index linking analytical arguments to standalone Lean~4 formalizations under \texttt{lean/TYSignFree/}, explicitly recording the physical inputs supplied to each formalized module.}
+\caption{Cross-reference index linking analytical arguments to the standalone Lean~4 formalizations under \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/tree/main/lean/TYSignFree}{\texttt{lean/TYSignFree/}}, explicitly recording the physical inputs supplied to each formalized module.}
 \label{tab:S7_lean}
 {\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{ruledtabular}
 \begin{tabular}{llll}
 Analytical Result & Physical / Algebraic Inputs & Lean~4 Module & Verified Identifiers \\
 \colrule
-Phase-quotient tactic & Commutative phase-group laws & \texttt{Algebra.lean} & \texttt{TY.GroupLike}, \texttt{TY.CommGroupLike}, \\
+Phase-quotient tactic & Commutative phase-group laws & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Algebra.lean}{\texttt{Algebra.lean}} & \texttt{TY.GroupLike}, \texttt{TY.CommGroupLike}, \\
  & & & \quad \texttt{TY.Phase.equal}, \texttt{phase} \\
-Closed walks \& rephasing & Edge transition weights on graph & \texttt{Walk.lean} & \texttt{TY.Walk}, \texttt{TY.Walk.weight\_reverse}, \\
+Closed walks \& rephasing & Edge transition weights on graph & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Walk.lean}{\texttt{Walk.lean}} & \texttt{TY.Walk}, \texttt{TY.Walk.weight\_reverse}, \\
  & & & \quad \texttt{TY.Walk.closed\_rephase} \\
-Hen's criterion \& $T^2$ no-go & Local-indistinguishability $c(O)$ & \texttt{NoGoAndHen.lean} & \texttt{TY.Walk.hen\_criterion}, \\
+Hen's criterion \& $T^2$ no-go & Local-indistinguishability $c(O)$ & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/NoGoAndHen.lean}{\texttt{NoGoAndHen.lean}} & \texttt{TY.Walk.hen\_criterion}, \\
 \quad (Thm.~\ref{thm:S2_hen}, Prop.~\ref{prop:S6_no_diag}) & \quad \& separating product states & & \quad \texttt{TY.diagonalization\_no\_go} \\
-Flip-word parity reduction & Commuting active involutions & \texttt{FlipWord.lean} & \texttt{TY.SSE.word\_by\_parity}, \\
+Flip-word parity reduction & Commuting active involutions & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/FlipWord.lean}{\texttt{FlipWord.lean}} & \texttt{TY.SSE.word\_by\_parity}, \\
 \quad ($W = \prod_p T_p$) & \quad \& connected honeycomb parity & & \quad \texttt{TY.SSE.selected\_even}, \texttt{TY.SSE.selected\_odd} \\
-Native 4-step walk, $\Tr(W)=+d$, & Four phases as input; & \texttt{TambaraYamagami.lean} & \texttt{TY.SSE.native\_four\_step}, \\
+Native 4-step walk, $\Tr(W)=+d$, & Four phases as input; & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TambaraYamagami.lean}{\texttt{TambaraYamagami.lean}} & \texttt{TY.SSE.native\_four\_step}, \\
 \quad permutation basis, word trace, & \quad center $(2d,c,2d)$, $b$-action, & & \quad \texttt{TY.SSE.all\_faces\_trace}, \\
 \quad \& nonsquare $\sqrt{d}$ separation & \quad fiber bounds $m_0=d^2$, $m_{w\neq 0}\le d$ & & \quad \texttt{TY.SSE.permutation\_blocks}, \\
  & & & \quad \texttt{TY.SSE.closed\_word\_trace}, \\
  & & & \quad \texttt{TY.SSE.nonsquare\_tqd\_dimension} \\
-3-cocycle slant identity, & Normalized 3-cocycle & \texttt{Cochains.lean} & \texttt{TY.Torus.slant\_identity}, \\
+3-cocycle slant identity, & Normalized 3-cocycle & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Cochains.lean}{\texttt{Cochains.lean}} & \texttt{TY.Torus.slant\_identity}, \\
 \quad cohomology inv., $\chi_{a,b}$ & \quad $\omega : G^3 \to \text{Abelian}$ & & \quad \texttt{TY.Torus.cohomology\_invariance}, \\
 \quad (Lem.~\ref{lem:S5_phi_props}) & & & \quad \texttt{TY.Torus.slant\_cocycle}, \\
  & & & \quad \texttt{TY.Torus.character\_mul}, \texttt{TY.Torus.regular\_iff} \\
-Character orthogonality & Finite subgroup & \texttt{Character.lean} & \texttt{TY.Torus.shift\_permutation}, \\
+Character orthogonality & Finite subgroup & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Character.lean}{\texttt{Character.lean}} & \texttt{TY.Torus.shift\_permutation}, \\
  & & & \quad \texttt{TY.Torus.character\_orthogonality} \\
-Global Torus Holonomy Thm. & State-sum GSD $\times |G|$ as & \texttt{TorusHolonomy.lean} & \texttt{TY.Torus.torus\_trace\_count}, \\
+Global Torus Holonomy Thm. & State-sum GSD $\times |G|$ as & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TorusHolonomy.lean}{\texttt{TorusHolonomy.lean}} & \texttt{TY.Torus.torus\_trace\_count}, \\
 \quad (Thm.~\ref{thm:S5_holonomy}) & \quad hypotheses for \texttt{gsd\_comparison} & & \quad \texttt{TY.Torus.sharp\_equivalence}, \\
  & & & \quad \texttt{TY.Torus.gsd\_comparison} \\
-Exhaustive $\mathbb{Z}_2^3$ Type-III & Explicit \texttt{Fin 2} coords \& cofactor $\det$ & \texttt{TypeIII.lean} & \texttt{TY.Torus.TypeIII.determinant\_phase}, \\
+Exhaustive $\mathbb{Z}_2^3$ Type-III & Explicit \texttt{Fin 2} coords \& cofactor $\det$ & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TypeIII.lean}{\texttt{TypeIII.lean}} & \texttt{TY.Torus.TypeIII.determinant\_phase}, \\
 \quad audit ($168/512$, $\mathrm{GSD}=22$) & & & \quad \texttt{TY.Torus.TypeIII.negative\_triples}, \\
  & & & \quad \texttt{TY.Torus.TypeIII.anomalous\_pairs}, \\
  & & & \quad \texttt{TY.Torus.TypeIII.torus\_gsd} \\
-Axiom-cleanliness audit & All $69$ public theorem checks & \texttt{VerifyAxioms.lean} & \texttt{\#print axioms} checks (standard only) \\
+Axiom-cleanliness audit & All $69$ public theorem checks & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/VerifyAxioms.lean}{\texttt{VerifyAxioms.lean}} & \texttt{\#print axioms} checks (standard only) \\
 \end{tabular}
 \end{ruledtabular}}
 \end{table}
