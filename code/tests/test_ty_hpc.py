@@ -6,6 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -278,6 +279,7 @@ def test_ising_ranks(binaries, ising):
     # their zero ranks. Canonical eta=0 on bad faces, 0 on active, 1 on inactive.
     sectors = {(q, x) for q, mask, x in fibers}
     good = {int(q): int(g) for q, g in zip(ising.q, ising.good)}
+    boundaries = [sum(1 << e for e in rim) for rim, _ in ising.lat.faces]
     rows, exact = [], []
     for q, x in sorted(sectors):
         g = good[q]
@@ -285,7 +287,14 @@ def test_ising_ranks(binaries, ising):
         for inactive in itertools.product(range(2), repeat=len(choices)):
             exc = sum(i << p for p, i in zip(choices, inactive))
             rows.append((little_endian(x, 12), little_endian(exc, 4), little_endian(q, 8)))
-            exact.append(fibers[q, g ^ exc, x])
+            active = g ^ exc
+            rank = fibers[q, active, x]
+            exact.append(rank)
+            # A kink pair spanning the time origin changes the initial grade.
+            # Check its unchanged trace against the microscopic fibers.
+            for p in choices:
+                if active >> p & 1:
+                    assert fibers.get((q, active, x ^ boundaries[p]), 0) == rank
     assert sum(exact) == ising.dimension
     assert set(holonomy.values()) == {2}
     assert probe(binaries["ty_fullspace_sse"], 2, rows) == exact
@@ -452,5 +461,45 @@ def test_z3_fullspace_ed(binaries, z3_blocks, h):
     sample = run(binaries["ty_fullspace_sse"], L=2, d=3, h=h, beta=beta, Kv=K, replicas=4,
                  therm=4096, sweeps=131072, bins=64, seed=261206)
     compare(sample, exact)
+
+
+@pytest.mark.parametrize("replicas,init", [(1, "random"), (5, "valid")])
+def test_fullspace_power_ladder(binaries, replicas, init):
+    row = run(binaries["ty_fullspace_sse"], L=2, d=3, beta=0.9, replicas=replicas,
+              pt_power=1.5, init=init, therm=16, sweeps=256, bins=8, seed=13)
+    betas = 0.9*np.linspace(0, 1, replicas)**1.5 if replicas > 1 else [0.9]
+    np.testing.assert_allclose(row["pt_betas"], betas)
+    assert row["init"] == init and row["pt_power"] == 1.5
+    links = {k for k in row if k.startswith("pt_swap_rate_") and not k.endswith("_se")}
+    assert links == {f"pt_swap_rate_{r}_{r+1}" for r in range(replicas-1)}
+    assert all(0 < row[k] <= 1 for k in links)
+    assert row["kinks_per_face"] == pytest.approx(0.9*(row["Bp_mean"]-row["Bp_ab_mean"]/2))
+    assert 0 <= row["p_edge_neighborhood_no_kinks"] <= row["p_face_no_kinks"] <= 1
+
+
+@pytest.mark.parametrize("K,h,beta", [(3.0, 0.12, 2.0), (0.6, -0.30, 3.333),
+                                      (1.6, 0.12, 3.333)])
+def test_fullspace_L4_defect_mixing(binaries, K, h, beta):
+    def chain(seed, init):
+        start = time.perf_counter()
+        row = run(binaries["ty_fullspace_sse"], L=4, d=2, Kv=K, h=h, beta=beta,
+                  replicas=24, pt_power=1, therm=16384, sweeps=65536, bins=64,
+                  seed=seed, init=init)
+        print(f"seed {seed}, {time.perf_counter()-start:.3f} s, "
+              f"kinks/face {row['kinks_per_face']:.5f}, kink-free fractions "
+              f"face {row['p_face_no_kinks']:.5f}, edge neighborhood "
+              f"{row['p_edge_neighborhood_no_kinks']:.5f}")
+        return row
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a, b = pool.map(chain, (11, 29), ("random", "valid"))
+    for row in (a, b):
+        assert 0 < row["p_all_valid"] < 1
+    names = ("E_per_face", "Cv_per_face", "Qv_mean", "p_all_valid", "Bp_mean", "sign_x_mean")
+    errors = [np.hypot(a[k+"_se"], b[k+"_se"]) for k in names]
+    assert all(se > 0 for se in errors)
+    pulls = {k: (a[k]-b[k])/se for k, se in zip(names, errors)}
+    print("seed 11 vs 29", {k: round(z, 3) for k, z in pulls.items()})
+    assert max(map(abs, pulls.values())) <= 2.5, pulls
 
 
