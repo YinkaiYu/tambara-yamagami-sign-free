@@ -21,8 +21,8 @@ from ty_hpc.build import build, HERE
 
 
 @pytest.fixture(scope="module")
-def binaries():
-    return build()
+def binaries(tmp_path_factory):
+    return build(tmp_path_factory.mktemp("ty_hpc"))
 
 
 def run(exe, **kwargs):
@@ -56,6 +56,7 @@ def projected_replicates(exe, exact, seed, **settings):
         pooled[k] = np.mean([r[k] for r in rows])
         pooled[k + "_se"] = np.linalg.norm([r[k + "_se"] for r in rows])/len(rows)
     compare(pooled, exact)
+    return rows
 
 
 def bonds(L):
@@ -122,7 +123,7 @@ def test_signed_graph_cycles():
         }
     }
     """
-    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / ("cycles.exe" if os.name == "nt" else "cycles")
         subprocess.run([os.environ.get("CXX", "g++"), "-O3", "-std=c++17", "-I", str(HERE),
                         "-x", "c++", "-", "-o", exe], input=check, text=True, check=True)
@@ -162,7 +163,7 @@ def dual_spectra(L, h):
     return spectra
 
 
-def dual_exact(L, beta, h, d, fixed=None):
+def dual_exact(L, beta, h, d, fixed=None, fixed_time=None):
     N = L**2
     partition = np.zeros((4, 2))
     e = e2 = signed = 0.
@@ -171,6 +172,8 @@ def dual_exact(L, beta, h, d, fixed=None):
         if fixed is not None and w != fixed:
             continue
         for t in (0, 1):
+            if fixed_time is not None and t != fixed_time:
+                continue
             weights = np.exp(-beta*E) * parity**t * (d*d if (w, t) == (0, 0) else d) / 2
             partition[w, t] += weights.sum()
             e += E @ weights
@@ -203,10 +206,38 @@ def test_projected_ed(binaries, d, h):
                          beta=beta, h=h, d=d, therm=2048, sweeps=65536, bins=32)
 
 
+@pytest.mark.parametrize("d", [2, 3])
+def test_projected_tempering_ed(binaries, d):
+    beta = 3.6
+    exact, _ = dual_exact(3, beta, -0.32, d)
+    for key in ("P_w00", "P_t1_given_w0"):
+        exact["sampled_" + key] = exact[key]
+    rows = projected_replicates(binaries["ty_projected_sse"], exact, 20261206, L=3, d=d,
+                                beta=beta, h=-0.32, pt_replicas=6, pt_beta_min=1.2,
+                                therm=1024, sweeps=16384, bins=32)
+    for row in rows:
+        rates = [row[f"pt_swap_rate_{r}_{r+1}"] for r in range(5)]
+        assert all(0 < rate < 1 for rate in rates)
+        assert row["pt_swap_rate"] == pytest.approx(np.mean(rates))
+
+
+@pytest.mark.parametrize("space,time", [(0, 0), (0, 1), (None, 1)])
+def test_projected_fixed_time_ed(binaries, space, time):
+    exact, _ = dual_exact(3, 3.6, -0.32, 2, fixed=space, fixed_time=time)
+    opts = {} if space is None else dict(fixed_space=space)
+    rows = projected_replicates(binaries["ty_projected_sse"], exact, 20261206, L=3, d=2,
+                                beta=3.6, h=-0.32, fixed_time=time, therm=2048,
+                                sweeps=65536, bins=32, **opts)
+    for row in rows:
+        assert row["P_t1"] == pytest.approx(time)
+        if space == 0:
+            assert row["P_w00"] == 1
+
+
 @pytest.mark.parametrize("space", [0, 2])
 def test_fixed_space_and_initial_slice(binaries, space):
     exe = binaries["ty_projected_sse"]
-    with tempfile.TemporaryDirectory(dir=HERE) as tmp:
+    with tempfile.TemporaryDirectory() as tmp:
         csv = Path(tmp) / "clock.csv"
         opts = dict(dump_clock=csv) if space == 0 else {}
         result = run(exe, L=3, h=-0.25, beta=2.25, d=3, fixed_space=space, slice="initial",

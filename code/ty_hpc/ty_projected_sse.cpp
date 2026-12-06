@@ -9,10 +9,12 @@ struct Segment { double start; int node, spin; };
 struct Sampler {
     enum Column {
         energy, heat_moment, density, plaquette, w00, w10, w01, w11, time_one, time_one_w0,
-        fm2, fm4, clock2, clock4, clock_re6, clock_angle, clock_abs, sampled_w0
+        fm2, fm4, clock2, clock4, clock_re6, clock_angle, clock_abs, sampled_w0,
+        sampled_time_one_w0, first_swap_rate
     };
     const Options &o;
-    int L,N,fixed,twist;
+    const double beta;
+    int L,N,fixed_space,fixed_time,twist;
     bool initial_slice;
     Random rng;
     Graph graph;
@@ -24,13 +26,16 @@ struct Sampler {
     vector<Cut> flips, cuts;
     std::array<double,8> seam_prob{};
     std::ofstream clock_file;
-    Sampler(const Options &opt) : o(opt), L(o.L), N(L*L), fixed(o.integer("fixed-space",-1)),
-        twist(std::max(0,fixed)), initial_slice(o.get("slice","average")=="initial"),
-        rng(o.seed), incident(N), initial(N), sub(N), lines(N) {
-        require(fixed>=-1 && fixed<=3, "--fixed-space must be 0..3 or -1");
+    Sampler(const Options &opt, double beta_slot, uint64_t seed, bool target) :
+        o(opt), beta(beta_slot), L(o.L), N(L*L), fixed_space(o.integer("fixed-space",-1)),
+        fixed_time(o.integer("fixed-time",-1)), twist(0), initial_slice(o.get("slice","average")=="initial"),
+        rng(seed), incident(N), initial(N), sub(N), lines(N) {
+        require(fixed_space>=-1 && fixed_space<=3, "--fixed-space must be 0..3 or -1");
+        require(fixed_time>=-1 && fixed_time<=1, "--fixed-time must be 0, 1 or -1");
+        twist=std::max(0,fixed_space) | (std::max(0,fixed_time)<<2);
         require(initial_slice || o.get("slice","average")=="average","--slice must be initial or average");
-        if (o.args.count("dump-clock")) {
-            require(L%3==0 && fixed<=0, "clock dump requires commensurate L and access to w=0");
+        if (target && o.args.count("dump-clock")) {
+            require(L%3==0 && fixed_space<=0, "clock dump requires commensurate L and access to w=0");
             require(o.get("out","") != o.args.at("dump-clock"),"clock and summary require different paths");
             clock_file.open(o.args.at("dump-clock"));
             require(clock_file.good(),"cannot open --dump-clock");
@@ -58,11 +63,42 @@ struct Sampler {
             triangles.push_back(ids);
         }
         assert(std::count(used.begin(),used.end(),1)==int(edges.size()));
+        if (o.h<0) {
+            for (int i=0;i<N;++i)
+                initial[i]=L%3==0 ? sub[i]!=0 : ((i%L+i/L)&1);
+            if (L%3!=0) for (int i=0;i<N;++i) {
+                int local=0;
+                for (int e:incident[i]) local+=bond(edges[e],initial);
+                if (local>0) initial[i]^=1; // Delta E = -2 |h| local.
+            }
+        }
+        // Antiperiodic time requires odd kink parity on every worldline.
+        if (fixed_time==1) for (int i=0;i<N;++i)
+            flips.push_back({(i+0.5)/N,i,true});
+    }
+
+    bool allowed(int sector) const {
+        return (fixed_space<0 || (sector&3)==fixed_space) &&
+               (fixed_time<0 || (sector>>2)==fixed_time);
+    }
+    int bond(const Edge &e, const vector<int> &spin) const {
+        return 1-2*(spin[e.a]^spin[e.b]^parity(twist&e.seam));
+    }
+    double integrated_bonds() const {
+        auto spin=initial;
+        double z=0;
+        for (const auto &e:edges) z+=bond(e,spin);
+        for (const auto &f:flips) {
+            // A kink reverses its six signed bonds for the remaining time 1-u.
+            for (int e:incident[f.site]) z-=2*(1-f.time)*bond(edges[e],spin);
+            spin[f.site]^=1;
+        }
+        return z;
     }
 
     void cut_lines() {
         cuts=flips;
-        auto next=[&]() {return -std::log1p(-rng.unit())/(o.beta*ty::gamma*N);};
+        auto next=[&]() {return -std::log1p(-rng.unit())/(beta*ty::gamma*N);};
         for (double t=next(); t<1; t+=next())
             cuts.push_back({t,rng.index(N),false});
         std::sort(cuts.begin(),cuts.end(),[](const Cut &a,const Cut &b){return a.time<b.time;});
@@ -105,10 +141,10 @@ struct Sampler {
         for (int t=0;t<8;++t) {
             int toggle=(t^twist)>>2;
             double log_w=-std::numeric_limits<double>::infinity();
-            if ((!toggle || can_toggle) && (fixed<0 || (t&3)==fixed)) {
+            if ((!toggle || can_toggle) && allowed(t)) {
                 double z=0;
                 for (int k=0;k<4;++k) z+=(1-2*parity(t&k))*signed_time[toggle][k];
-                log_w=o.beta*o.h*z+(t==0 ? std::log(double(o.d)) : 0.);
+                log_w=beta*o.h*z+(t==0 ? std::log(double(o.d)) : 0.);
             }
             seam_prob[t]=log_w; largest=std::max(largest,log_w);
         }
@@ -139,7 +175,7 @@ struct Sampler {
                     seg[j]=line[pos[j]];
                     if (pos[j]+1<line.size()) stop=std::min(stop,line[pos[j]+1].start);
                 }
-                double dt=o.beta*(stop-start);
+                double dt=beta*(stop-start);
                 int satisfied[3], count=0;
                 for (int j=0;j<3;++j) {
                     int k=(j+1)%3, seam=edges[tri[j]].seam;
@@ -172,7 +208,7 @@ struct Sampler {
         std::array<uint64_t,8> cumulative{};
         uint64_t total=0;
         for (int t=0;t<8;++t) {
-            if ((fixed<0 || (t&3)==fixed) && graph.allowed(t)) total+=t==0 ? o.d : 1;
+            if (allowed(t) && graph.allowed(t)) total+=t==0 ? o.d : 1;
             cumulative[t]=total;
         }
         twist=std::upper_bound(cumulative.begin(),cumulative.end(),rng.below(total))-cumulative.begin();
@@ -202,38 +238,34 @@ struct Sampler {
         double re6=re3*re3-im3*im3;
         return {{m*m,m*m*m*m,r2,r2*r2,re6,r2 ? re6/(r2*r2*r2) : 0.,std::sqrt(r2),re}};
     }
-    vector<double> sample(int sweep) {
-        step();
-        auto spin=initial;
-        auto bond=[&](const Edge &e){return 1-2*(spin[e.a]^spin[e.b]^parity(twist&e.seam));};
-        double z=0;
-        for (const auto &e:edges) z+=bond(e);
-        std::array<int,3> s{};
-        for (int i=0;i<N;++i) s[sub[i]]+=1-2*spin[i];
+    vector<double> sample(int sweep, double z) {
         int w=twist&3, t=twist>>2;
         std::array<double,7> avg{};
-        if (!w && clock_file.is_open())
-            clock_file<<sweep<<",0,"<<t<<','<<moments(s)[7]<<','<<std::sqrt(3.)*(s[1]-s[2])/(2*N)<<'\n';
-        auto accumulate=[&](double dt) {
-            if (w) return;
-            auto v=moments(s);
-            for (size_t j=0;j<avg.size();++j) avg[j]+=dt*v[j];
-        };
-        if (initial_slice) accumulate(1);
-        double prev=0;
-        for (auto &f:flips) {
-            if (!initial_slice) accumulate(f.time-prev);
-            prev=f.time;
-            // After this kink each incident bond changes sign for the remaining (1-u).
-            for (int e:incident[f.site]) z-=2*(1-f.time)*bond(edges[e]);
-            s[sub[f.site]]-=2*(1-2*spin[f.site]); spin[f.site]^=1;
+        if (!w) {
+            std::array<int,3> s{};
+            for (int i=0;i<N;++i) s[sub[i]]+=1-2*initial[i];
+            if (clock_file.is_open())
+                clock_file<<sweep<<",0,"<<t<<','<<moments(s)[7]<<','<<std::sqrt(3.)*(s[1]-s[2])/(2*N)<<'\n';
+            auto accumulate=[&](double dt) {
+                auto v=moments(s);
+                for (size_t j=0;j<avg.size();++j) avg[j]+=dt*v[j];
+            };
+            double prev=0;
+            if (!initial_slice) {
+                auto spin=initial;
+                for (const auto &f:flips) {
+                    accumulate(f.time-prev);
+                    prev=f.time;
+                    s[sub[f.site]]-=2*(1-2*spin[f.site]); spin[f.site]^=1;
+                }
+            }
+            accumulate(1-prev);
         }
-        if (!initial_slice) accumulate(1-prev);
-        double n=double(flips.size()), B=0.5+n/(o.beta*N);
+        double n=double(flips.size()), B=0.5+n/(beta*N);
         double E=-B*N-o.h*z;
         // Conditional seam probabilities at the cut heat bath average over
         // rare seam draws. Use the actual w=0 sample count for spin moments.
-        vector<double> v={E,o.beta*o.beta*E*E-n,(1-z/(3*N))/2,B};
+        vector<double> v={E,beta*beta*E*E-n,(1-z/(3*N))/2,B};
         for (int a=0;a<4;++a) v.push_back(seam_prob[a]+seam_prob[a+4]);
         v.push_back(std::accumulate(seam_prob.begin()+4,seam_prob.end(),0.));
         v.push_back(seam_prob[4]);
@@ -244,7 +276,7 @@ struct Sampler {
     Stats estimate(const vector<double> &v) const {
         double p=v[sampled_w0], m2=ratio(v[fm2],p), m4=ratio(v[fm4],p);
         double k2=ratio(v[clock2],p), k4=ratio(v[clock4],p);
-        Stats s={{"E_per_face",v[energy]/N},{"Cv_per_face",(v[heat_moment]-std::pow(o.beta*v[energy],2))/N},
+        Stats s={{"E_per_face",v[energy]/N},{"Cv_per_face",(v[heat_moment]-std::pow(beta*v[energy],2))/N},
             {"x_density",v[density]},{"Bp",v[plaquette]},{"P_w_nonzero",v[w10]+v[w01]+v[w11]},
             {"P_w00",v[w00]},{"P_w10",v[w10]},{"P_w01",v[w01]},{"P_w11",v[w11]},
             {"P_t1",v[time_one]},{"P_t1_given_w0",ratio(v[time_one_w0],v[w00])},{"M2_w0",m2},{"M4_w0",m4},
@@ -255,16 +287,94 @@ struct Sampler {
         return s;
     }
 };
+
+struct Tempering {
+    vector<Sampler> replicas;
+    vector<double> log_beta_ratio, bonds;
+
+    explicit Tempering(const Options &o) {
+        int count=o.integer("pt-replicas",1);
+        double minimum=o.real("pt-beta-min",1.2);
+        require(count>=1,"--pt-replicas must be positive");
+        require(minimum>0 && (count==1 || minimum<=o.beta),
+                "--pt-beta-min must be positive and at most --beta for multiple replicas");
+        replicas.reserve(count);
+        bonds.resize(count);
+        for (int r=0;r<count;++r) {
+            bool target=r==count-1;
+            double beta=o.beta;
+            if (!target) beta=r==0 ? minimum : std::exp(std::log(minimum) +
+                (std::log(o.beta)-std::log(minimum))*r/(count-1));
+            replicas.emplace_back(o,beta,o.seed+r,target);
+            if (r>0) log_beta_ratio.push_back(std::log(replicas[r-1].beta)-std::log(beta));
+        }
+    }
+
+    // A negative sweep denotes thermalization. All slots advance once, and
+    // all adjacent pairs are visited once, including during thermalization.
+    vector<double> step(int sweep=-1) {
+        const bool measure=sweep>=0;
+        for (size_t r=0;r<replicas.size();++r) {
+            replicas[r].step();
+            if (measure || replicas.size()>1) bonds[r]=replicas[r].integrated_bonds();
+        }
+        auto &target=replicas.back();
+        vector<double> row;
+        if (measure) row=target.sample(sweep,bonds.back());
+        if (replicas.size()==1) return row;
+
+        // Record actual target-sector visits alongside its conditional seam estimator.
+        if (measure) {
+            row.push_back(double(target.twist==4));
+            row.resize(Sampler::first_swap_rate+log_beta_ratio.size());
+        }
+        for (int phase=0;phase<2;++phase) for (size_t r=phase;r+1<replicas.size();r+=2) {
+            auto &a=replicas[r], &b=replicas[r+1];
+            double dn=double(b.flips.size())-double(a.flips.size());
+            double dE=-a.o.h*(bonds[r]-bonds[r+1]);
+            if (a.rng.accept(dn*log_beta_ratio[r]+(a.beta-b.beta)*dE)) {
+                std::swap(a.initial,b.initial);
+                std::swap(a.flips,b.flips);
+                std::swap(a.twist,b.twist);
+                std::swap(bonds[r],bonds[r+1]); // The odd phase uses the exchanged energies.
+                if (measure) row[Sampler::first_swap_rate+r]=1;
+            }
+        }
+        return row;
+    }
+
+    Stats estimate(const vector<double> &v) const {
+        Stats result=replicas.back().estimate(v);
+        if (replicas.size()>1) {
+            double w0=v[Sampler::sampled_w0];
+            result.emplace_back("sampled_P_w00",w0);
+            result.emplace_back("sampled_P_t1_given_w0",ratio(v[Sampler::sampled_time_one_w0],w0));
+            auto rates=v.begin()+Sampler::first_swap_rate;
+            result.emplace_back("pt_swap_rate",std::accumulate(rates,v.end(),0.)/log_beta_ratio.size());
+            for (size_t r=0;r<log_beta_ratio.size();++r)
+                result.emplace_back("pt_swap_rate_"+std::to_string(r)+"_"+std::to_string(r+1),rates[r]);
+        }
+        return result;
+    }
+};
 }
 int main(int argc,char **argv) {
     try {
-        ty::Options o(argc,argv,{"fixed-space","dump-clock","slice"});
-        Sampler s(o);
-        for (int i=0;i<o.therm;++i) s.step();
+        ty::Options o(argc,argv,{"fixed-space","fixed-time","pt-replicas","pt-beta-min","dump-clock","slice"});
+        Tempering pt(o);
+        auto &target=pt.replicas.back();
+        std::ostringstream metadata;
+        metadata<<",\"fixed_space\":"<<target.fixed_space<<",\"slice\":\""<<o.get("slice","average")<<"\"";
+        if (target.fixed_time>=0) metadata<<",\"fixed_time\":"<<target.fixed_time;
+        if (pt.replicas.size()>1) metadata<<",\"pt_replicas\":"<<pt.replicas.size()
+            <<",\"pt_beta_min\":"<<std::setprecision(17)<<pt.replicas.front().beta;
+        for (int i=0;i<o.therm;++i) pt.step();
         int i=0;
-        ty::measure(o,[&](){return s.sample(i++);},[&](const ty::vector<double> &v){return s.estimate(v);},
-            ",\"fixed_space\":"+std::to_string(s.fixed)+",\"slice\":\""+o.get("slice","average")+"\"");
-        if (s.clock_file.is_open()) {s.clock_file.flush(); ty::require(s.clock_file.good(),"clock write failed");}
+        ty::measure(o,[&](){return pt.step(i++);},[&](const ty::vector<double> &v){return pt.estimate(v);},
+                    metadata.str());
+        if (target.clock_file.is_open()) {
+            target.clock_file.flush(); ty::require(target.clock_file.good(),"clock write failed");
+        }
     } catch (const std::exception &e) { std::cerr<<e.what()<<'\n'; return 1; }
 }
 
