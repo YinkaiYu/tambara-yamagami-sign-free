@@ -1,72 +1,45 @@
-# Problem Landscape: QCA, Dualities & Sign-Problem-Free Levin-Wen Models
+# Technical Background: Levin-Wen Models, QCAs & the Sign Problem
 
-> Unified physics reference summarizing the model, definitions, what is proven vs. open, and the landscape of computable transformations beyond FDLU.
+> Objective baseline summarizing the physical setup, key definitions, and established results from the collaborator notes and primary literature.
 
 ---
 
-## 1. The Physical Setup
+## 1. Model Setup
 
 For a unitary fusion category (UFC) $\mathcal{C}$ with string types $I = \{1, a, b, \dots\}$, fusion rules $a \times b = \sum_c N_{ab}^c c$, quantum dimensions $d_a$ ($D^2 = \sum_a d_a^2$), and unitary $F$-symbols $[F_d^{abc}]_{ef}$, the Levin-Wen string-net Hamiltonian on a honeycomb torus is
 $$H_{\text{LW}} = -\sum_v A_v - \sum_p B_p, \qquad B_p = \frac{1}{D^2}\sum_{s \in I} d_s B_p^s.$$
-Here $A_v$ enforces valid string fusion at each vertex (diagonal in the edge basis) and $B_p$ fluctuates plaquettes via $F$-moves; all $A_v, B_p$ are commuting Hermitian projectors on the vertex-allowed subspace $\mathcal{H}_{A_v=1}$.
+- $A_v$ checks string-fusion rules at vertex $v$ (diagonal in the edge basis).
+- $B_p$ fluctuates plaquette $p$ via six sequential $F$-moves.
+- On the vertex-allowed subspace $\mathcal{H}_{A_v=1}$, all $A_v$ and $B_p$ are mutually commuting Hermitian projectors.
 
-**The real QMC target** is not the unperturbed fixed point (whose partition function is analytically computable via fusion counting; Vidal 2022), but **perturbed, non-integrable Hamiltonians** such as
+**Scope of the QMC problem**: The unperturbed fixed point $H_{\text{LW}}$ already has an analytically computable partition function via fusion counting (Vidal, PRB 2022; Ritz-Zwilling et al., PRB 2024). The physically nontrivial QMC/SSE target is **perturbed, non-integrable Hamiltonians**
 $$H(\lambda) = H_{\text{LW}} + \lambda V_{\text{local}}$$
-(e.g., string tension $-h\sum_e |1\rangle_e\langle 1|$ or gauge-matter couplings) driving topological phase transitions.
+(e.g., string tension $-h\sum_e |1\rangle_e\langle 1|$ or gauge-matter interactions) that drive topological phase transitions.
 
 ---
 
-## 2. Resolving the Apparent Paradox About "QCA Diagonalization"
+## 2. Key Distinctions (Avoid Conflating These!)
 
-Three statements look contradictory until we distinguish *which* Hilbert space and *which* locality class is meant:
-
-1. **Xu–Wei (Oct 16) & Wei (Dec 26)**: Indications suggest Levin-Wen can be diagonalized by a QCA, yet the unitary's computational cost is generically too high; TQD uses a simply computable QCA beyond FDLU.
-2. **Local-indistinguishability no-go** *(proven; see `archive/AUDIT_ChatGPT_note.md` Sec. 2)*: On the **full microscopic tensor-product space $\mathcal{H}_{\text{full}}$** of a torus with topological degeneracy $\text{GSD} > 1$ ($POP = c(O)P$), **no bounded-range unitary** can make $H_{\text{LW}}$ diagonal in the microscopic product basis.
-3. **Freedman–Hastings (CMP 2020)**: Every **unconstrained 2D tensor-product QCA** is stably equivalent to an $\text{FDLU} \times \text{shift}$—which preserves topological order and therefore **cannot** bypass Smith–Golan–Ringel (2020)'s FDLU obstruction!
-
-**Why Shackleton (2026) still breaks through**:
-- Shackleton's gauged-SPT unitary $\tilde{U}$ is **non-local on $\mathcal{H}_{\text{full}}$** (escaping Freedman–Hastings and Smith–Golan–Ringel!), yet **strictly diagonal** in the computational basis AND **locality-preserving on the flux-free gauge-invariant operator algebra**.
-- Because $\tilde{U}$ is diagonal, SSE closed-loop weights in the original basis are completely invariant under $\tilde{U}$ (Hen 2021)—so you never even need to compute $\tilde{U}$ during QMC, and arbitrary diagonal perturbations stay sign-problem-free!
-
----
-
-## 3. Taxonomy of Transformations Beyond FDLU
-
-For a unitary/duality $U$ to cure the sign problem of a *perturbed* Hamiltonian $H = H_0 + \lambda V$ in practice, it must simultaneously provide: **(1) locality preservation** (at least on physical observables/algebra), **(2) sign-freedom in the target representation** (stoquastic, SSE closed-loop positive, or fermionic/Majorana semigroup positive), and **(3) efficient classical computability** of transformed matrix elements or update weights.
-
-| Class | Domain & Locality | Escapes 2D FDLU Obstruction? | Classical Cost | Canonical Example |
-| :--- | :--- | :---: | :--- | :--- |
-| **FDLU** | Full $\mathcal{H}_{\text{full}}$, finite depth | No (defines SGR no-go) | $O(1)$ | Bosonic SPT entangler (Levin–Gu) |
-| **Unconstrained 2D QCA** | Full 2D $\mathcal{H}_{\text{full}}$, radius $O(1)$ | No ($\simeq \text{FDLU}\times\text{shift}$) | $O(1)$ | Lattice shift $\times$ FDLU |
-| **Unconstrained 3D QCA** | Full 3D $\mathcal{H}_{\text{full}}$, radius $O(1)$ | **Yes** | **$O(1)$ for Clifford** | Haah / Shirley 3D Clifford QCA (Walker-Wang) |
-| **Subspace / Algebra QCA (sQCA)** | Non-local on $\mathcal{H}_{\text{full}}$, local on physical subalgebra $\mathcal{A}_{\text{phys}}$ | **Yes** | **Zero** (diagonal $\tilde{U}$) or **$O(1)$** (bosonization) | Shackleton gauged-SPT $\tilde{U}$; Chen–Kapustin 2D bosonization |
-| **Categorical / MPO / SQC Duality** | Constrained/symmetric sector; finite-$\chi$ MPO or linear-depth SQC | **Yes** | Low for group-theoretical Morita; generically **high** | $\mathrm{Rep}(S_3) \leftrightarrow \mathcal{D}(S_3)$; general LW sequential disentangler |
-| **Generic Eigenbasis Diagonalizer** | Maps $H_{\text{LW}}$ to syndrome + fusion-tree basis | Breaks product locality under perturbations | **Prohibitive** (Wei's Dec 26 bottleneck) | Exact diagonalizer of perturbed Fibonacci LW |
+| Concept | Precise Meaning |
+| :--- | :--- |
+| **Locally stoquastic** | Each local Hamiltonian term $h_b$ has all off-diagonal matrix elements $\le 0$ in the computational basis. |
+| **SSE sign-problem-free (Hen 2021)** | Every closed SSE walk $\langle z | (-H_{b_1})\cdots(-H_{b_n}) | z \rangle \ge 0$. For weighted-permutation terms, equivalent to $H = U H_{\text{stoq}} U^\dagger$ for some (possibly non-local) **diagonal phase unitary** $U = \sum_z e^{i\theta_z}|z\rangle\langle z|$. |
+| **FDLU** | Finite-depth, finite-range local unitary circuit on the full tensor-product Hilbert space $\mathcal{H}_{\text{full}}$. Defines Smith–Golan–Ringel's "intrinsic sign problem." |
+| **Unconstrained 2D QCA** | Strictly locality-preserving unitary automorphism of all local operators on 2D $\mathcal{H}_{\text{full}}$. By Freedman–Hastings (CMP 2020), stably equivalent to $\text{FDLU} \times \text{shift}$. |
+| **Subspace / Algebra-restricted QCA** | A unitary (possibly non-local on $\mathcal{H}_{\text{full}}$) that restricts to a locality-preserving map on a constrained physical operator subalgebra (e.g., Shackleton's gauged-SPT $\tilde{U}$ on the locally flux-free gauge-invariant algebra). |
+| **Twisted Quantum Double (TQD)** | Dijkgraaf–Witten model $\mathcal{D}^\omega(G)$ for a finite group $G$ and 3-cocycle $\omega \in H^3(G, U(1))$, equivalent to the group-like Levin-Wen model $\mathcal{C} = \mathrm{Vec}_G^\omega$. |
 
 ---
 
-## 4. Ladder of Benchmark Models (Known vs. Open)
+## 3. Reconciling the Established Facts
 
-| Model / Phase | Input UFC $\mathcal{C}$ | Stoquastic in Standard Basis? | Cured by Diagonal $\tilde{U}$ (Shackleton)? | Status & Next Idea |
-| :--- | :--- | :---: | :---: | :--- |
-| Toric Code | $\mathrm{Vec}_{\mathbb{Z}_2}$ | Yes | Trivially yes | Solved baseline |
-| Double Semion & all TQDs | $\mathrm{Vec}_G^\omega$ | No (FDLU-intrinsic) | **Yes** (frozen flux sectors) | **Proven** (Shackleton 2026); open: flux-fluctuating terms |
-| Untwisted $\mathcal{D}(S_3)$ | Group $S_3$ (Kitaev QD) | **Yes** | Yes | Non-Abelian stoquastic anchor! |
-| $\mathrm{Rep}(S_3)$ & group-theoretical LW | $\mathcal{C} \sim_{\text{Morita}} \mathrm{Vec}_G^\omega$ | No (negative $6j$) | Likely No in edge basis | **Open (promising)**: computable Morita / non-Abelian Fourier duality to $\mathcal{D}^\omega(G)$ |
-| Ising Levin-Wen | $\mathrm{Ising} = \mathrm{TY}(\mathbb{Z}_2)$ | No | Likely No | **Open (promising)**: 2D bosonization sQCA $\to$ time-reversal-invariant $p\pm ip$ Majorana DQMC (Wei semigroup) |
-| 3D Walker-Wang (e.g. 3-fermion) | Modular input $\mathcal{M}$ | No | Generally No | **Open (promising)**: unconstrained 3D non-FDLU Clifford QCA |
-| Doubled Fibonacci | $\mathrm{Fib}$ ($d_\tau = \varphi$) | No | **No** *(if ChatGPT App. A 3-cycle verifies)* | **Open (hardest)**: verify 3-cycle in ED; quantify SQC / complexity barrier |
+Putting the primary sources side-by-side clarifies where things currently stand:
 
----
-
-## 5. Summary of Epistemic Status (What We Can Trust Today)
-
-- **Solid / Proven**:
-  - Smith–Golan–Ringel (2020) FDLU/stoquasticity obstruction from modular $(S, T)$ matrices.
-  - Shackleton (2026) SSE sign-freedom of all finite-group TQDs $\mathcal{D}^\omega(G)$ (+ diagonal perturbations) in flux-free sectors.
-  - No-go for bounded-range QCA diagonalizing torus Levin-Wen into the microscopic product basis (`AUDIT_ChatGPT_note.md`, Sec. 2), reinforced by Freedman–Hastings (2020).
-  - Fixed-point trace resummation (Vidal 2022 / ChatGPT Sec. 3–5) is exact at the commuting fixed point but fails for non-commuting perturbations.
-- **Unverified External (Must Code-Check Before Citing)**:
-  - ChatGPT Appendix A's 3-step negative loop $(B_0)_{ba}(B_0)_{cb}(B_0)_{ac} = -\varphi^{-4}/(D^2)^3 < 0$ in $2\times 2$ Fibonacci LW, and its $2\times 2$ ED / SSE tables.
-- **Active Working Hypotheses**:
-  - Morita duality for $\mathrm{Rep}(S_3)$ / group-theoretical LW; 2D bosonization $\to$ Majorana semigroup QMC for Ising LW; 3D non-FDLU Clifford QCA for Walker-Wang; complexity barrier for perturbed Fibonacci.
+1. **FDLU obstruction (Smith, Golan & Ringel 2020)**: If a 2D bosonic topological phase's modular $(S, T)$ matrices cannot be made simultaneously non-negative (e.g., Double Semion with $\theta = \{1, i, -i, 1\}$, or Doubled Fibonacci), no FDLU can make a local Hamiltonian in that phase locally stoquastic.
+2. **No-go on full tensor-product diagonalization (ChatGPT Sec. 2, verified)**: On a torus with topological degeneracy $\text{GSD} > 1$ and local indistinguishability $POP = c(O)P$, no bounded-range unitary on $\mathcal{H}_{\text{full}}$ can diagonalize $H_{\text{LW}}$ into the microscopic product basis. Combined with Freedman–Hastings (2020), any 2D transformation that genuinely goes beyond FDLU cannot be an unconstrained 2D tensor-product QCA.
+3. **How Shackleton (2026) bypasses FDLUs for all TQDs**: Gauging a discrete bosonic SPT FDLU yields a **diagonal, globally non-local** unitary $\tilde{U}$ that maps untwisted stoquastic $\mathcal{D}(G)$ to twisted $\mathcal{D}^\omega(G)$ **within locally flux-free sectors**. Because $\tilde{U}$ is diagonal:
+   - SSE closed-loop phases cancel automatically in the original local basis (zero runtime cost to apply $\tilde{U}$), and
+   - arbitrary diagonal perturbations remain sign-problem-free (allowing QMC of topological phase transitions, e.g., Double Semion $\to$ trivial).
+   - *Key caveats noted by Shackleton*: relies on frozen gauge fluxes (no flux-changing terms) and group-like / monomial structure.
+4. **Collaborator status (Wei, 2026-12-26)**: General Levin-Wen diagonalizing unitaries appear to have **prohibitive computational cost**, blocking direct sign-problem removal. The central open problem is therefore finding **efficiently computable** locality-preserving transformations beyond FDLU.
+5. **Unverified external claim to check**: ChatGPT Appendix A claims an explicit 3-step negative loop $(B_0)_{ba}(B_0)_{cb}(B_0)_{ac} = -\varphi^{-4}/(D^2)^3 < 0$ in $2\times 2$ Fibonacci LW. If independently confirmed by code, Hen (2021) implies **no diagonal phase unitary** (even non-local) can cure Fibonacci LW in the standard edge basis.

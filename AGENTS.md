@@ -16,7 +16,7 @@ When starting a session:
 
 ## 2. Core Principles
 
-- **Context First, Zero Bloat**: Put nontrivial derivations, counterexamples, or findings into `notes/` (not lost in ephemeral chat), and keep `STATE.md` short and up-to-date when conclusions or directions shift.
+- **Context First, Zero Bloat**: Put nontrivial derivations, counterexamples, or findings into `notes/` (not lost in ephemeral chat), and keep `STATE.md` short and up-to-date when conclusions or directions shift. Only commit established context, real results, and settled decisions—keep tentative brainstorming out of the repo so future sessions stay unboxed.
 - **Occam's Razor & Organic RSI (*如非必要，勿增实体*)**: The repo structure should fit the *current* research stage—never create empty scaffolding in advance. Add folders (e.g. `code/`, `paper/`) only when real code or drafts emerge, and merge, refactor, or prune files whenever the structure starts causing friction.
 - **Scientific Honesty**:
   - Clearly distinguish what is **proven/verified** from what is a **conjecture, working idea, or unverified claim**.
