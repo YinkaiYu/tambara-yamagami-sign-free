@@ -1,0 +1,5 @@
+*.exe
+*.o
+/ty_projected_sse
+/ty_fullspace_sse
+
