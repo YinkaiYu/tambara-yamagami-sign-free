@@ -4,12 +4,25 @@ __pycache__/
 *$py.class
 .venv/
 venv/
+.venv-cache/
+code/.venv/
+code/.venv-cache/
+code/**/__pycache__/
 *.egg-info/
 dist/
 build/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+
+# Compiled binaries
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+code/**/*.exe
 
 # Jupyter
 .ipynb_checkpoints/
