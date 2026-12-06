@@ -272,7 +272,7 @@ def draw_panel_d(ax, pt_summary, pb_summary, xy_fit):
     ax.errorbar(hs2, p2_w, yerr=p2_w_se, fmt="o", ms=2.6, elinewidth=0.60, color=PALETTE["blue"],
                 label=r"$d=2$ ($P_2$)", zorder=3)
     ax.plot(hs2, pred_p3, "-", lw=1.05, color="#111827",
-            label=r"Eq. (4) from $P_2$", zorder=4)
+            label=r"Eq. (5) from $P_2$", zorder=4)
     ax.errorbar(hs3, p3_w, yerr=p3_w_se, fmt="D", ms=2.4, elinewidth=0.60, color=PALETTE["crimson"],
                 mfc="white", mew=0.85, label=r"$d=3$ ($P_3$)", zorder=5)
 
