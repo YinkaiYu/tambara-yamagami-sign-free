@@ -32,8 +32,8 @@ FORBIDDEN_ALL: list[tuple[str, str]] = [
     (r"\bfiber rank\b", "jargon 'fiber rank'"),
     (r"B_p\^\{\\mathrm\{ab\}\}", "undefined/unexplained B_p^{ab}"),
     (r"without freezing", "forbidden phrase 'without freezing'"),
-    (r"/mnt/c/Users/", "local Windows/WSL user path leak"),
-    (r"Users\\\\?Newton", "local username path leak"),
+    (r"/mnt/[a-z]/Users/", "local Windows/WSL user path leak"),
+    (r"C:\\\\Users\\\\", "local Windows user path leak"),
 ]
 
 FORBIDDEN_MAIN_ONLY: list[tuple[str, str]] = [
@@ -171,21 +171,37 @@ def estimate_aps_word_equivalents(tex: str, fig_dims: list[tuple[str, float, flo
     text = re.sub(r"[{}\[\]~&]", " ", text)
     prose_words = len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*", text))
 
-    # Prefer official texcount via WSL if available for exact APS PRL word count (body + captions)
+    # Prefer official texcount (on native PATH or via WSL) for exact APS PRL word count (body + captions)
     try:
-        proc = subprocess.run(
-            [
-                "wsl",
-                "bash",
-                "-lc",
-                'export PATH="/home/yyk/texlive/2026/bin/x86_64-linux:$PATH"; '
-                "cd /mnt/c/Users/Newton/Documents/LigroupIOP/2612_Levin-Wen/paper && "
-                "texcount -brief -q main.tex",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
+        import shutil
+
+        texcount_bin = shutil.which("texcount")
+        if texcount_bin:
+            proc = subprocess.run(
+                [texcount_bin, "-brief", "-q", "main.tex"],
+                cwd=str(PAPER_DIR),
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        else:
+            wsl_paper = subprocess.run(
+                ["wsl", "wslpath", "-a", str(PAPER_DIR)],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            ).stdout.strip()
+            proc = subprocess.run(
+                [
+                    "wsl",
+                    "bash",
+                    "-lc",
+                    f'export PATH="$HOME/texlive/2026/bin/x86_64-linux:$PATH"; cd "{wsl_paper}" && texcount -brief -q main.tex',
+                ],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
         m_tc = re.search(r"(\d+)\+(\d+)\+(\d+)", proc.stdout)
         if proc.returncode == 0 and m_tc:
             # Subtract Abstract + Acknowledgments + Data availability words (excluded by APS PRL)

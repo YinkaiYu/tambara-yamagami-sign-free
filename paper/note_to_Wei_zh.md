@@ -2,7 +2,7 @@
 
 **魏老师，您好！**
 
-仔细拜读您和徐绅毫老师的 10.16 初稿以及您 12 月 6 日发来的两条核心判断后，我们把**二维 Tambara–Yamagami（TY）非阿贝尔弦网去符号**与**三维非 FDLU 对合 Clifford QCA（$\tilde{\alpha}_{3F}$）**两条线都系统打通并完成了检验。随附统一编译的 PRL 初稿（[main.pdf](main.pdf)，包含三张正文主图的单一主线正文 [main.tex](main.tex) 以及附结构边界图 `Fig. S1` 的讲义式补充材料 [SM.tex](SM.tex)）和 Lean 4 验证仓库均已落盘。汇报核心要点如下：
+仔细拜读您和徐绅毫老师的 10.16 初稿以及您 12 月 6 日发来的两条核心判断后，我们首先在数学上确认了**二维完整张量积空间上的 QCA 无法对角化或消除非阿贝尔 Levin–Wen 的符号问题**（受制于环面拓扑局域不可区分性 $POP=c(O)P$ 与 Freedman–Hastings 2D QCA $\simeq \mathrm{FDLU}\times\text{shift}$ 坍缩；完整论证已收入补充材料 Sec. II.D）。因此，我们分**两条正交路线**系统打通了这个问题：二维改用**守恒扇区偏迹 QMC** 绕过二维 QCA 禁行墙（不依赖局部基变换即彻底去符号），而严格意义的**全空间非 FDLU Clifford QCA** 则在打破 Freedman–Hastings 限制的三维（$\tilde{\alpha}_{3F}$）实现。随附统一编译的 PRL 初稿（[main.pdf](main.pdf)，包含三张正文主图的单一主线正文 [main.tex](main.tex) 以及附二维 QCA 禁行小节与结构边界图 `Fig. S1` 的讲义式补充材料 [SM.tex](SM.tex)）和 Lean 4 验证仓库均已落盘。汇报核心要点如下：
 
 1. **二维核心突破（随附 PRL 初稿主线）**：
    - 在蜂窝环面**完整 $(d+1)^E$ 边空间、任意温度和有限顶点缺陷能量 $K_v$** 下，只追踪边是否携带非可逆缺陷 $\sigma$ 并对内部阿贝尔标签做守恒扇区偏迹，即可消除所有 $\mathrm{TY}(A,\chi,\epsilon)$ 模型（含无理量子维数 $\sqrt{2}, \sqrt{3}$ 与 Doubled $\mathrm{SU}(2)_2$）的符号问题——闭合路径严格归约为 $O(d^2 N)$ 可算的偶分支维数 $m\ge 0$ 与全部四个缠绕扇区统一的奇分支迹 $+d$。
