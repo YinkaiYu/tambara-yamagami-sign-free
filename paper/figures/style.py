@@ -82,10 +82,12 @@ def add_panel_label(ax, label, x=-0.16, y=1.02, fontsize=10.5):
 
 
 def save_figure(fig, stem):
-    """Save both vector PDF and high-DPI PNG under paper/figures/."""
+    """Save vector PDF, vector SVG, and 300-DPI PNG under paper/figures/."""
     pdf_path = FIGURES_DIR / f"{stem}.pdf"
+    svg_path = FIGURES_DIR / f"{stem}.svg"
     png_path = FIGURES_DIR / f"{stem}.png"
     fig.savefig(pdf_path)
-    fig.savefig(png_path, dpi=320)
+    fig.savefig(svg_path)
+    fig.savefig(png_path, dpi=300)
     plt.close(fig)
-    return pdf_path, png_path
+    return pdf_path, svg_path, png_path

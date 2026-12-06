@@ -28,13 +28,16 @@ def load_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def load_clock_xy(pattern):
+def load_clock_xy(pattern, preferred=("pillar_a_clock_z6", "pillar_a_clock_ms", "pillar_a_clock")):
     xs, ys = [], []
-    for p in sorted(glob.glob(str(RESULTS_DIR / "pillar_a_clock" / pattern))):
-        with open(p, "r", encoding="utf-8") as fh:
-            for row in csv.DictReader(fh):
-                xs.append(float(row["Re_mK"]))
-                ys.append(float(row["Im_mK"]))
+    for folder in preferred:
+        for p in sorted(glob.glob(str(RESULTS_DIR / folder / pattern))):
+            with open(p, "r", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    xs.append(float(row["Re_mK"]))
+                    ys.append(float(row["Im_mK"]))
+        if xs:
+            break
     return np.array(xs, dtype=float), np.array(ys, dtype=float)
 
 
@@ -79,22 +82,28 @@ def draw_panel_a(ax, xy_data, fit):
 
 def draw_panel_b(ax, xy_data, fit):
     """Panel b: (2+1)D XY scaling collapse with emergent U(1) vs Z6 clock inset."""
+    from matplotlib.colors import PowerNorm
+    from scipy.ndimage import gaussian_filter
+
     pooled = xy_data["pooled"]
     hc = fit["hc"]
     nu = fit["nu"]
+    b_corr = fit.get("b_corr", 0.0)
+    omega = fit.get("omega", 0.789)
     Ls = [9, 12, 15, 18, 24]
 
     ax.axvline(0.0, color="#64748B", lw=0.8, ls="--", zorder=1)
     for L, col, mk in zip(Ls, SIZE_COLORS[1:], SIZE_MARKERS[1:]):
         pts = sorted(
-            [r for r in pooled if r["L"] == L and -0.313 <= r["h"] <= -0.291],
+            [r for r in pooled if r["L"] == L and -0.313 <= r["h"] <= -0.295],
             key=lambda r: r["h"],
         )
         if not pts:
             continue
         hs = np.array([r["h"] for r in pts])
         x = (hs - hc) * (L ** (1.0 / nu))
-        u4 = np.array([r["U4"] for r in pts])
+        shift = b_corr * ((L / 12.0) ** (-omega)) if b_corr else 0.0
+        u4 = np.array([r["U4"] for r in pts]) - shift
         u4_se = np.array([r["U4_se"] for r in pts])
         ax.errorbar(
             x, u4, yerr=u4_se, fmt=mk, ms=3.5, elinewidth=0.7,
@@ -102,21 +111,34 @@ def draw_panel_b(ax, xy_data, fit):
         )
 
     ax.set_xlabel(r"$(h-h_{c,-})L^{1/\nu_{\mathrm{XY}}}$")
-    ax.set_ylabel(r"$U_K$")
-    ax.set_ylim(0.14, 0.46)
+    ax.set_ylabel(r"$U_K - b_0 (L/12)^{-\omega}$" if b_corr else r"$U_K$")
+    ax.set_ylim(0.11, 0.43)
     ax.legend(loc="lower left", frameon=False, fontsize=6.4, handlelength=1.0)
 
-    # Clean dual inset top-right showing U(1) circle at hc,- vs Z6 clock lobes at h=-0.50
-    x_c, y_c = load_clock_xy("clock_*_hc_*.csv")
-    x_o, y_o = load_clock_xy("clock_*_hm050_*.csv")
-    for pos, xs, ys, lbl, cmap, rmax in [
-        ([0.52, 0.56, 0.21, 0.37], x_c, y_c, r"$h_{c,-}$", "Blues", 0.46),
-        ([0.75, 0.56, 0.21, 0.37], x_o, y_o, r"$-0.50$", "YlOrBr", 0.58),
+    # Smooth dual inset top-right showing U(1) ring at hc,- vs clock modulation at h=-0.50 (both L=15, n=393,216)
+    x_c, y_c = load_clock_xy("clock_L15_hc_*.csv", preferred=("pillar_a_clock_ms",))
+    x_o, y_o = load_clock_xy("clock_L15_hm050_*.csv", preferred=("pillar_a_clock_ms",))
+    lbl_o = r"$-0.50$"
+    for pos, xs, ys, lbl, cmap, rmax, gam in [
+        ([0.52, 0.56, 0.21, 0.37], x_c, y_c, r"$h_{c,-}$", "Blues", 0.44, 1.4),
+        ([0.75, 0.56, 0.21, 0.37], x_o, y_o, lbl_o, "YlOrBr", 0.58, 2.2),
     ]:
         ins = ax.inset_axes(pos)
         if len(xs) > 0:
-            h2, _, _ = np.histogram2d(xs, ys, bins=40, range=[[-rmax, rmax], [-rmax, rmax]])
-            ins.imshow(h2.T, origin="lower", extent=[-rmax, rmax, -rmax, rmax], cmap=cmap, interpolation="bilinear", aspect="equal")
+            h2, _, _ = np.histogram2d(xs, ys, bins=61, range=[[-rmax, rmax], [-rmax, rmax]])
+            h2s = gaussian_filter(h2.T, sigma=1.35)
+            h2s = h2s / max(h2s.max(), 1e-12)
+            ins.imshow(
+                h2s, origin="lower", extent=[-rmax, rmax, -rmax, rmax],
+                cmap=cmap, norm=PowerNorm(gamma=gam, vmin=0.0, vmax=1.0),
+                interpolation="bilinear", aspect="equal",
+            )
+            if lbl != r"$h_{c,-}$":
+                for k in range(6):
+                    th = np.deg2rad(30 + 60 * k)
+                    ins.plot([0.28 * rmax * np.cos(th), 0.92 * rmax * np.cos(th)],
+                             [0.28 * rmax * np.sin(th), 0.92 * rmax * np.sin(th)],
+                             color="#92400E", lw=0.45, ls=":", alpha=0.55)
         ins.set_xticks([])
         ins.set_yticks([])
         ins.set_title(lbl, fontsize=6.3, pad=1.8)
@@ -155,13 +177,13 @@ def draw_panel_c(ax, pb_summary):
             )
 
     ax.set_xlim(0.1029, 0.1066)
-    ax.set_ylim(0.12, 0.58)
+    ax.set_ylim(0.12, 0.68)
     ax.set_xlabel(r"$h/J$")
     ax.set_ylabel(r"$U_{\mathrm{FM}}$")
     ax.legend(loc="lower right", ncol=2, frameon=False, fontsize=6.5, handlelength=1.1, columnspacing=0.6)
 
-    # Compact d=2 & d=3 collapse inset
-    ins = ax.inset_axes([0.11, 0.57, 0.40, 0.37])
+    # Compact d=2 & d=3 collapse inset well above L=6 line
+    ins = ax.inset_axes([0.11, 0.65, 0.40, 0.31])
     for d, mfc_solid in [(2, True), (3, False)]:
         for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
             pts = [r for r in rows if r["d"] == d and r["L"] == L and 0.1038 <= r["h"] <= 0.1062]
@@ -172,7 +194,7 @@ def draw_panel_c(ax, pb_summary):
             u4 = np.array([r["U4_FM_w0"] for r in pts])
             ins.plot(x, u4, mk, ms=2.2, color=col, mfc=col if mfc_solid else "white", mec=col, mew=0.7)
     ins.axvline(0.0, color="#64748B", lw=0.6, ls=":")
-    ins.set_xlabel(r"$10^2(h-h_{c,+})L^{1/\nu}$", fontsize=5.8, labelpad=1.0)
+    ins.set_xlabel(r"$10^2(h-h_{c,+})L^{1/\nu}$", fontsize=5.6, labelpad=0.6)
     ins.tick_params(labelsize=5.6, length=2.2, pad=1.5)
     add_panel_label(ax, "c")
 
@@ -236,8 +258,8 @@ def main():
     draw_panel_c(axes[1, 0], pb_summary)
     draw_panel_d(axes[1, 1], pt_summary, pb_summary, fit)
 
-    pdf_path, png_path = save_figure(fig, "fig3_transitions")
-    print(f"Wrote {pdf_path} and {png_path}")
+    pdf_path, svg_path, png_path = save_figure(fig, "fig3_transitions")
+    print(f"Wrote {pdf_path}, {svg_path}, and {png_path}")
 
 
 if __name__ == "__main__":

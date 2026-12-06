@@ -154,7 +154,7 @@ def draw_panel_b(ax):
         Ls[mask_neg], fib_neg[mask_neg], ":^", ms=4.3, lw=1.2, color=PALETTE["amber"], mfc="white", mew=1.0,
         label=r"Fib negative", zorder=2,
     )
-    ax.plot(Ls, ising_ops, "-o", ms=4.0, lw=1.35, color=PALETTE["blue"], label=r"Ising ($2\cdot\dim$, 0 neg)", zorder=3)
+    ax.plot(Ls, ising_ops, "-o", ms=4.0, lw=1.35, color=PALETTE["blue"], label=r"Ising ($2\cdot\mathrm{dim}$, 0 neg)", zorder=3)
 
     ax.set_yscale("log")
     ax.set_xlim(3.5, 14.6)
@@ -164,8 +164,8 @@ def draw_panel_b(ax):
     ax.set_ylabel(r"Operator nonzeros $\mathrm{nnz}(\tilde{P}_0)$")
     ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.01), frameon=False, fontsize=6.1, handlelength=1.35, labelspacing=0.22)
 
-    # Compact clean syndrome block inset
-    ins = ax.inset_axes([0.13, 0.56, 0.43, 0.39])
+    # Compact clean syndrome block inset nudged right so ylabel clears 10^4 tick cleanly
+    ins = ax.inset_axes([0.16, 0.56, 0.41, 0.39])
     ks = np.array([0, 1, 2, 3, 4], dtype=float)
     dim_tqd = np.array([4, 1, 4, np.nan, 4], dtype=float)
     dim_fib = np.array([4, 1, 9, 16, 49], dtype=float)
@@ -193,8 +193,8 @@ def main():
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.05, 3.05), gridspec_kw={"wspace": 0.25})
     draw_panel_a(ax_a)
     draw_panel_b(ax_b)
-    pdf_path, png_path = save_figure(fig, "fig4_boundaries")
-    print(f"Wrote {pdf_path} and {png_path}")
+    pdf_path, svg_path, png_path = save_figure(fig, "fig4_boundaries")
+    print(f"Wrote {pdf_path}, {svg_path}, and {png_path}")
 
 
 if __name__ == "__main__":
