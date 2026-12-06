@@ -167,7 +167,7 @@ def draw_panel_b(ax):
         Ls[mask_neg], fib_neg[mask_neg], ":^", ms=3.5, lw=1.05, color=PALETTE["amber"], mfc="white", mew=0.90,
         label=r"Fib negative", zorder=2,
     )
-    ax.plot(Ls, ising_ops, "-o", ms=3.4, lw=1.15, color=PALETTE["blue"], label=r"Ising ($2\cdot\mathrm{dim}$, 0 neg)", zorder=3)
+    ax.plot(Ls, ising_ops, "-o", ms=3.4, lw=1.15, color=PALETTE["blue"], label=r"Ising ($2^{L/2}$, 0 neg)", zorder=3)
 
     ax.set_yscale("log")
     ax.set_xlim(3.5, 14.6)
@@ -179,23 +179,23 @@ def draw_panel_b(ax):
     ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.01), frameon=False, fontsize=5.3, handlelength=1.10, labelspacing=0.15, borderpad=0.1)
 
     # Exact syndrome block inset on symlog scale so Toric Code odd-k zeros (4,0,4,0,4) plot honestly inside the frame
-    ins = ax.inset_axes([0.17, 0.56, 0.45, 0.39])
+    ins = ax.inset_axes([0.17, 0.55, 0.47, 0.40])
     ks = np.array([0, 1, 2, 3, 4], dtype=float)
     dim_tc, dim_fib, dim_ising = compute_syndrome_dimensions(ks)
 
     ins.plot(ks, dim_tc, "--D", ms=2.2, lw=0.80, color=PALETTE["teal"], mfc="white", mew=0.75, label="Toric code", zorder=3)
     ins.plot(ks, dim_fib, "-s", ms=2.1, lw=0.85, color=PALETTE["crimson"], label=r"Fib $L_k^2$", zorder=3)
     ins.plot(ks, dim_ising, "-o", ms=2.1, lw=0.85, color=PALETTE["blue"], label=r"Ising $2\cdot 3^k\!+\!1\!+\!6(-1)^k$", zorder=3)
-    ins.set_yscale("symlog", linthresh=1.0, linscale=0.55)
+    ins.set_yscale("symlog", linthresh=1.0, linscale=0.75)
     ins.set_xlim(-0.35, 4.35)
-    ins.set_ylim(-0.35, 55000)
+    ins.set_ylim(-0.35, 95000)
     ins.set_xticks([0, 1, 2, 3, 4])
     ins.set_yticks([0, 1, 10, 100, 1000])
     ins.set_yticklabels(["0", "1", r"$10^1$", r"$10^2$", r"$10^3$"])
     ins.set_xlabel(r"Excited $k$", fontsize=5.4, labelpad=0.8)
     ins.set_ylabel(r"$\dim\mathcal{H}_{\mathbf{b}}$", fontsize=5.7, labelpad=1.0)
     ins.tick_params(labelsize=5.2, length=2.0, pad=1.2)
-    ins.legend(loc="upper left", bbox_to_anchor=(0.01, 1.03), frameon=False, fontsize=4.8, handlelength=0.88, borderpad=0.05, labelspacing=0.10)
+    ins.legend(loc="upper left", bbox_to_anchor=(0.01, 1.03), frameon=False, fontsize=5.3, handlelength=0.88, borderpad=0.05, labelspacing=0.10)
     for sp in ("top", "right"):
         ins.spines[sp].set_visible(False)
 

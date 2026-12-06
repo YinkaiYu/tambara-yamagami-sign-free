@@ -59,7 +59,7 @@ def draw_panel_a(ax, xy_data, fit):
     hc = fit["hc"]
     Ls = [6, 9, 12, 15, 18, 24]
 
-    ax.axvline(hc, color="#64748B", lw=0.75, ls="--", zorder=1)
+    ax.plot([hc, hc], [0.08, 0.48], color="#64748B", lw=0.75, ls="--", zorder=1)
     for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
         pts = sorted(
             [r for r in pooled if r["L"] == L and -0.321 <= r["h"] <= -0.290],
@@ -172,7 +172,7 @@ def draw_panel_c(ax, pb_summary):
     nu = fit2["nu"]
     Ls = [6, 9, 12, 15, 18]
 
-    ax.axvline(hc, color="#64748B", lw=0.75, ls="--", zorder=1)
+    ax.plot([hc, hc], [0.08, 0.48], color="#64748B", lw=0.75, ls="--", zorder=1)
     for d, ls, mfc_solid in [(3, ":", False), (2, "-", True)]:
         for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
             pts = sorted(
@@ -215,7 +215,7 @@ def draw_panel_c(ax, pb_summary):
               handlelength=0.80, columnspacing=0.38, labelspacing=0.15, borderpad=0.08)
 
     # Collapse inset lifted slightly so its x-label cleanly clears L=6 curve
-    ins = ax.inset_axes([0.14, 0.60, 0.45, 0.35])
+    ins = ax.inset_axes([0.13, 0.60, 0.47, 0.35])
     for d, mfc_solid in [(3, False), (2, True)]:
         for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
             pts = [r for r in rows if r["d"] == d and r["L"] == L and 0.1038 <= r["h"] <= 0.1062]

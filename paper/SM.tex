@@ -176,11 +176,11 @@ Around face $p$, label the six input rim edges cyclically as $i_1, \dots, i_6$, 
   \foreach \pt in {B00, B1m, B0m}
     \fill[black] (\pt) circle (1.5pt);
 
-  % Inserted counterclockwise s-loop inside p (s on 6->5->4, \bar{s} on 3->2->1)
-  \draw[->, PRLBlue, thick] (120:0.78) arc[start angle=120, end angle=360, radius=0.78];
-  \draw[->, PRLBlue, thick] (0:0.78) arc[start angle=0, end angle=120, radius=0.78];
-  \node[PRLBlue] at (-100:0.50) {$s$};
-  \node[PRLBlue] at (70:0.50) {$\bar{s}$};
+  % Inserted counterclockwise s-loop inside p (s on 6->5->4 from 120 to 300 deg, \bar{s} on 3->2->1 from 300 to 480 deg)
+  \draw[->, PRLBlue, thick] (120:0.78) arc[start angle=120, end angle=300, radius=0.78];
+  \draw[->, PRLBlue, thick] (300:0.78) arc[start angle=300, end angle=480, radius=0.78];
+  \node[PRLBlue] at (210:0.50) {$s$};
+  \node[PRLBlue] at (30:0.50) {$\bar{s}$};
 \end{tikzpicture}
 \end{center}
 Unifying both sublattice rules via $i\otimes j \ni k$ gives the six admissibility conditions
@@ -826,7 +826,7 @@ Table~\ref{tab:S4_ed} reports the high-statistics $2\times 2$ Doubled Ising ($3^
 \item For $d = 3$ $\mathrm{TY}(\mathbb{Z}_3,+1)$ ($4^{12} = 16{,}777{,}216$ states) at $K_v = 1.40J$, $h = -0.21J$, all $48$ observable checks match ED within $\max|z| = 2.587$ (attained at $T = 1.6J$, where $\langle B_p\rangle = 0.0125(6)$ versus ED $0.0140$, while at $T = 0.8J$ the specific heat peak $C_V/N_p = 3.389(36)$ matches ED $3.371$).
 \end{itemize}
 
-Beyond ED, Table~\ref{tab:S4_l4_crossover} summarizes the full-space $L = 4$ finite-$K_v$ thermodynamics across $78$ archived runs ($60$ random-start $d = 2$ and $12$ valid-start $d = 2$ on $3^{48} \approx 7.98\times 10^{22}$ states, plus $6$ random-start $d = 3$ on $4^{48} \approx 7.92\times 10^{28}$ states), obtained with $24$ parallel-tempering replicas ($65{,}536$ measurement sweeps in $64$ bins after $16{,}384$ thermalization sweeps). Linearly interpolating the vertex-valid fraction $p_{\mathrm{adm}}(T_{\mathrm{def}}) = 0.5$ across adjacent grid temperatures yields the finite-volume defect-proliferation crossover scales $T_{\mathrm{def}}/J = 0.463, 0.547, 0.697, 1.047$ at $K_v/J = 0.6, 1.0, 1.6, 3.0$ ($d = 2, h = 0.12J$). At large vertex stiffness ($K_v = 3.0J, d = 2$), thermal fluctuations clearly resolve two-stage thermal melting with two separated thermodynamic scales on the sampled grid: an infrared plaquette-flux peak $C_V/N_p = 0.931(13)$ near $T = 0.40J$ (where $p_{\mathrm{adm}} = 0.9998$ and $\langle Q_v\rangle = 0.9999938(18)$) and an ultraviolet Schottky vertex-defect peak $C_V/N_p = 1.992(21)$ at $T = 1.15J$ (where $p_{\mathrm{adm}} = 0.3024$ and $\langle Q_v\rangle = 0.9428(12)$). Decreasing $K_v$ lowers $T_{\mathrm{def}}$ until the two peaks coalesce into a single sharp maximum $C_V/N_p = 4.39(19)$ ($4.386(192)$) at $K_v = 0.6J, T = 0.55J$. Replacing $d = 2$ by $d = 3$ at $K_v = 1.0J, h = 0.12J$ enhances the Abelian label multiplicity of each vertex violation, further depressing $p_{\mathrm{adm}}$ to $0.8177$ at $T = 0.40J$ and $< 10^{-4}$ by $T = 0.65J$. Across $12$ low-temperature $d = 2$ $L = 4$ parameter points spanning $K_v \in \{0.6, 1.0, 1.2, 1.6, 3.0\}$, $h \in \{-0.30, +0.12\}$, and $T \in \{0.30, 0.40, 0.55\}$, independent chains initialized from random microscopic labels versus the all-valid $x=0$ state maintain minimum replica-swap acceptance $0.5387$ ($0.53868$ across both starts, $0.5395$ on the random halves; $0.4646$ across all $78$ runs) and agree across all $84$ paired observable checks within $\max|z| = 2.972$ ($2.9722$ for $Q_v$ at $K_v = 1.0J, h = 0.12J, T = 0.55J$; all six $d = 3$ $L=4$ points use random starts).
+Beyond ED, Table~\ref{tab:S4_l4_crossover} summarizes the full-space $L = 4$ finite-$K_v$ thermodynamics across $78$ archived runs ($60$ random-start $d = 2$ and $12$ valid-start $d = 2$ on $3^{48} \approx 7.98\times 10^{22}$ states, plus $6$ random-start $d = 3$ on $4^{48} \approx 7.92\times 10^{28}$ states), obtained with $24$ parallel-tempering replicas ($65{,}536$ measurement sweeps in $64$ bins after $16{,}384$ thermalization sweeps). Linearly interpolating the vertex-valid fraction $p_{\mathrm{adm}}(T_{\mathrm{def}}) = 0.5$ across adjacent grid temperatures yields the finite-volume defect-proliferation crossover scales $T_{\mathrm{def}}/J = 0.463, 0.547, 0.697, 1.047$ at $K_v/J = 0.6, 1.0, 1.6, 3.0$ ($d = 2, h = 0.12J > h_{c,+}/J$, i.e., on the Abelian-condensed side of the projected phase diagram). At large vertex stiffness ($K_v = 3.0J, d = 2$), thermal fluctuations clearly resolve a two-scale thermal crossover with two separated thermodynamic peaks on the sampled grid: an infrared plaquette-flux peak $C_V/N_p = 0.931(13)$ near $T = 0.40J$ (where $p_{\mathrm{adm}} = 0.9998$ and $\langle Q_v\rangle = 0.9999938(18)$) and an ultraviolet Schottky vertex-defect peak $C_V/N_p = 1.992(21)$ at $T = 1.15J$ (where $p_{\mathrm{adm}} = 0.3024$ and $\langle Q_v\rangle = 0.9428(12)$). Decreasing $K_v$ lowers $T_{\mathrm{def}}$ until the two peaks coalesce into a single sharp maximum $C_V/N_p = 4.39(19)$ ($4.386(192)$) at $K_v = 0.6J, T = 0.55J$. Replacing $d = 2$ by $d = 3$ at $K_v = 1.0J, h = 0.12J$ enhances the Abelian label multiplicity of each vertex violation, further depressing $p_{\mathrm{adm}}$ to $0.8177$ at $T = 0.40J$ and $< 10^{-4}$ by $T = 0.65J$. Across $12$ low-temperature $d = 2$ $L = 4$ parameter points spanning $K_v \in \{0.6, 1.0, 1.2, 1.6, 3.0\}$, $h \in \{-0.30, +0.12\}$, and $T \in \{0.30, 0.40, 0.55\}$, independent chains initialized from random microscopic labels versus the all-valid $x=0$ state maintain minimum replica-swap acceptance $0.5387$ ($0.53868$ across both starts, $0.5395$ on the random halves; $0.4646$ across all $78$ runs) and agree across all $84$ paired observable checks within $\max|z| = 2.972$ ($2.9722$ for $Q_v$ at $K_v = 1.0J, h = 0.12J, T = 0.55J$; all six $d = 3$ $L=4$ points use random starts).
 
 \begin{table}[htbp]
 \caption{High-statistics $2\times 2$ full-space Doubled Ising ($3^{12} = 531{,}441$ states) benchmarks comparing exact diagonalization (ED) against positive SSE ($4{,}718{,}592$ accepted histories per point, $\langle\mathrm{sign}\rangle \equiv 1$, $J = 1$). Here $\langle H \rangle$ and $C_V$ are lattice totals while $\langle (-1)^{x_e} \rangle$ and $\langle B_p \rangle$ are per-edge / per-face averages. Across these three points, the maximum absolute pulls against ED are $1.7532$, $0.4600$, and $0.7858$; at $(0.7, 0.21, 0.75)$, $p_{\mathrm{adm}} = 0.018549(62)$ matches the exact vertex-valid fraction $0.01848937$, and $p_{\mathrm{all\text{-}odd}}$ is the all-odd history fraction.}
@@ -978,13 +978,13 @@ Triangulate $T^2$ with $N_v$ vertices carrying a global total ordering $v_0 < v_
 
 Following Hu, Wan, and Wu~\cite{HuWanWu2013TQD} and Appendix~C of Ref.~\cite{Shackleton2026TQD}, on locally flat configurations the vertex operator $A_v^g$ inserts a virtual past vertex $v'$ ordered immediately before $v$ ($u < v' < v < w$ for all $u < v$ and $w > v$), assigns $g_{v'v} = g$, updates incident links ($g_{uv'} = g_{uv} g^{-1}$ for $u < v$, $g_{v'w} = g g_{vw}$ for $w > v$), and multiplies by the Dijkgraaf--Witten phase~\cite{DijkgraafWitten1990TQFT} of the triangular prism $\triangle \times [0,1]$:
 \begin{equation}
-A_v^g |\{g_{uw}\}\rangle = \left[\prod_{\triangle = [p_0 < p_1 < p_2] \ni v} \omega_{\triangle, v}(g)^{\eta(\triangle,v)}\right] |\{g'_{uw}\}\rangle,
+A_v^g |\{g_{uw}\}\rangle = \left[\prod_{\triangle = [p_0 < p_1 < p_2] \ni v} \omega_{\triangle, v}(g)^{\varepsilon(\triangle,v)}\right] |\{g'_{uw}\}\rangle,
 \end{equation}
 where the three positions of $v$ in $\triangle = [p_0 < p_1 < p_2]$ yield:
 \begin{align}
-v = p_0 &: \quad \text{tetrahedron } [v', v, p_1, p_2], \quad \eta = +\varsigma(\triangle), \quad \omega(g, g_{v p_1}, g_{p_1 p_2})^{+\varsigma(\triangle)}, \nonumber\\
-v = p_1 &: \quad \text{tetrahedron } [p_0, v', v, p_2], \quad \eta = -\varsigma(\triangle), \quad \omega(g_{p_0 v} g^{-1}, g, g_{v p_2})^{-\varsigma(\triangle)}, \nonumber\\
-v = p_2 &: \quad \text{tetrahedron } [p_0, p_1, v', v], \quad \eta = +\varsigma(\triangle), \quad \omega(g_{p_0 p_1}, g_{p_1 v} g^{-1}, g)^{+\varsigma(\triangle)}.
+v = p_0 &: \quad \text{tetrahedron } [v', v, p_1, p_2], \quad \varepsilon = +\varsigma(\triangle), \quad \omega(g, g_{v p_1}, g_{p_1 p_2})^{+\varsigma(\triangle)}, \nonumber\\
+v = p_1 &: \quad \text{tetrahedron } [p_0, v', v, p_2], \quad \varepsilon = -\varsigma(\triangle), \quad \omega(g_{p_0 v} g^{-1}, g, g_{v p_2})^{-\varsigma(\triangle)}, \nonumber\\
+v = p_2 &: \quad \text{tetrahedron } [p_0, p_1, v', v], \quad \varepsilon = +\varsigma(\triangle), \quad \omega(g_{p_0 p_1}, g_{p_1 v} g^{-1}, g)^{+\varsigma(\triangle)}.
 \end{align}
 On locally flat configurations, $A_v^g A_v^h = A_v^{gh}$ and $[A_u^g, A_v^h] = 0$ ($u \neq v$), and the twisted quantum double Hamiltonian reads $H_{\mathrm{TQD}} = -\sum_v A_v - \sum_p B_p$ with $A_v = |G|^{-1} \sum_{g \in G} A_v^g$ dressed by flatness projectors on triangles touching $v$.
 
@@ -998,7 +998,7 @@ Applying $\prod_v A_v^{c_v}$ constructs a triangulated cobordism $T^2 \times [0,
 \frac{\omega(a,b,c)\,\omega(b,c,a)\,\omega(c,a,b)}{\omega(b,a,c)\,\omega(a,c,b)\,\omega(c,b,a)}.
 \label{eq:S5_Phi}
 \end{equation}
-This reveals why Appendix~C of Ref.~\cite{Shackleton2026TQD} overlooks a global torus obstruction: gluing identical initial and final $T^2$ slices yields a closed 3-torus $T^3$ with nontrivial topology, instead of a topologically trivial 3-manifold. While $\Phi_\omega \equiv 1$ on the sphere $S^2$ ($a=b=1$) or when $c=1$, a nontrivial 3-cocycle can produce $\Phi_\omega(a,b,c) \neq 1$ on $T^3$.
+This reveals why Appendix~C of Ref.~\cite{Shackleton2026TQD} overlooks a global torus obstruction: gluing identical initial and final $T^2$ slices yields a closed 3-torus $T^3$ with nontrivial topology, rather than a contractible 3-manifold. While $\Phi_\omega \equiv 1$ on the sphere $S^2$ ($a=b=1$) or when $c=1$, a nontrivial 3-cocycle can produce $\Phi_\omega(a,b,c) \neq 1$ on $T^3$.
 
 \subsection{Proof of the Global Torus Holonomy Theorem}
 
