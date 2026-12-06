@@ -1,0 +1,257 @@
+{
+  "total_classes": 167,
+  "classes_with_trivial_phi": 103,
+  "L3_class_triple_comparisons": 70401,
+  "groups": {
+    "Z2": {
+      "bar_primary_factors": [
+        2
+      ],
+      "classes": 2,
+      "commuting_pairs": 4,
+      "commuting_triples": 8,
+      "untwisted_gsd": 4,
+      "lattice_triple_class_checks": 16,
+      "outcomes": [
+        {
+          "classes": 2,
+          "gsd": 4,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ],
+      "named_cases": {
+        "(1,)": {
+          "gsd": 4,
+          "negative_triples": 0
+        }
+      }
+    },
+    "Z3": {
+      "bar_primary_factors": [
+        3
+      ],
+      "classes": 3,
+      "commuting_pairs": 9,
+      "commuting_triples": 27,
+      "untwisted_gsd": 9,
+      "lattice_triple_class_checks": 81,
+      "outcomes": [
+        {
+          "classes": 3,
+          "gsd": 9,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ],
+      "named_cases": {
+        "(1,)": {
+          "gsd": 9,
+          "negative_triples": 0
+        },
+        "(2,)": {
+          "gsd": 9,
+          "negative_triples": 0
+        }
+      }
+    },
+    "Z4": {
+      "bar_primary_factors": [
+        4
+      ],
+      "classes": 4,
+      "commuting_pairs": 16,
+      "commuting_triples": 64,
+      "untwisted_gsd": 16,
+      "lattice_triple_class_checks": 256,
+      "outcomes": [
+        {
+          "classes": 4,
+          "gsd": 16,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ]
+    },
+    "S3": {
+      "bar_primary_factors": [
+        2,
+        3
+      ],
+      "classes": 6,
+      "commuting_pairs": 18,
+      "commuting_triples": 48,
+      "untwisted_gsd": 8,
+      "lattice_triple_class_checks": 288,
+      "outcomes": [
+        {
+          "classes": 6,
+          "gsd": 8,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ],
+      "named_cases": {
+        "(0, 1)": {
+          "gsd": 8,
+          "negative_triples": 0
+        },
+        "(0, 2)": {
+          "gsd": 8,
+          "negative_triples": 0
+        },
+        "(1, 0)": {
+          "gsd": 8,
+          "negative_triples": 0
+        },
+        "(1, 1)": {
+          "gsd": 8,
+          "negative_triples": 0
+        },
+        "(1, 2)": {
+          "gsd": 8,
+          "negative_triples": 0
+        }
+      }
+    },
+    "D4": {
+      "bar_primary_factors": [
+        2,
+        2,
+        4
+      ],
+      "classes": 16,
+      "commuting_pairs": 40,
+      "commuting_triples": 176,
+      "untwisted_gsd": 22,
+      "lattice_triple_class_checks": 2816,
+      "outcomes": [
+        {
+          "classes": 16,
+          "gsd": 22,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ],
+      "named_cases": {
+        "Rep(H8)": {
+          "label": [
+            2,
+            0,
+            0
+          ],
+          "gsd": 22,
+          "negative_triples": 0
+        }
+      }
+    },
+    "Q8": {
+      "bar_primary_factors": [
+        8
+      ],
+      "classes": 8,
+      "commuting_pairs": 40,
+      "commuting_triples": 176,
+      "untwisted_gsd": 22,
+      "lattice_triple_class_checks": 1408,
+      "outcomes": [
+        {
+          "classes": 8,
+          "gsd": 22,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ]
+    },
+    "Z2^3": {
+      "bar_primary_factors": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "classes": 128,
+      "commuting_pairs": 64,
+      "commuting_triples": 512,
+      "untwisted_gsd": 64,
+      "lattice_triple_class_checks": 65536,
+      "outcomes": [
+        {
+          "classes": 64,
+          "gsd": 22,
+          "negative_triples": 168,
+          "anomalous_pairs": 42
+        },
+        {
+          "classes": 64,
+          "gsd": 64,
+          "negative_triples": 0,
+          "anomalous_pairs": 0
+        }
+      ],
+      "sector_minimum_counts_per_type_III_class_L3": {
+        "-27": 22,
+        "-26": 42
+      }
+    }
+  },
+  "torus": "Flat HWW edge basis, periodic L x L square grid with two triangles per cell, unit couplings.",
+  "twisted_Rep_S3_label": [
+    0,
+    1
+  ],
+  "H8_identification": "D4 pointed presentation, cyclic restrictions in https://arxiv.org/abs/1906.02828 (4.33), Example 5.3.",
+  "shackleton_low_rank_classes": "All nonzero labels in Z2, Z3, S3 (Section VII, https://arxiv.org/abs/2509.03708).",
+  "pure_type_III_lattice": [
+    {
+      "L": 3,
+      "vertices": 9,
+      "edges": 27,
+      "triangles": 18,
+      "checked_triples": 512,
+      "phase_at_1_2_4": -1,
+      "sector_minimum_counts": {
+        "-27": 22,
+        "-26": 42
+      }
+    },
+    {
+      "L": 4,
+      "vertices": 16,
+      "edges": 48,
+      "triangles": 32,
+      "checked_triples": 512,
+      "phase_at_1_2_4": -1,
+      "sector_minimum_counts": {
+        "-48": 22,
+        "-47": 42
+      }
+    },
+    {
+      "L": 5,
+      "vertices": 25,
+      "edges": 75,
+      "triangles": 50,
+      "checked_triples": 512,
+      "phase_at_1_2_4": -1,
+      "sector_minimum_counts": {
+        "-75": 22,
+        "-74": 42
+      }
+    }
+  ],
+  "pure_type_III_negative_sse_word": {
+    "L": 3,
+    "encoded_triple": [
+      1,
+      2,
+      4
+    ],
+    "order": 9,
+    "averaged_vertex_matrix_element_product": "-1/134217728",
+    "thermal_prefactor": "beta^9 / 9!"
+  }
+}
