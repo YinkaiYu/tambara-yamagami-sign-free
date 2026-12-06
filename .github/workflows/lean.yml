@@ -37,3 +37,42 @@ jobs:
         run: |
           bash scripts/check.sh > /tmp/axioms_out.txt
           diff -u verification/axioms.txt /tmp/axioms_out.txt
+          python3 - <<'EOF'
+          import json, pathlib, re
+
+          expected = [
+              name
+              for group in json.loads(pathlib.Path("verification/paper-theorems.json").read_text(encoding="utf-8")).values()
+              for name in group
+          ]
+          text = pathlib.Path("/tmp/axioms_out.txt").read_text(encoding="utf-8")
+          found = {}
+          dups = []
+          for line in text.splitlines():
+              s = line.strip()
+              m = re.match(r"^'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", s)
+              if m:
+                  name = m.group(1)
+                  if name in found:
+                      dups.append(name)
+                  axioms = {a.strip() for a in m.group(2).split(",") if a.strip()}
+                  found[name] = axioms
+                  continue
+              m0 = re.match(r"^'([^']+)'\s+does not depend on any axioms$", s)
+              if m0:
+                  name = m0.group(1)
+                  if name in found:
+                      dups.append(name)
+                  found[name] = set()
+          assert not dups, f"Duplicate axiom output declarations: {dups}"
+          assert len(expected) == 69 and len(set(expected)) == 69, f"Expected 69 unique theorems, got {len(expected)} / {len(set(expected))}"
+          assert len(found) == 69, f"Expected 69 checked declarations, got {len(found)}"
+          missing = [name for name in expected if name not in found]
+          extra = sorted(set(found) - set(expected))
+          assert not missing, f"Missing indexed theorems in axioms output: {missing}"
+          assert not extra, f"Unindexed theorems in axioms output: {extra}"
+          allowed = {"propext", "Quot.sound", "Classical.choice"}
+          bad = {name: sorted(ax - allowed) for name, ax in found.items() if not ax <= allowed}
+          assert not bad, f"Disallowed Lean axioms detected: {bad}"
+          print(f"Verified {len(expected)} indexed theorems and clean Lean axiom set.")
+          EOF

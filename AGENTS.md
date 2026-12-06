@@ -8,7 +8,7 @@ Multiple AI agents (e.g., Antigravity, Codex, or any fresh session) will enter a
 
 ## 1. Quick Context Bootstrap
 When starting a session:
-1. Read [`STATE.md`](STATE.md) (current scientific picture, open questions, file map).
+1. Read [`STATE.md`](STATE.md) (current scientific picture, open questions, file map) and [`TODO.md`](TODO.md) (standing user principles and active issue checklist).
 2. Check `git log -n 5 --oneline` to see the latest changes.
 3. Open only the specific files in `notes/`, `literature/`, or `archive/` relevant to the current task.
 
@@ -17,6 +17,7 @@ When starting a session:
 ## 2. Core Principles
 
 - **Context First, Zero Bloat**: Put nontrivial derivations, counterexamples, or findings into `notes/` (not lost in ephemeral chat), and keep `STATE.md` short and up-to-date when conclusions or directions shift. Only commit established context, real results, and settled decisions—keep tentative brainstorming out of the repo so future sessions stay unboxed.
+- **Independent Audit Before Closing Issues**: Record durable user principles and open issues in `TODO.md`; never check off an item yourself—have an independent subagent (not the author of that edit) verify full compliance against the final artifacts and cite its audit evidence before marking `[x]`.
 - **Occam's Razor & Organic RSI (*如非必要，勿增实体*)**: The repo structure should fit the *current* research stage—never create empty scaffolding in advance. Add folders (e.g. `code/`, `paper/`) only when real code or drafts emerge, and merge, refactor, or prune files whenever the structure starts causing friction.
 - **Scientific & Academic Integrity**:
   - Clearly distinguish what is **proven/verified** from what is a **conjecture, working idea, or unverified claim**.

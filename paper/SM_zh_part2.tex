@@ -1,0 +1,609 @@
+% =========================================================================
+% SECTION S4
+% =========================================================================
+\section{无偏量子蒙特卡洛算法与数值基准}
+\label{sec:S4}
+
+\subsection{连续时间 SSE 观测量估计量}
+
+按~\Eq{eq:S3_cont}~抽样得到的每条世界线轨迹记录了 $(q, \eta, x_0)$ 以及有序翻转序列 $\{p_j, t_j\}_{j=1}^n$。定义虚时平均 $\overline{f} = \beta^{-1}\int_0^\beta f(x(t))\,\dd t$，并记 $n_p$ 为格面 $p$ 上的翻转次数。通过变量代换 $t_j = \beta u_j$ 可提出因子 $\prod_{j=1}^n \dd t_j = \beta^n \prod_{j=1}^n \dd u_j$，并将权重指数化为 $\beta(C - \overline{V})$。分别对 $-\partial_\beta \ln Z$ 及（在 $\beta > 0$、$J_p > 0$ 时）$\beta^{-1}\partial_{J_p}\ln Z$ 求导，即得各观测量的无偏估计量：
+\begin{equation}
+\langle H \rangle = \langle E_{\mathrm{inst}} \rangle, \qquad E_{\mathrm{inst}} \equiv -C + \overline{V} - \frac{n}{\beta}, \qquad
+\langle B_p \rangle = \left\langle \frac{\mathbf{1}_{p \in D}}{2} + \frac{n_p}{\beta J_p} \right\rangle,
+\label{eq:S4_estimators}
+\end{equation}
+（当 $J_p = 0$ 时，$\langle B_p \rangle$ 可通过零耦合探针插入或取 $J_p \to 0^+$ 处的右导数计算）。利用 $\partial_\beta E_{\mathrm{inst}} = +n/\beta^2$ 对 $\langle H \rangle$ 再次求导，可直接以 $-\langle \partial_\beta E_{\mathrm{inst}}\rangle + \Var(E_{\mathrm{inst}})$ 给出总热容（取 $k_B = 1$）：
+\begin{equation}
+C_V = -\beta^2 \partial_\beta \langle H \rangle = \beta^2 \Var\!\left(-C + \overline{V} - \frac{n}{\beta}\right) - \langle n \rangle.
+\end{equation}
+其余对角及扇区观测量均可由同一正测度直接读取：$Q_v = q_v$；阿贝尔环算符 $B_p^a$ 在 $p \in G$ 上测得 $\eta_p(a)$ 而在 $G$ 外取 $0$（对厄米组合取实部或虚部）；阿贝尔格面投影算符 $P_p = d^{-1}\sum_{a\in A} B_p^a$ 测得 $\mathbf{1}_{p \in D}$（因此 $1 - \langle P_p\rangle = P(p \notin G) + P(p \in G, \eta_p \neq 1)$ 联合统计了顶点缺陷格面与非平庸阿贝尔磁通）；边等级极化度测得 $\langle (-1)^{x_e} \rangle = 1 - 2\langle \overline{x_e} \rangle$（切勿将其与恒等于 $+1$ 的蒙特卡洛采样符号混淆）；在处处顶点容许的扇区（$q_v = 1$）内部，沿给定的闭合对偶截线 $\gamma$ 即可读取空间缠绕宇称 $(-1)^{\sum_{e \pitchfork \gamma} x_e}$（一旦存在顶点缺陷 $q_v = 0$，固定的对偶截线便不再测量守恒的同调不变量）。
+
+\subsection{连续时间铁磁成键簇算法与受挫反铁磁上三角区间簇算法}
+\label{sec:S4_cluster}
+
+在全活跃扇区（处处满足 $q_v = 1$、$\eta_p = 1$）中，对于弦张力势 $V(x) = -\sum_e h_e (-1)^{x_e}$，我们针对 $h_e$ 的两种正负号构造了跨越全部八个时空扭转的无偏连续时间集团算法。
+
+\subsubsection*{自旋表示、八个时空扭转与精确 \texorpdfstring{$\prod_{e\in\triangle}\xi_e(w) = +1$}{prod xi = +1} 引理}
+
+在四个空间同调类 $w = (w_x, w_y) \in H_1(T^2, \mathbb{Z}_2)$ 中各固定一个容许参考等级 $x^*(w)$（处处满足 $q_v(x^*(w)) = 1$），并设 $\xi_e(w) = (-1)^{x_e^*(w)} \in \{+1, -1\}$。为每个六角格面 $p$ 赋予一个对偶伊辛自旋 $s_p = \pm 1$。每次活跃翻转 $T_p$ 反转 $s_p$；由于该同调类中的任意容许等级 $x \in [w]$ 均可写作 $x - x^*(w) \equiv \sum_{p \in S} \partial p \pmod 2$（格面子集 $S$ 在取补集 $S \leftrightarrow S^c$ 意义下唯一），令 $S$ 上 $s_p = -1$ 而 $S^c$ 上 $s_p = +1$，便通过
+\begin{equation}
+(-1)^{x_e} = \xi_e(w)\, s_p s_{p'}
+\label{eq:S4_spin_map}
+\end{equation}
+（其中边 $e$ 分隔格面 $p$ 与 $p'$）将 $[w]$ 中的每个等级构型 $x$ 二对一（模去全局自旋反转 $s_p \mapsto -s_p$）地映射为自旋构型。由于只有键乘积 $s_p s_{p'}$ 进入 $x_e$，单条自旋世界线在虚时 $\tau \in [0,\beta)$ 上既可以周期闭合（$t = 0$），也可以反周期闭合（$t = 1$）：
+\begin{equation}
+s_p(\beta) = (-1)^t s_p(0), \qquad t \in \{0, 1\}.
+\end{equation}
+注意到 $t = 0$ 对应每个格面翻转偶数次（因此 $W$ 不出现，内部迹为 $m_w$），而 $t = 1$ 对应每个格面翻转奇数次（由~\Eq{eq:S3_TrW}~得 $\mathcal{M} = \Tr(W) = d$）。除以 $2$ 以消除全局自旋反转冗余后，八个时空扭转扇区 $\tau = (w_x, w_y, t) \in \mathbb{Z}_2^3$ 各自获得精确权重
+\begin{equation}
+\mu(w, t) = \frac{1}{2} \begin{cases}
+m_w, & t = 0, \\
+d, & t = 1,
+\end{cases}
+\label{eq:S4_twist_weights}
+\end{equation}
+对双伊辛模型（$d = 2$）即为 $(2, 1, 1, 1, 1, 1, 1, 1)$，对 $\mathrm{TY}(\mathbb{Z}_3)$ 模型（$d = 3$）则为 $(9/2, 3/2, \dots, 3/2)$。若遗漏平庸扇区 $(0,0,0)$ 上这一 $m_0/d = d$ 的权重偏置，将会改变有限尺寸热力学平均值。
+
+同样重要的是，在固定 $(w, t)$ 处，对偶三角晶格上的投影自旋哈密顿量拥有完全不依赖于 $d$ 的交换耦合 $h_e$ 与横向场 $J_p / 2$（两种自旋提升贡献了因子 $1/2$）。从~\Eq{eq:S4_twist_weights}~提出公共常数 $d/2$ 后，在 $(0,0,0)$ 上留下相对扇区权重 $d$，而在其余七个时空扭转上均为 $1$。于是 $\tilde{Z}_d \equiv \frac{2}{d} Z_{\mathrm{proj}, d} = d Z_{(0,0,0)} + \sum_{(w,t) \neq (0,0,0)} Z_{(w,t)}$ 满足 $\tilde{Z}_3 = \tilde{Z}_2 + Z_{(0,0,0)}$。又因 $P_2(0,0,0) = 2 Z_{(0,0,0)} / \tilde{Z}_2$，将 $d = 2$ 替换为 $3$ 给出 $\tilde{Z}_3 = \tilde{Z}_2 \bigl[1 + \frac{1}{2}P_2(0,0,0)\bigr]$，同时保持分子 $\sum_{w\neq 0,\, t} Z_{(w,t)} = \tilde{Z}_2 P_2(w \neq 0)$ 恒定不变。在任意有限体积下均有 $1 \le \tilde{Z}_3 / \tilde{Z}_2 \le 3/2$；由此得出投影体自由能密度与体临界耦合 $h_{c,\pm}$ 对所有 $d \ge 2$ \emph{严格相同}，而有限尺寸 Binder 交叉点、扇区条件矩与缠绕概率则发生定量移动——例如在相同的 $(L, \beta, h, J)$ 下精确满足
+\begin{equation}
+P_3(w \neq 0) = \frac{P_2(w \neq 0)}{1 + \frac{1}{2} P_2(0,0,0)}.
+\label{eq:S4_P3_relation}
+\end{equation}
+特别地，在拓扑相 $\mathcal{Z}(\mathrm{TY})$ 内部，当八个自旋配分函数求和彼此相等（$Z_{(w,t)} \to Z_{(0,0,0)}$）时，总相对权重为 $d + 7$，其中六个扇区携带 $w \neq 0$、四个扇区携带 $t = 1$，从而饱和至
+\begin{equation}
+P_d(w \neq 0) = \frac{6}{d + 7}, \qquad P_d(t = 1) = \frac{4}{d + 7}
+\end{equation}
+（对双伊辛 $d = 2$ 为 $2/3$ 与 $4/9$，对 $\mathrm{TY}(\mathbb{Z}_3)$ $d = 3$ 则为 $3/5$ 与 $2/5$）。
+
+\begin{lemma}[跨越全部四个缠绕扇区的普适三角形接缝宇称]
+\label{lem:S4_triangle_parity}
+对于任意缠绕扇区 $w \in H_1(T^2, \mathbb{Z}_2)$ 中的每一个容许参考等级 $x^*(w)$，对偶三角晶格上的每个初等三角形 $\triangle$（包括上三角与下三角）均满足
+\begin{equation}
+\prod_{e \in \triangle} \xi_e(w) = +1.
+\label{eq:S4_triangle_parity}
+\end{equation}
+\end{lemma}
+
+\emph{证明。} 在由格面中心 $(X,Y) \in \mathbb{Z}_{L_x} \times \mathbb{Z}_{L_y}$ 构成的对偶三角晶格上（键沿 $(1,0)$、$(0,1)$ 与 $(1,-1)$ 方向），第~\ref{sec:S1}~节的格面邻接对应表明：每个初等上三角 $\triangle_{\mathrm{up}} = \{(X,Y), (X+1,Y), (X,Y+1)\}$ 的三条边对偶于蜂窝晶格上相交于同一个 $A$ 子格顶点 $A(X+1,Y)$ 的三条边 $(X+1,Y,2)$、$(X+1,Y,1)$ 与 $(X+1,Y,0)$；而每个初等下三角 $\triangle_{\mathrm{down}} = \{(X,Y), (X+1,Y), (X+1,Y-1)\}$ 的三条边对偶于相交于同一个 $B$ 子格顶点 $B(X+1,Y-1)$ 的三条边 $(X+1,Y-1,0)$、$(X+2,Y-1,1)$ 与 $(X+1,Y,2)$。由于参考等级 $x^*(w)$ 在每个顶点 $v$ 处均满足 $q_v = 1$，融合规则~\eqref{eq:S1_fusion}~迫使汇聚于 $v$ 的 $\sigma$ 边（$x_e^* = 1$）数目必为偶数（$0$ 或 $2$）。于是对所有四个缠绕扇区 $w$ 恒有 $\prod_{e \in \triangle} \xi_e(w) = \prod_{e \ni v} (-1)^{x_e^*(w)} = +1$。等价地，在显式周期性接缝约定下，键 $(X,Y) \to (X+dx, Y+dy)$ 携带跨边界缠绕标记 $m_x = \mathbf{1}_{X+dx \ge L_x}$ 与 $m_y = \mathbf{1}_{Y+dy < 0 \text{ 或 } \ge L_y}$（于是 $\xi_e(w) = (-1)^{w_x m_x + w_y m_y}$），对于任意 $L_x, L_y \ge 2$，每个上三角与下三角穿过每条坐标边界的次数非 $0$ 即 $2$，同样给出 $\sum_{e \in \triangle} m_x \equiv \sum_{e \in \triangle} m_y \equiv 0 \pmod 2$。$\square$
+
+\subsubsection*{铁磁成键簇更新（\texorpdfstring{$h_e > 0$}{h > 0}）}
+
+在全活跃扇区中，将横向格面项改写为 $\Gamma_p(I + X_p)$（把对角部分 $\Gamma_p I$ 并入泊松速率为 $\Gamma_p = J_p/2$ 的割断过程——相当于在~\Eq{eq:S4_estimators}~中的 $\langle n_p \rangle$ 上加上 $\langle n_{\mathrm{diag},p}\rangle = \beta J_p / 2$，使任何 $J_p > 0$ 的格面均满足 $\langle B_p \rangle = \langle n_{\mathrm{cuts}, p} \rangle / (\beta J_p)$，而在均匀耦合 $J_p = J > 0$ 时有 $\langle B_p \rangle = \langle n_{\mathrm{cuts}} \rangle / (\beta J N_p)$），并将铁磁键权重分解为 $h_e \xi_e(w) s_p s_{p'} = -|h_e| + 2|h_e|\mathbf{1}_{\xi_e(w) s_p s_{p'} = +1}$~\cite{BloteDeng2002TFIM}。给定当前自旋历史 $(s, w, t)$：
+\begin{enumerate}
+\item 在每个已有自旋翻转处保留一个割断（cut），并在每条世界线上以泊松速率 $\Gamma_p$ 独立撒布额外的对角割断；这些割断将每条世界线划分为若干自旋常值片段。
+\item 在每条边 $e = (p, p')$ 上，在所有满足 $\xi_e(w) s_p(\tau) s_{p'}(\tau) = +1$ 的虚时区间内以速率 $2|h_e|$ 按泊松过程撒布键桥。每个桥键以空间接缝掩码 $(m_x(e), m_y(e), 0)$ 连接 $p$ 与 $p'$ 上的相邻片段。同时，以时间掩码 $(0,0,1)$ 将每个格面 $p$ 在 $\tau = \beta$ 处的末片段连回 $\tau = 0$ 处的初片段。
+\item 利用带 $3$ 比特异或（XOR）掩码的并查集追踪片段图中形成的所有基本圈的宇称掩码。在所有圈掩码相容的时空扭转 $\tau = (w_x, w_y, t) \in \mathbb{Z}_2^3$ 中，按~\Eq{eq:S4_twist_weights}~中的权重 $\mu(w,t)$ 抽样一个新的扭转（连通分量数 $N_{\mathrm{comp}}$ 与扭转选择无关）。
+\item 为每个连通分量的根节点片段随机掷硬币决定符号，按 $s(i) = s(\mathrm{root}) (-1)^{\langle \tau, \mathrm{mask}(i)\rangle}$ 传播全部片段符号（其中 $\mathbb{F}_2$ 内积定义为 $\langle \tau, m\rangle \equiv w_x m_x + w_y m_y + t m_t \pmod 2$），随后丢弃所有桥键，并仅将跨越其两侧自旋 $s_p$ 发生反转的割断保留为更新后的自旋翻转。
+\end{enumerate}
+由于两步条件更新均精确采自同一个关于 $(s, \tau, \text{cuts}, \text{bridges})$ 的联合 Edwards--Sokal 测度的条件边缘分布，细致平衡条件在全部八个时空扭转中严格成立。
+
+\subsubsection*{受挫反铁磁上三角区间簇更新（\texorpdfstring{$h < 0$}{h < 0}）、时钟观测量与有限 \texorpdfstring{$K_v$}{Kv} 基态边界}
+
+对于均匀反铁磁弦张力 $h_e = -|h| < 0$，独立的单键桥方案~\cite{BloteDeng2002TFIM} 在有限耦合下仍是合法的有符号键表示，但在 $\beta |h| \gg 1$ 时往往会同时在一个低能三角形的两条满足键上都放置桥键。遵循 Kandel--Ben-Av--Domany~\cite{KandelBenAvDomany1990Cluster,KandelDomany1991General} 与 Biswas--Rakala--Damle~\cite{BiswasRakalaDamle2016Cluster} 的方法，我们实现的均匀反铁磁求解器改将 $3N$ 条边划分为 $N$ 个边不相交的上三角 $\triangle \in \mathcal{T}_{\mathrm{up}}$（每个元胞对应一个上三角 $\{(X,Y),(X+1,Y),(X,Y+1)\}$），并在每个无割断的三角形时间区间上抽样单个辅助变量。
+
+固定自旋历史 $(s, \tau)$ 及完整的割断集合 $C$（包括现有自旋翻转与速率为 $\Gamma_p$ 的泊松对角割断）。在每个上三角 $\triangle = \{p_1, p_2, p_3\}$ 上，$p_1, p_2, p_3$ 上的割断之并集将 $[0,\beta)$ 划分为若干极大子区间 $I = [\tau_a, \tau_b)$（长度为 $\Delta\tau_I = \tau_b - \tau_a$），在每个子区间上三个角自旋 $(s_{p_1}, s_{p_2}, s_{p_3})$ 均保持常值。关键之处在于，这种区间划分只取决于 $C$，而与 $s$ 或 $\tau$ 无关。
+
+由引理~\ref{lem:S4_triangle_parity}，在任意缠绕扇区 $w$ 中均有 $\prod_{e \in \triangle} (\xi_e(w) s_p s_{p'}) = \prod_{e \in \triangle} \xi_e(w) = +1$。因此，记 $\gamma_I \equiv |h| \Delta\tau_I$，区间 $I$ 上 $(s_{p_1}, s_{p_2}, s_{p_3})$ 的八个自旋状态精确分为两类：
+\begin{itemize}
+\item \emph{两个激发态（全受挫）构型}：$\triangle$ 的三条边上全部满足 $\xi_e(w) s_p s_{p'} = +1$，给出玻尔兹曼权重 $\rho_{\mathrm{exc}}(\gamma_I) = \ee^{-3\gamma_I}$；
+\item \emph{六个最低能量（基态）构型}：恰有两条边 $e_1, e_2 \in \triangle$ 满足反铁磁条件（$\xi_e(w) s_p s_{p'} = -1$）而一条边受挫（$+1$），给出玻尔兹曼权重 $\rho_{\mathrm{gnd}}(\gamma_I) = \ee^{+\gamma_I}$。
+\end{itemize}
+在每个上三角 $\triangle$ 的每个区间 $I$ 上引入一个离散辅助变量 $b_I \in \{\varnothing\} \cup \triangle$，赋予非负区间权重
+\begin{equation}
+\rho_{\triangle,I}(\varnothing) = \ee^{-3\gamma_I}, \qquad
+\rho_{\triangle,I}(e) = \frac{1}{2}\left(\ee^{+\gamma_I} - \ee^{-3\gamma_I}\right) \ge 0 \quad (e \in \triangle),
+\label{eq:S4_kbd_weights}
+\end{equation}
+并规定相容性规则：$b_I = \varnothing$ 与全部八个自旋态均相容，而 $b_I = e = (p,p')$ 则强制施加反铁磁约束
+\begin{equation}
+s_p(I) s_{p'}(I) = -\xi_e(w).
+\label{eq:S4_afm_constraint}
+\end{equation}
+对所有相容选择求和 $\rho_{\triangle,I}(b_I)$，即可在每个构型上精确重现物理玻尔兹曼权重：
+\begin{equation}
+\sum_{b_I \in \{\varnothing\}\cup\triangle} \rho_{\triangle,I}(b_I)\, \mathbf{1}_{\mathrm{compat}(b_I, s|_I, w)} =
+\begin{cases}
+\ee^{-3\gamma_I} = \rho_{\mathrm{exc}}(\gamma_I), & \text{激发态 } s|_I, \\
+\ee^{-3\gamma_I} + 2 \cdot \frac{1}{2}(\ee^{+\gamma_I} - \ee^{-3\gamma_I}) = \ee^{+\gamma_I} = \rho_{\mathrm{gnd}}(\gamma_I), & \text{基态 } s|_I.
+\end{cases}
+\end{equation}
+
+由此得到在全部八个时空扭转上严格保持细致平衡的三步连续时间更新：
+\begin{enumerate}
+\item \emph{抽样割断 $C \mid (s, \tau)$：} 保留现有自旋翻转，并在每条世界线上以泊松速率 $\Gamma_p$ 撒布对角割断。
+\item \emph{抽样区间桥键 $B \mid (s, \tau, C)$：} 在每个上三角 $\triangle$ 与每个极大无割断区间 $I$ 上独立抽样：若 $s|_I$ 为激发态，以概率 $1$ 令 $b_I = \varnothing$；若 $s|_I$ 为两条满足边分别为 $e_1, e_2$ 的基态，以概率 $\ee^{-4\gamma_I}$ 取 $b_I = \varnothing$，并以各 $\frac{1}{2}(1 - \ee^{-4\gamma_I})$ 的概率放置 $b_I = e_1$ 或 $b_I = e_2$。从而在单个区间 $I$ 内，$\triangle$ 至多只有一条边被桥接（尽管 $\triangle$ 的两个角仍可通过相邻三角形或其他虚时区间间接连通；该三角形恒等式保证的是精确细致平衡，而非对自关联时间的上界）。
+\item \emph{抽样 $(s, \tau) \mid (C, B)$：} 构造片段图 $G(C,B)$，其顶点为自旋常值片段，其边由时间边界连接（符号宇称 $\tau_0 = 0$，3 比特扭转掩码 $m = (0,0,1)$）以及所有放置的桥键 $b_I = e$（符号宇称 $\tau_0 = 1$ 以编码~\Eq{eq:S4_afm_constraint}~中的负号，空间接缝掩码 $m = (m_x(e), m_y(e), 0)$）组成。因为旧构型 $(s, \tau_{\mathrm{old}})$ 满足 $G(C,B)$ 中的一切约束，旧扭转 $\tau_{\mathrm{old}}$ 在每条圈 $\mathcal{C}$ 上必满足 $\tau_0(\mathcal{C}) \oplus \langle \tau_{\mathrm{old}}, m(\mathcal{C}) \rangle = 0 \pmod 2$，从而相容扭转集合 $\tau \in \mathbb{Z}_2^3$ 非空。每个相容扭转 $\tau$ 恰好容许 $2^{N_{\mathrm{comp}}}$ 种合法的伊辛着色（在 $G(C,B)$ 的每个连通分量上独立选取一个根符号 $s_{\mathrm{root}} = \pm 1$），于是该公共因子在按权重 $\mu(w, t)$ 对相容 $\tau$ 作热浴抽样时完全消去。随后在每个连通分量上独立等概率抽取 $s_{\mathrm{root}} \in \{+1,-1\}$，通过 $s(i) = s_{\mathrm{root}} (-1)^{\tau_0(i) \oplus \langle \tau, m(i)\rangle}$ 为所有片段着色，并丢弃 $B$ 与非翻转割断，即严格保持细致平衡。
+\end{enumerate}
+
+为在可公度 $L \times L$ 周期晶格（$3 \mid L$，区别于铁磁尺寸表 $L = 6, 8, 12, 16$）上探测受挫 $\sqrt{3}\times\sqrt{3}$ 有序相，定义复数三子格时钟序参量与 Binder 累积量：
+\begin{equation}
+m_K = \frac{1}{N_p}\sum_{x,y} s_{x,y} \exp\!\left[\frac{2\pi\ii (x - y)}{3}\right], \qquad
+U_K = 1 - \frac{\langle |m_K|^4 \rangle}{2 \langle |m_K|^2 \rangle^2},
+\label{eq:S4_clock_def}
+\end{equation}
+其中在零空间缠绕扇区（$w = 0$）中取参考规范 $x^*(0) = 0$。三个邻近格点 $(0,0)$、$(1,0)$ 与 $(0,1)$ 携带互异的子格相位 $0, 1, 2 \pmod 3$，在 $3 \mid L$ 的周期晶格上沿每一条键 $(1,0)$、$(0,1)$ 与 $(1,-1)$ 给出 $2\pi/3$ 的相位步进。在理想的 $\sqrt{3}\times\sqrt{3}$ 时钟基态构型（一个子格自由涨落而另外两个子格反向锁定，在全局反转 $s_p \mapsto -s_p$ 下配对成六个对偶自旋方向）中，相差一个 $60^\circ$ 旋转即有 $m_K = \frac{1}{3}(1 - \ee^{2\pi\ii/3})$，给出 $|m_K|^2 = |1 - \ee^{2\pi\ii/3}|^2/9 = 1/3$（这解释了~\Fig{fig:overview}\subref{c}~中归一化曲线 $3\langle |m_K|^2 \rangle \to 1$ 的来源）。虽然 C++ 求解器既支持对 $t \in \{0,1\}$ 求和也支持限制 $t$，下文报道的所有 $191$ 组受挫标度生产运行以及全部 $24$ 组 $L = 15$ 时钟直方图运行均采用固定的 $d = 2, w = t = 0$ 系综（\texttt{fixed\_space = 0}，\texttt{fixed\_time = 0}，$\beta J = 2L$），该设置固定了有限体积边界条件同时保持体临界点 $h_{c,-}$ 不变；而表~\ref{tab:S4_twists} 中独立的缠绕测量运行则显式抽样了全部八个时空扭转。在 JSON 输出中，\texttt{--slice average} 沿虚时积分 $|m_K(\tau)|^2$、$|m_K(\tau)|^4$ 与 $\cos(6\arg m_K(\tau))$，而 \texttt{--dump-clock} 始终写出初始时间片（$\tau = 0$）的复磁化强度；全局自旋反转 $s_{x,y} \mapsto -s_{x,y}$ 将 $m_K \mapsto -m_K$，保持 $U_K$ 与 $\cos(6\arg m_K)$ 不变。
+
+从物理上看，对于 $d = 2$，Schulz 与 Burnell~\cite{SchulzBurnell2016Frustrated}（第~III 节与附录~E）已经给出了三角晶格上 $Q_v = B_p^\psi = 1$ 投影自旋映射；而本文的有限体积推导则纳入了任意顶点缺陷、精确的 $(m_0/2, d/2)$ 环面乘子以及一般阿贝尔群阶 $d \ge 2$。在 $h > 0$ 一侧，该映射驱动 $(2+1)$ 维伊辛凝聚 $\mathcal{Z}(\mathrm{TY}) \to \mathcal{D}(A)$~\cite{BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising,Hasenbusch2010Ising3D}（在 $K_v, J_p > 0$ 的周期性环面上可以证明全局基态必处于 $w = 0$ 全活跃铁磁扇区）；而在受挫 $h < 0$ 一侧，它把\emph{投影}全活跃扇区映射至横向场中的三角晶格反铁磁体~\cite{MoessnerSondhi2001Frustration,IsakovMoessner2003Interplay}，驱动 $(2+1)$ 维 XY / $\sqrt{3}\times\sqrt{3}$ 时钟相变~\cite{CampostriniHasenbuschPelissettoVicari2006XY,Hasenbusch2019XY}，并与 $\mathcal{D}(A)$ 对称性富化拓扑扇区共存~\cite{HeinrichBurnellFidkowskiLevin2016SET}。在受挫侧须特别留意一个关键的有限 $K_v$ 适用边界：对均匀的 $K_v = K > 0, J_p = J > 0$ 与 $h = -|h| < 0$，每个顶点容许态在每个顶点上至多有两条 $\sigma$ 边，因此对 $N_v = 2N$ 个顶点求和并计及端点双重计数得 $2 N_\sigma \le 2 N_v = 4N \implies N_\sigma \le 2N$（在总共 $3N$ 条边中），且 $0 \le B_p \le 1$，从而其能量下界为 $-N(2K + J + |h|)$。相比之下，全-$\sigma$ 直积态（处处 $Q_v = 0$，$B_p = 0$）在 $h < 0$ 时的能量为 $-3N|h| = +3Nh$，只要 $h < -(K + J/2)$（严格负的 $h$；当 $h > 0$ 时 $-3Nh$ 为正而容许态均低于 $0$），该缺陷态就严格低于整个顶点容许子空间。反之，在 $h < 0$ 时，$K \ge |h| - J/2$ 仅仅是抵御这一单个缺陷态的必要条件，并\emph{不足以}保证未投影基态留在顶点容许扇区中：例如在 $d = 2, \epsilon = +1, h = -0.60J, K = 0.101J$（其中 $0.101 > 0.100$）处，对 $2\times 2$ 环面上全部 $528$ 个顶点容许态做精确对角化给出 $E_{\mathrm{adm}}^{\min}/J = -6.13594289$，远高于全-$\sigma$ 态的能量 $-7.2J$，且 Gershgorin 下界确认这一抢占效应在大环面上依然持续。因此，投影 $h < 0$ 相图专门刻画顶点容许（全活跃）低能扇区的物理；在足够大的负 $h$ 处，未投影的有限 $K_v$ 基态会跨入含缺陷构型。
+
+\subsection{全希尔伯特空间有限 \texorpdfstring{$K_v$}{Kv} SSE 更新与不可约性}
+\label{sec:S4_fullsse}
+
+为了在有限 $K_v$ 与任意温度下模拟完整的 $(d+1)^E$ 维边空间而不投影消去顶点缺陷或非平庸格面特征标，我们在正测度~\eqref{eq:S3_cont}~上组合以下四种基本马尔可夫更新：
+\begin{enumerate}
+\item \emph{局域纽结对插入与删除。} 任选一个活跃格面 $p \in D$，以等概率尝试在 $[0,\beta)$ 内独立均匀随机选取的两个时刻向 $p$ 插入一对翻转，或从 $p$ 上已有的 $n_p$ 次翻转中随机选取一对予以删除（等概率 $1/2$ 选取两时刻之间的任一圆弧并相应翻转跨越时间原点的初态等级）。由于纤维维数 $m$ 在活跃翻转下保持不变，有序单纯形上两个均匀插入时刻的密度为 $2/\beta^2$，对应均匀对删除概率 $2/[(n_p+1)(n_p+2)]$，给出 Metropolis 插入接受率为
+\begin{equation}
+A_{\mathrm{ins}} = \min\!\left(1,\, \frac{(\beta \Gamma_p)^2}{(n_p+1)(n_p+2)} \exp\!\left[-\int_0^\beta \bigl(V(x'(t)) - V(x(t))\bigr)\,\dd t\right]\right),
+\end{equation}
+反向删除更新则使用其倒数比值。
+\item \emph{零纽结格面特征标更新。} 选取一个翻转数为 $n_p = 0$ 的良性格面 $p \in G$，以对称提议将其特征标更新为另一个 $\eta'_p \in \widehat{A}$（例如乘以一个均匀抽取的非平庸特征标，或在伊辛情形下直接切换特征标）。若提议态的 $m' = 0$ 则直接拒绝；否则接受率为 $\min(1, \ee^{\beta(C'-C)} m'/m)$。由于群约束可能阻止在其余特征标固定时单独改变单个特征标，算法同时提议成对或小环路上的零纽结良性格面协同翻转。当更新改变良性格面集合 $G$ 时，只需给 $N_p - |G|$ 个非良性格面 $p \notin G$ 附加均匀哑特征标 $\eta_p \in \widehat{A}$，并将权重~\eqref{eq:S3_cont}~除以 $d^{N_p - |G|}$，即可令哑特征标求和精确消为 $1$，从而平滑保持对称性。
+\item \emph{全奇 $\leftrightarrow$ 全偶全局翻转。} 在全活跃块（$q = 1, \eta = 1$）中，提议在每个格面上插入一个独立均匀时刻的翻转，与之配对的逆过程为在每个格面上均匀删除一个已有翻转（当处处 $n_p \ge 1$ 时），每个格面贡献的提议权重比为 $\frac{1/(n_p+1)}{1/\beta} \Gamma_p = \frac{\beta \Gamma_p}{n_p+1}$：
+\begin{equation}
+A_{\mathrm{all\text{-}ins}} = \min\!\left(1,\, \ee^{-\Delta \int V}\, \frac{\mathcal{M}'}{\mathcal{M}} \prod_{p} \frac{\beta \Gamma_p}{n_p + 1}\right), \qquad
+A_{\mathrm{all\text{-}del}} = \min\!\left(1,\, \ee^{-\Delta \int V}\, \frac{\mathcal{M}'}{\mathcal{M}} \prod_{p} \frac{n_p}{\beta \Gamma_p}\right).
+\end{equation}
+\item \emph{零阶精确扇区刷新。} 在 $n = 0$ 处，从全部 $(d+1)^E$ 个直积态中均匀随机抽取微观边构型 $(x_0, z)$，并由 $(x_0, z)$ 确定性地重新计算精确顶点结果 $q$。对所有容许的 $z \in (x_0,q)$ 求和 $\langle z | \prod_{p\in G} \Pi_{p,\eta_p} | z\rangle$ 恰能恢复 $\Tr_{\mathcal{H}_{x_0,q}}(\prod_{p\in G} \Pi_{p,\eta_p}) = m(x_0,\eta,q)$。由~\Eq{eq:S3_charproj}，$\prod_{p \in G}\Pi_{p,\eta_p}$ 在 $|z\rangle$ 处的对角元等于 $d^{-|G|} \sum_{a : t(a)=0} \overline{\eta(a)} L_a(z)$，其中 $L_a(z)$ 为~\Eq{eq:S3_Up}~中返回 $z$ 的核平移所累积的相位。因为所有 $U_p(a_p)$ 彼此对易且在平移核 $\ker(t)$ 上保持 $z$ 不变，映射 $a \mapsto L_a(z)$ 是 $\ker(t)$ 上的一维特征标，从而特征标正交性使得所有相容的延拓 $\eta \in \widehat{A}^G$ 等概率出现；可通过线性同余（Smith 标准型）求得一个相容的 $\eta$，再叠加一个从零化子 $\ker(t)^\perp \le \widehat{A}^G$ 中均匀抽取的元素。对 $z$ 求平均后得到精确的提议概率 $m(x_0,\eta,q)/(d+1)^E$，从而将 Metropolis 接受率化简为 $\min(1, \ee^{\beta\Delta(C - V(x_0))})$。
+\end{enumerate}
+为检验在有限耦合下全正支集上的不可约性，注意任何全奇历史均可通过第~3 步跃迁至全偶历史，反复执行第~1 步中的纽结对删除即可在不穿过零权重态的情况下清空每条世界线至 $n = 0$，第~4 步可抵达任意非空零阶纤维 $(x_0, \eta, q)$，而逆转纽结对插入便能进入任意目标翻转时间构型的开邻域。在生产模拟主要依赖局域纽结更新（第~1--3 步）搭配局域联合边/顶点比特与格面等级更新（\texttt{ty\_fullspace\_sse.cpp}）并结合跨 $\beta$ 并行回火、而非零阶全局刷新的情形下，我们通过下述正反双初态交叉审计在经验上核验扇区自洽性（该审计比对独立初态，并不意在宣称遍历性的形式化证明或直接测量自关联时间；$d=3$ 止步于 $L = 4$ 与 $d=2$ 止步于 $L = 6$ 反映的是当前局域更新的实际局限）。还须说明配套 C++17 实现的适用范围：尽管解析证明对任意有限阿贝尔群 $A$ 及 $\epsilon = \pm 1$ 皆成立，连续时间全空间求解器目前覆盖 $\epsilon = +1$ 的循环群 $d = 2, 3$（在 $T/J \in [0.4, 2.5]$ 范围内对正负 $h$ 均与 $3^{12}$ 伊辛及 $4^{12}$ $\mathbb{Z}_3$ ED 核验无误，并扩展至 $3^{48}$、$3^{108}$ 与 $4^{48}$ 环面），投影集团求解器则通过~\Eq{eq:S4_twist_weights}~支持任意整数 $d \ge 2$ 及正负 $h$，而 $\epsilon = -1$ 的 $\mathrm{SU}(2)_2$ 模型已由第~\ref{sec:S1}~节的微观 ED 与 $44$ 阶矩检验独立验证。
+
+\subsection{全空间 ED 基准、\texorpdfstring{$L = 4, 6$}{L = 4, 6} 热交叉与 \texorpdfstring{$h$}{h} 正负两侧的临界标度}
+
+下面汇集对应于图~\ref{fig:benchmark}--\ref{fig:transitions}~与图~\ref{fig:S1_boundaries}~的完整数值验证及标度拟合数据集。每次模拟的采样符号均严格为 $\langle\mathrm{sign}\rangle \equiv 1$，所有能量单位均归一化为 $J = 1$。
+
+\subsubsection*{全空间 $L = 2$ ED 检验与 $L = 4, 6$ 有限 $K_v$ 缺陷交叉}
+
+表~\ref{tab:S4_ed} 给出了高统计量的 $2\times 2$ 双伊辛（$3^{12} = 531{,}441$ 态）全空间 ED 与 SSE 对照基准点（每点 $4{,}718{,}592$ 条接收历史），在全部三组参数下证实了 $1.76\sigma$ 以内的定量吻合——包括在 $(\beta, h, K_v) = (0.7, 0.21, 0.75)$ 处测得的 $p_{\mathrm{adm}} \equiv \langle \prod_v Q_v\rangle = 0.018549(62)$，与精确 ED 顶点容许占比 $0.01848937$ 高度一致（表明顶点缺陷构型贡献了 $98.15\%$ 的配分函数权重）。为将全空间验证拓展到不同温度以及非 TQD 群阶，我们在八个温度 $T/J \in \{0.4, 0.6, 0.8, 1.0, 1.3, 1.6, 2.0, 2.5\}$ 上执行了并行回火全空间 SSE（$4$ 个副本，经 $8{,}192$ 步热化后在 $64$ 个数据箱内采集 $131{,}072$ 步），与 ED 比对同一温度下共享样本的六个关联观测量（$\langle H\rangle/N_p$、$C_V/N_p$、$\langle B_p\rangle$、$\langle P_p\rangle$、$\langle Q_v\rangle$ 与 $\langle (-1)^{x_e}\rangle$，每套模型 $48$ 项观测量对比，总计 $96$ 项）：
+\begin{itemize}
+\item 对于 $K_v = 0.75J$、$h = +0.12J$ 处的 $d = 2$ 双伊辛模型（$3^{12}$ 态），全部 $48$ 项检验均在 $\max|z| = 2.854$ 偏差内与 ED 吻合（最大值出现在 $T = 0.6J$，其中 $C_V/N_p = 4.355(36)$ 对比 ED $4.253$，$\langle Q_v\rangle = 0.8654(37)$ 对比 ED $0.8700$）。
+\item 对于 $K_v = 1.40J$、$h = -0.21J$ 处的 $d = 3$ $\mathrm{TY}(\mathbb{Z}_3,+1)$ 模型（$4^{12} = 16{,}777{,}216$ 态），全部 $48$ 项检验均在 $\max|z| = 2.587$ 内与 ED 吻合（最大值出现在 $T = 1.6J$，其中 $\langle B_p\rangle = 0.0125(6)$ 对比 ED $0.0140$；而在 $T = 0.8J$ 处，比热峰 $C_V/N_p = 3.389(36)$ 吻合 ED $3.371$）。
+\end{itemize}
+
+超越精确对角化尺度后，表~\ref{tab:S4_l4_crossover} 总结了横跨 $116$ 组归档运行的全空间 $L = 4, 6$ 有限 $K_v$ 热力学数据（包含 $L=4$ 上 $3^{48} \approx 7.98\times 10^{22}$ 态的 $60$ 组随机初态与 $12$ 组容许初态 $d = 2$ 运行、$4^{48} \approx 7.92\times 10^{28}$ 态的 $31$ 组随机初态与 $5$ 组容许初态 $d = 3$ 运行，以及 $L=6$ 上 $3^{108} \approx 3.38\times 10^{51}$ 态的 $6$ 组随机初态与 $2$ 组容许初态 $d = 2$ 运行），均采用 $24$ 个并行回火副本（$16{,}384$ 步热化后分 $64$ 箱测量 $65{,}536$ 步）。通过在相邻温度网格点间对全局顶点容许占比作线性插值 $p_{\mathrm{adm}}(T_{\mathrm{def}}(L)) = 0.5$，在 $K_v/J = 0.6, 1.0, 1.6, 3.0$（$L=4, d = 2, h = 0.12J > h_{c,+}/J$）处测得 $T_{\mathrm{def}}/J = 0.463, 0.547, 0.697, 1.047$。在较大顶点刚度（$K_v = 3.0J$）下，热涨落在 $d=2$（红外格面磁通峰 $C_V/N_p = 0.931(13)$ 位于 $T = 0.40J$，紫外 Schottky 顶点缺陷峰 $1.992(21)$ 位于 $1.15J$）与 $d=3$（最低采样温度 $T = 0.30J$ 处 $1.215(35)$，于 $0.55J$ 处降至谷值 $0.991(15)$，再升至 $1.15J$ 处的紫外峰 $2.341(42)$，$T_{\mathrm{def}}/J = 0.896$）中均清晰分离出红外与紫外两个能标。减小 $K_v$ 降低 $T_{\mathrm{def}}$，直至两峰在 $K_v = 0.6J, T = 0.55J$ 处并合为单一尖峰 $C_V/N_p = 4.386(192)$（$d=2$）。在 $K_v = 1.0J, h = 0.12J$ 处将 $d = 2$ 换为 $d = 3$ 会把 $T_{\mathrm{def}}/J$ 压低至 $0.454$，并在 $T = 0.50J$ 处出现尖峰 $C_V/N_p = 6.731(112)$（$p_{\mathrm{adm}} = 0.2289$）；而将 $d = 2, K_v = 1.0J$ 尺寸从 $L = 4$ 扩大至 $L = 6$（$3^{108}$ 态）则使 $T_{\mathrm{def}}/J$ 从 $0.547$ 降至 $0.477$（$T = 0.55J$ 处 $C_V/N_p = 3.623(98)$）。在全部 $17$ 组低温 $L = 4$ 配对参数点（$12$ 组 $d = 2$ 与 $5$ 组 $d = 3$）及 $2$ 组 $L = 6$ 配对参数点（$T/J = 0.40, 0.55$）上，随机初态与容许初态独立链保持至少 $0.4597$ 的最小副本交换接受率（全部 $108$ 组 $L = 4$ 运行；$d = 3$ 配对检验 $\ge 0.5404$，$L = 6$ 最小 $0.4923$），且观测量偏差分别满足 $\max|z| = 2.972$（$L = 4, d = 2$）、$2.089$（$L = 4, d = 3$）与 $1.724$（$L = 6$）。
+
+\begin{table}[htbp]
+\caption{高统计量 $2\times 2$ 全空间双伊辛模型（$3^{12} = 531{,}441$ 态）ED 与正权重 SSE 基准比对（每点 $4{,}718{,}592$ 条接收历史，$\langle\mathrm{sign}\rangle \equiv 1$，$J = 1$）。其中 $\langle H \rangle$ 与 $C_V$ 为整晶格总量，而 $\langle (-1)^{x_e} \rangle$ 与 $\langle B_p \rangle$ 为单边 / 单格面平均值。在这三组参数下，相对于 ED 的最大绝对标准化偏差分别为 $1.7532$、$0.4600$ 与 $0.7858$；在 $(0.7, 0.21, 0.75)$ 处，$p_{\mathrm{adm}} = 0.018549(62)$ 精确吻合顶点容许比例 $0.01848937$，$p_{\mathrm{all\text{-}odd}}$ 为全奇历史所占比例。}
+\label{tab:S4_ed}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+$(\beta, h, K_v)$ & 方法 & $\langle H \rangle$ & $\langle (-1)^{x_e} \rangle$ & $\langle B_p \rangle$ & $C_V$ & $p_{\mathrm{adm}}$ & $p_{\mathrm{all\text{-}odd}}$ \\
+\colrule
+$(0.7, 0.21, 0.75)$ & ED  & $-4.059248$    & $0.426191$    & $0.0106773$    & $0.885055$    & $0.01848937$  & --- \\
+                    & SSE & $-4.05814(63)$ & $0.42602(14)$ & $0.010724(36)$ & $0.88528(87)$ & $0.018549(62)$& $4.56(30)\times 10^{-5}$ \\
+$(1.4, 0.11, 1.4)$  & ED  & $-13.236174$   & $0.253133$    & $0.540919$     & $9.753534$    & ---           & --- \\
+                    & SSE & $-13.2357(10)$ & $0.25314(17)$ & $0.54091(18)$  & $9.7561(84)$  & $0.84400(16)$ & $0.040765(92)$ \\
+$(2.1, 0.12, 1.4)$  & ED  & $-14.817490$   & $0.306323$    & $0.797153$     & $3.903909$    & ---           & --- \\
+                    & SSE & $-14.81703(58)$& $0.30626(18)$ & $0.79708(16)$  & $3.9049(57)$  & $0.994449(34)$& $0.14970(16)$ \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{全空间 $L = 4, 6$ 有限 $K_v$ 缺陷交叉观测量（$d = 2$ 为 $3^{48}$ 与 $3^{108}$ 态，$d = 3$ 为 $4^{48}$ 态，$J = 1$）。采样温度网格上的比热 $C_V/N_p$ 清晰对照了 $K_v = 3.0J$ 处的双能标分离（$d = 2$ 两峰皆已分辨；$d = 3$ 在最低采样点 $T = 0.30J$ 处呈现低温增强，经 $0.55J$ 谷值后在 $1.15J$ 达紫外峰）与较小 $K_v$ 处的并合单峰体制。通过 $p_{\mathrm{adm}}(T_{\mathrm{def}}(L)) = 0.5$ 线性插值得到所列交叉温度 $T_{\mathrm{def}}/J$。}
+\label{tab:S4_l4_crossover}
+{\scriptsize\setlength{\tabcolsep}{1.5pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+$(L; d, K_v, h)$ & $T_{\mathrm{def}}/J$ & $T/J$（代表温度） & $\langle H\rangle/N_p$ & $C_V/N_p$ & $\langle Q_v\rangle$ & $\langle B_p\rangle$ & $p_{\mathrm{adm}}$ \\
+\colrule
+$(4; 2, 0.6, +0.12)$ & $0.463$ & $0.40$ / $0.55$ & $-2.0245(38)$ / $-1.2392(74)$ & $2.412(88)$ / $4.386(192)$ & $0.9892(6)$ / $0.7536(27)$ & $0.7094$ / $0.1850$ & $0.8400$ / $0.0358$ \\
+$(4; 2, 1.0, +0.12)$ & $0.547$ & $0.40$ / $0.55$ & $-2.8581(20)$ / $-2.5389(57)$ & $1.177(20)$ / $3.677(51)$  & $0.9984(1)$ / $0.9562(12)$ & $0.7359$ / $0.5176$ & $0.9617$ / $0.4903$ \\
+$(4; 2, 1.6, +0.12)$ & $0.697$ & $0.70$ / $0.90$ & $-3.6260(66)$ / $-3.0518(61)$ & $2.702(47)$ / $2.548(49)$  & $0.9610(12)$ / $0.8560(13)$ & $0.4626$ / $0.2224$ & $0.4913$ / $0.0450$ \\
+$(4; 2, 3.0, +0.12)$ & $1.047$ & $0.40$ (红外) / $1.15$ (紫外) & $-6.8687(13)$ / $-6.033(10)$ & $0.931(13)$ / $1.992(21)$ & $0.9999938(18)$ / $0.9428(12)$ & $0.7426$ / $0.3175$ & $0.9998$ / $0.3024$ \\
+\colrule
+$(4; 2, 0.6, -0.30)$ & $0.500$ & $0.40$ / $0.55$ & $-2.0942(25)$ / $-1.6861(87)$ & $1.414(34)$ / $4.111(67)$  & $0.9952(3)$ / $0.9101(23)$ & $0.7045$ / $0.3990$ & $0.9266$ / $0.2847$ \\
+$(4; 2, 1.2, -0.30)$ & $0.655$ & $0.70$ / $0.90$ & $-2.8298(77)$ / $-2.3093(51)$ & $2.708(37)$ / $2.220(43)$  & $0.9401(14)$ / $0.8328(12)$ & $0.3995$ / $0.1848$ & $0.3460$ / $0.0253$ \\
+$(4; 3, 1.0, +0.12)$ & $0.454$ & $0.40$ / $0.50$ & $-2.7401(45)$ / $-2.2879(104)$ & $2.705(92)$ / $6.731(112)$ & $0.9894(6)$ / $0.8975(26)$ & $0.6066$ / $0.3395$ & $0.8177$ / $0.2289$ \\
+$(4; 3, 3.0, +0.12)$ & $0.896$ & $0.30$ (红外) / $1.15$ (紫外) & $-6.9086(30)$ / $-5.5914(80)$ & $1.215(35)$ / $2.341(42)$ & $1.0000(0)$ / $0.8904(11)$ & $0.7409$ / $0.1675$ & $1.0000$ / $0.0691$ \\
+$(4; 3, 1.2, -0.30)$ & $0.583$ & $0.30$ / $0.55$ & $-3.3557(40)$ / $-2.9556(73)$ & $1.453(43)$ / $2.584(54)$ & $1.0000(0)$ / $0.9724(13)$ & $0.7596$ / $0.4303$ & $0.9995$ / $0.6106$ \\
+$(6; 2, 1.0, +0.12)$ & $0.477$ & $0.40$ / $0.55$ & $-2.8455(17)$ / $-2.4924(66)$ & $1.227(32)$ / $3.623(98)$ & $0.9978(1)$ / $0.9474(14)$ & $0.7316$ / $0.4892$ & $0.8899$ / $0.1275$ \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{在 $L = 2$（$J = 1$，横向场 $J/2 = 0.5$）处将集团更新算法与投影八扭转对偶三角伊辛哈密顿量的精确对角化结果进行校验，报告全部十个观测量上的归一化偏差 $(\langle O \rangle_{\mathrm{SSE}} - \langle O \rangle_{\mathrm{ED}})/\sigma_{\mathrm{SSE}}$（$\langle\mathrm{sign}\rangle \equiv 1$）。}
+\label{tab:S4_cluster_ed}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{lcccccccccc}
+$(\beta, h)$ & $\Delta E/\sigma$ & $\Delta C_V/\sigma$ & $\Delta \langle(-1)^{x_e}\rangle/\sigma$ & $\Delta B/\sigma$ & $\Delta m^2/\sigma$ & $\Delta U_{\mathrm{FM}}/\sigma$ & $\Delta \chi/\sigma$ & $\Delta P_{w\neq 0}/\sigma$ & $\Delta P_{t=1}/\sigma$ & $\Delta m^2_{w=0}/\sigma$ \\
+\colrule
+$(4.0, 0.105)$ & $-0.62$ & $-1.69$ & $-0.68$ & $+0.98$ & $-0.99$ & $-0.73$ & $-0.93$ & $-0.27$ & $+0.25$ & $-1.38$ \\
+$(8.0, 0.120)$ & $-0.99$ & $-0.91$ & $-0.43$ & $+1.19$ & $-1.10$ & $-1.11$ & $-1.11$ & $+0.06$ & $-1.23$ & $-0.99$ \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\subsubsection*{投影 $h > 0$ 的 $(2+1)$ 维伊辛凝聚（$d = 2$ 与 $d = 3$ 对比）及受挫 $h < 0$ 的 $(2+1)$ 维 XY 标度}
+
+在 $L = 2$ 八扭转集团 ED 校验（表~\ref{tab:S4_cluster_ed}）之后，表~\ref{tab:S4_scaling} 汇总了对应~\Fig{fig:transitions}~的 $h$ 正负两侧与两个群阶 $d = 2, 3$ 的全部有限尺寸临界标度拟合，均可由确定性分析脚本 \texttt{code/ty\_hpc/analyze\_results.py} 直接复现。为避免独立马尔可夫链在临界区附近呈现较慢离散时引入偏置权重，我们在每个 $(L,h)$ 处采用等权链均值 $\bar{y}$ 与 Birge 膨胀标准误 $\mathrm{SE} = \max\bigl(\mathrm{SE}_{\mathrm{chain}},\, \mathrm{SE}_{\mathrm{within}}\sqrt{\max(1, \chi^2_{\mathrm{chain}}/(n_{\mathrm{ch}}-1))},\, \mathrm{SE}_{\mathrm{within}}\bigr)$ 合并重复链，其中 $\mathrm{SE}_{\mathrm{within}} = (\sum_i s_i^2)^{1/2}/n_{\mathrm{ch}}$ 为等权链均值的链内独立误差贡献（例如在 $L = 24, h = -0.305$ 处，$8$ 条链的 $U_K$ 分布在 $[0.256, 0.380]$，链间 $\chi^2 = 55.88$、自由度 $7$，从而将链内标准误 $\mathrm{SE}_{\mathrm{within}} = 0.00561$ 膨胀至 $0.01597$）。
+
+临界拟合分两个相互独立的步骤进行，而非联合 $\chi^2$ 拟合：
+\begin{enumerate}
+\item \emph{仅用 Binder 累积量塌缩：} 将合并后的 Binder 累积量 $U \in \{U_{\mathrm{FM}}, U_K\}$ 单独拟合至 $U(L,h) = U^* + a X + b X^2 + c (L/12)^{-\omega}$，其中 $X = 100(h - h_c)(L/12)^{1/\nu}$（两侧均采用重标前置因子 $s = 100$），得出 $h_c$、$\nu$、$U^*$ 及仅 Binder 拟合优度 $\chi^2_U/\mathrm{dof}_U$（含 $L^{-\omega}$ 项时 $\mathrm{dof}_U = N_{\mathrm{pts}} - 6$，不含时为 $N_{\mathrm{pts}} - 5$）。
+\item \emph{序参量临界指数 $\beta_{\mathrm{ord}}/\nu$：} 在拟合得到的 $h_c$ 处，对每个 $L$ 在相邻临界场网格点之间对\emph{原始矩} $\mathcal{O}(L,h)$ 作二次插值（$h > 0$ 取 $\mathcal{O} = M^2$，$h < 0$ 取 $|m_K|^2$ 或 $|m_K|$；二次矩取 $p = 2$，$|m_K|$ 取 $p = 1$），并按加权非线性回归拟合 $\mathcal{O}(L, h_c) = A (L/12)^{-p\beta/\nu}[1 + c_{\mathrm{corr}} (L/12)^{-\omega}]$。表~\ref{tab:S4_scaling} 同时报告了固定 $h_c$ 下的回归误差（$\mathrm{fit\_se}$）与 $500$ 次参数化自助法误差（$\mathrm{boot\_se}$，\texttt{seed = 20261207}，该方案在共享轨迹上将 $h_c$ 与 $\mathcal{O}(L,h)$ 独立重抽样作为协方差的显式近似），以及独立的序参量拟合优度 $\chi^2_M/\mathrm{dof}_M$。
+\end{enumerate}
+
+在 $h > 0$ 的阿贝尔凝聚一侧 $\mathcal{Z}(\mathrm{TY}) \to \mathcal{D}(A)$，三组数据定量刻画了 $(2+1)$ 维伊辛临界性以及严格的体临界点 $d$-无关性：
+\begin{enumerate}
+\item $L = 6, 8, 12, 16$（$\beta J = 2L$）的双伊辛（$d = 2$）扫描显示相邻 Binder 交叉点从 $(6,8)$ 处的 $0.10569(9)$ 经 $(8,12)$ 处的 $0.10520(6)$ 系统性漂移至 $(12,16)$ 处的 $0.10499(5)$，给出 $h_{c,+}/J = 0.10482(5)$ 与 $\nu = 0.651(14)$；在 $h_{c,+}$ 处对 $M^2(w=0)$ 单独作标度拟合给出未修正值 $\beta_{\mathrm{mag}}/\nu = 0.516(6)$（取 $L \ge 8$ 为 $0.520(6)$；计入 $L^{-0.83}$ 修正项为 $0.544(18)$）。
+\item 另一组专门跨越 $L \in \{6, 9, 12, 15, 18, 21, 24\}$（$\beta J = 2L$，每个尺寸 $131{,}072$ 至 $32{,}768$ 步）的 $204$ 组对比数据集，在窄临界窗口 $h/J \in [0.1040, 0.1060]$ 内取 $\omega = 0.83$~\cite{Hasenbusch2010Ising3D} 拟合给出：$d = 2$ 时 $h_{c,+}/J = 0.104843(17)$、$\nu = 0.631(12)$、$U_{\mathrm{FM}}^* = 0.3238(40)$（$\chi^2_U/\mathrm{dof}_U = 39.63/29$，$p_U = 0.090$），而 $d = 3$ 时 $h_{c,+}/J = 0.104842(16)$、$\nu = 0.614(10)$、$U_{\mathrm{FM}}^* = 0.3354(36)$（$\chi^2_U/\mathrm{dof}_U = 27.50/29$，$p_U = 0.545$）。尤为关键的是，两组体临界耦合 $h_{c,+}(d=2)$ 与 $h_{c,+}(d=3)$ 在 $1\times 10^{-6}$（即 $0.04$ 倍合并标准误）内精准重合（$0.104843(17)$ 对 $0.104842(16)$，且均与 $0.10482(5)$ 一致），为第~\ref{sec:S4_cluster}~节证明的解析 $d$-无关性提供了严苛的数值验证；与此同时，受~\Eq{eq:S4_twist_weights}~影响，$U_{\mathrm{FM}}^*(d=3)$ 相对 $d=2$ 出现了清晰可辨的偏移。独立的 $M^2$ 拟合给出的未修正值为 $\beta_{\mathrm{mag}}/\nu = 0.5125(19)_{\mathrm{fit}}(36)_{\mathrm{boot}}$（$d=2$，$\chi^2_M/\mathrm{dof}_M = 20.56/5$，$p_M = 0.001$）与 $0.5125(17)_{\mathrm{fit}}(34)_{\mathrm{boot}}$（$d=3$，$\chi^2_M/\mathrm{dof}_M = 12.29/5$，$p_M = 0.031$）（计入 $L^{-0.83}$ 修正后分别为 $0.553(14)_{\mathrm{boot}}$（$p_M=0.058$）与 $0.551(14)_{\mathrm{boot}}$（$p_M=0.866$）；$(2+1)$ 维伊辛普适类参考值~\cite{Hasenbusch2010Ising3D} 为 $\nu = 0.63002(10)$ 与 $\beta/\nu = (1+\eta)/2 = 0.51814(5)$）。
+\end{enumerate}
+
+在受挫 $h < 0$ 一侧，严格设于 $d = 2, w = t = 0$ 并跨越可公度晶格 $L \in \{6, 9, 12, 15, 18, 24, 27, 30\}$（$\beta J = 2L$，$82$ 个合并参数点，$L=6$ 至多 $131{,}072$ 步，$L=24\text{--}30$ 为 $8{,}192$--$16{,}384$ 步；不主张独立的 $d = 3$ 负场指数拟合）的 $251$ 组连续时间 KBD/BRD 上三角区间簇数据集清晰分辨出 $\mathcal{D}(A)$ 内的 $\sqrt{3}\times\sqrt{3}$ 有序相。在最宽的干净拟合窗口 $h/J \in [-0.312, -0.296]$（$L = 6\text{--}30$）内计入领头 $(2+1)$ 维 XY 无关标度修正指数 $\omega = 0.789$~\cite{Hasenbusch2019XY}，拟合给出
+\begin{equation}
+h_{c,-}/J = -0.30312(30), \qquad \nu_{\mathrm{XY}} = 0.691(22), \qquad U_K^* = 0.2600(63),
+\end{equation}
+拟合优度 $\chi^2_U/\mathrm{dof}_U = 46.63/40$（$p_U = 0.218$），在 $0.90\sigma$ 内符合 $(2+1)$ 维 XY 普适值 $\nu_{\mathrm{XY}} = 0.67169(7)$~\cite{Hasenbusch2019XY}（另见 $\nu = 0.6717(1)$~\cite{CampostriniHasenbuschPelissettoVicari2006XY}）。在 $h_{c,-}$ 处对二次插值序参量单独作拟合给出：由未修正 $\langle |m_K|^2\rangle$ 得 $\beta_{\mathrm{clock}}/\nu = 0.5213(32)_{\mathrm{fit}}(65)_{\mathrm{boot}}$（$\chi^2_M/\mathrm{dof}_M = 9.44/6$，$p_M = 0.151$），计入 $L^{-0.789}$ 修正后为 $0.564(18)_{\mathrm{fit}}(25)_{\mathrm{boot}}$（$\chi^2_M/\mathrm{dof}_M = 4.43/5$，$p_M = 0.489$），由 $\langle |m_K|\rangle$ 得 $0.5311(39)_{\mathrm{fit}}(75)_{\mathrm{boot}}$（$\chi^2_M/\mathrm{dof}_M = 6.29/6$，$p_M = 0.392$），三者均与 $\beta_{\mathrm{XY}}/\nu_{\mathrm{XY}} = (1+\eta)/2 = 0.51905(4)$~\cite{Hasenbusch2019XY} 一致。窗口与 $L_{\min}$ 系统性检验在误差范围内保持自洽（表~\ref{tab:S4_scaling}）：舍去 $L = 6$（取 $L = 9\text{--}30$）给出 $h_{c,-}/J = -0.30311(51)$、$\nu = 0.723(32)$（$p_U = 0.256$），收窄至 $[-0.308, -0.296]$（$L = 6\text{--}30$）给出 $-0.30332(33)$、$\nu = 0.686(27)$（$p_U = 0.209$），而若将上界放宽至 $[-0.312, -0.292]$ 则破坏二次展开假设（$\nu = 0.761(20)$，$\chi^2_U/\mathrm{dof}_U = 98.26/46$，$p_U = 1.3\times 10^{-5}$），明确诊断出标度展开形式的适用窗口边界。
+
+最后，为考察固定尺寸下的角向行为，我们分析了 $L = 15, \beta J = 30, w = t = 0$ 处的 $24$ 组初始时间片时钟直方图 CSV 数据集（每个磁场 $12$ 条独立链 $\times 32{,}768$ 个初始切片样本 $= 393{,}216$ 个样本；对于无定义角向的精确零振幅矢量，\texttt{atan2(0,0)} 赋以 $\theta_K = 0$，即 $\cos(6\theta_K) = +1$）：在 $h = -0.3025J \approx h_{c,-}$ 处（含 $52$ 个零矢量），经验分布近乎各向同性，$12$ 链均值为 $\langle \cos(6\theta_K)\rangle_{\mathrm{CSV}} = -0.0062(57)$（剔除零矢量后为 $-0.00630(568)$；落在 $30^\circ \pm 7.5^\circ$ 内的样本占 $25.16\%$，落在 $0^\circ \pm 7.5^\circ \pmod{60^\circ}$ 内的占 $24.41\%$；对应由 $6$ 条轨迹平均链与 $6$ 条初始切片链混合得到的 $12$ 链 JSON 汇总结果为 $-0.0033(51)$）。深入有序相内部 $h = -0.50J$ 处（零矢量数为 $0$），合并 CSV 经验密度在 $30^\circ \bmod 60^\circ$ 附近呈现峰值（$28.70\%$ 落在 $30^\circ \pm 7.5^\circ$ 内，而 $21.14\%$ 落在 $0^\circ \pm 7.5^\circ$ 内；\Fig{fig:transitions}\subref{b}），各条链均值的跨度为 $[-0.347, +0.201]$，合并 $12$ 链不确定度给出 $\langle\cos(6\theta_K)\rangle_{\mathrm{CSV}} = -0.083(52)$（约偏离零 $1.6\sigma$；混合 JSON 轨迹/初始切片 $12$ 链均值为 $-0.0899(439)$；而假定行样本独立的朴素标准误 $0.0011$ 会严重低估链间势阱隧穿离散度）。作为补充，我们在 $L = 21, \beta J = 42$ 处测得的轨迹于 $h = -0.45J$（$5$ 条链）给出 $+0.132(83)$、于 $h = -0.55J$（$6$ 条链）给出 $+0.023(120)$，证实大尺寸 $L$ 下六个时钟势阱之间的隧穿极其缓慢；因此，要想定量确立危险无关时钟算符标度律，未来仍需开展超越单尺寸直方图的尺寸依赖隧穿或有限尺寸时钟交叉研究。
+
+\begin{table}[htbp]
+\caption{投影临界标度拟合汇总（$\beta J = 2L$，横向场 $J/2 = 0.5$，经 \texttt{code/ty\_hpc/analyze\_results.py} 采用等权链 Birge 合并）。Binder 拟合仅使用 $U \in \{U_{\mathrm{FM}}, U_K\}$（报告 $\chi^2_U/\mathrm{dof}_U$ 与 $p_U$），而 $\beta_{\mathrm{ord}}/\nu$ 单独在 $h_c$ 处由二次插值序参量矩拟合，报告为 $\beta_{\mathrm{ord}}/\nu(\mathrm{fit})(\mathrm{boot})\,(\chi^2_M/\mathrm{dof}_M)$（依次为渐近回归标准误、$500$ 次自助法标准误及序参量 $\chi^2_M/\mathrm{dof}_M$）。对于 $L = 6\text{--}16$ 铁磁数据集，主拟合 $\beta_{\mathrm{mag}}/\nu = 0.516(6)$ 为未修正值（计入 $L^{-0.83}$ 修正为 $0.544(18)$；$L \ge 8$ 为 $0.520(6)$）。}
+\label{tab:S4_scaling}
+{\scriptsize\setlength{\tabcolsep}{1.6pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+模型与体制 & 拟合 / 窗口 & $L$ & $\omega$ & $h_c / J$ & $\nu$ ($\chi^2_U/\mathrm{dof}_U,\, p_U$) & 未修正 $\beta_{\mathrm{ord}}/\nu$ ($\chi^2_M$) & 修正后 $\beta_{\mathrm{ord}}/\nu$ ($\chi^2_M$) \\
+\colrule
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}(w=0)$（旧组） & $6,8,12,16$ & $0.83$ & $+0.10482(5)$ & $0.651(14)$ ($18.5/14$) & $0.516(6)$ & $0.544(18)$ \\
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}(w=0)$ & $8,12,16$ & $0.83$ & $+0.10482(8)$ & $0.645(18)$ ($12.1/9$) & $0.520(6)$ & --- \\
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}(w=0)$ & $6,8,12,16$ & 无  & $+0.10518(2)$ & $0.641(13)$ ($92.1/15$) & --- & --- \\
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}(\text{全部 }w)$ & $6,8,12,16$ & $0.83$ & $+0.10474(5)$ & $0.651(18)$ ($15.7/14$) & --- & --- \\
+\colrule
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $6\text{--}24$ ($3\mid L$) & $0.83$ & $+0.104843(17)$ & $0.631(12)$ ($39.63/29,\,0.090$) & $0.5125(19)(36)$ ($20.56/5$) & $0.553(11)(14)$ ($9.12/4$) \\
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $9\text{--}24$ ($3\mid L$) & $0.83$ & $+0.104854(33)$ & $0.645(15)$ ($33.77/24,\,0.089$) & $0.5189(36)(88)$ ($11.34/4$) & $0.566(25)(33)$ ($8.49/3$) \\
+$d=2$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $6\text{--}24$ ($3\mid L$) & 无 & $+0.105027(8)$ & $0.658(13)$ ($168.40/30,\,<10^{-5}$) & $0.4778(18)(24)$ ($11.15/5$) & $0.455(14)(16)$ ($8.23/4$) \\
+$d=3$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $6\text{--}24$ ($3\mid L$) & $0.83$ & $+0.104842(16)$ & $0.614(10)$ ($27.50/29,\,0.545$) & $0.5125(17)(34)$ ($12.29/5$) & $0.551(11)(14)$ ($1.27/4$) \\
+$d=3$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $9\text{--}24$ ($3\mid L$) & $0.83$ & $+0.104850(29)$ & $0.619(13)$ ($23.42/24,\,0.495$) & $0.5188(32)(79)$ ($2.33/4$) & $0.549(26)(33)$ ($1.16/3$) \\
+$d=3$ FM ($h > 0$) & $U_{\mathrm{FM}}$ $[0.1040,0.1060]$ & $6\text{--}24$ ($3\mid L$) & 无 & $+0.105008(7)$ & $0.643(11)$ ($153.13/30,\,<10^{-5}$) & $0.4796(16)(21)$ ($5.64/5$) & $0.454(14)(15)$ ($1.65/4$) \\
+\colrule
+$d=2$ AFM ($w=t=0$) & $U_K$ $[-0.312,-0.296]$ & $6\text{--}30$ ($3\mid L$) & $0.789$ & $-0.30312(30)$ & $0.691(22)$ ($46.63/40,\,0.218$) & $0.5213(32)(65)$ ($9.44/6$) & $0.564(18)(25)$ ($4.43/5$) \\
+$d=2$ AFM ($w=t=0$) & $U_K$ $[-0.312,-0.296]$ & $9\text{--}30$ ($3\mid L$) & $0.789$ & $-0.30311(51)$ & $0.723(32)$ ($38.97/34,\,0.256$) & $0.5334(62)(166)$ ($4.32/5$) & $0.548(42)(63)$ ($4.21/4$) \\
+$d=2$ AFM ($w=t=0$) & $U_K$ $[-0.308,-0.296]$ & $6\text{--}30$ ($3\mid L$) & $0.789$ & $-0.30332(33)$ & $0.686(27)$ ($40.39/34,\,0.209$) & $0.5189(34)(81)$ ($5.52/6$) & $0.548(20)(29)$ ($3.51/5$) \\
+$d=2$ AFM ($w=t=0$) & $U_K$ $[-0.308,-0.296]$ & $9\text{--}30$ ($3\mid L$) & $0.789$ & $-0.30329(55)$ & $0.739(40)$ ($32.00/29,\,0.320$) & $0.5276(65)(179)$ ($3.35/5$) & $0.534(46)(72)$ ($3.33/4$) \\
+$d=2$ AFM ($w=t=0$) & $U_K$ $[-0.312,-0.292]$ & $6\text{--}30$ ($3\mid L$) & $0.789$ & $-0.30300(34)$ & $0.761(20)$ ($98.26/46,\,<10^{-4}$) & $0.5261(29)(75)$ ($9.41/6$) & $0.572(17)(26)$ ($2.55/5$) \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\subsubsection*{八个时空扭转权重与 \texorpdfstring{$d = 2 \to d = 3$}{d=2 to d=3} 缠绕重加权}
+
+表~\ref{tab:S4_twists} 记录了双伊辛（$d = 2$）在临界点（$h/J = 0.105$）处的八扭转扇区权重，以及在 $h/J = 0.12$ 处通过自由能步进法测得的稀有缠绕概率（$L = 12$ 时 $P_2(w \neq 0) = 1.29(10)\times 10^{-6}$，$L = 16$ 时为 $1.41(17)\times 10^{-11}$）。为了在两相之间直接检验精确的 $d = 2 \to d = 3$ 重加权恒等式~\eqref{eq:S4_P3_relation}，注意求解器导出零空间缠绕总概率 $P_{w=(0,0)}$ 以及条件时间反周期概率 $P_{t=1 \mid w=0}$；因此进入~\Eq{eq:S4_P3_relation}~分母中的联合平庸扭转扇区概率可直接重构为
+\begin{equation}
+P_2(0,0,0) = P_{w=(0,0)}\bigl(1 - P_{t=1 \mid w=0}\bigr).
+\label{eq:S4_p2_000}
+\end{equation}
+在 \texttt{analyze\_results.py} 中，我们对~\Eq{eq:S4_P3_relation}~采用了三种不确定度传播方式：独立误差传递（\texttt{uncorr\_quad}）、强制约束 $P_2(w=0) = 1 - P_2(w\neq 0)$ 的相关传递（\texttt{corr\_pw0}）以及固定分母（\texttt{fixed\_denom}）。在 $h > 0$ 分支（$L \in \{6, 9, 12, 15, 18, 21, 24\}$）的全部 $72$ 组配对 $(L, h)$ 数据点上，\texttt{uncorr\_quad} 给出 $\max|z_w| = 2.822$（$\mathrm{rms}\,z_w = 0.959$），\texttt{corr\_pw0} 给出 $\max|z_w| = 2.607$（$\mathrm{rms}\,z_w = 0.906$），\texttt{fixed\_denom} 给出 $\max|z_w| = 2.854$（$\mathrm{rms}\,z_w = 0.966$）；若限定于信号可清晰分辨的 $61$ 组（$P_3(w\neq 0) > 0.01$），则在 \texttt{fixed\_denom} 下给出 $\max|z_w| = 2.854$ 与 $\mathrm{rms}\,z_w = 0.982$（\texttt{uncorr\_quad} 下为 $2.822 / 0.974$，而另一独立观测量时间扭转偏差 $z_{t=1}$ 因有能隙相深处的稀有反周期事件可达 $3.680$，固定分母下为 $3.704$）。在受挫 $h < 0$ 分支，我们采用尺寸分级并行回火方案 $(L, R, \beta_{\min}) = (6, 32, 1.0)$、$(9, 48, 1.0)$ 与 $(12, 64, 1.2)$ 直至 $\beta J = 2L$（$h/J \in [-0.45, -0.05]$）收集了 $24$ 组配对 $(L, h)$ 数据（其中 $19$ 组满足可分辨阈值 $P_3(w\neq 0) > 0.01$，横跨两相总计 $80/96$ 组），独立 $d = 3$ 模拟与 $d = 2$ 重加权预言之间的偏差在 \texttt{uncorr\_quad} 下满足 $\max|z_w| = 2.810$（$\mathrm{rms}\,z_w = 1.245$），在 \texttt{corr\_pw0} 下满足 $\max|z_w| = 2.593$（$\mathrm{rms}\,z_w = 1.179$），且 $\max|z_{t=1\mid w=0}| = 2.134$（$\mathrm{rms} = 1.064$；需注意有序相深处 $L=12$ 的时间宇称交换较慢）（\Fig{fig:transitions}\subref{d}）。深入 $\mathcal{Z}(\mathrm{TY})$ 拓扑相内部在 $L = 6, h = -0.05J$ 处测得的 $P_2(w \neq 0) = 0.6674(19)$ 与 $P_3(w \neq 0) = 0.6017(17)$ 在统计误差内精确吻合饱和极限 $6/(d+7) = 2/3$ 与 $3/5$（$z_w = +0.36$）。
+
+\begin{table}[htbp]
+\caption{双伊辛模型（$d = 2$）在 $h/J = 0.105$、$\beta J = 2L$ 处八个时空扭转扇区 $(w_x, w_y, t)$ 的投影采样概率，$h/J = 0.12$ 处的稀有非阿贝尔缠绕概率 $P_2(w \neq 0)$（以 $h/J = 0.106$ 为锚点通过自由能步进法测得；直接采样 $24{,}576$ 个样本为零事件），以及对~\Eq{eq:S4_P3_relation}~作 $d = 2 \to d = 3$ 重加权检验（经由~\Eq{eq:S4_p2_000}）的汇总指标。}
+\label{tab:S4_twists}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{cccccc}
+$L$ & $P(0,0,0)$ & $P(1,0,0),\ P(0,1,0),\ P(1,1,0)$ & $P(0,0,1)$ & $P(w, t=1)$ ($w \neq 0$) & $P_2(w \neq 0)$ ($h/J = 0.12$) \\
+\colrule
+$6$  & $0.3750(46)$ & $0.0907(18),\ 0.0891(19),\ 0.0886(22)$ & $0.1167(22)$ & $0.0792\text{--}0.0803$ & --- \\
+$8$  & $0.3818(54)$ & $0.0866(19),\ 0.0906(19),\ 0.0874(20)$ & $0.1158(22)$ & $0.0781\text{--}0.0806$ & --- \\
+$12$ & $0.3819(59)$ & $0.0842(19),\ 0.0886(20),\ 0.0849(20)$ & $0.1190(24)$ & $0.0782\text{--}0.0833$ & $1.29(10)\times 10^{-6}$ \\
+$16$ & $0.3870(58)$ & $0.0874(21),\ 0.0896(21),\ 0.0894(22)$ & $0.1145(23)$ & $0.0760\text{--}0.0785$ & $1.41(17)\times 10^{-11}$ \\
+\colrule
+\multicolumn{6}{l}{$d = 2 \to d = 3$ 重加权（$h > 0$，$61$ 组 $P_3>0.01$ / 全部 $72$ 组，$L = 6\text{--}24$）：$\max|z_w| = 2.854$（\texttt{fixed\_denom}），$2.822$（\texttt{uncorr\_quad}），$2.607$（\texttt{corr\_pw0}）；$\mathrm{rms}\,z_w \le 0.982$。} \\
+\multicolumn{6}{l}{$d = 2 \to d = 3$ 重加权（$h < 0$，$24$ 组经并行回火 $(6,32,1.0),(9,48,1.0),(12,64,1.2)$）：$\max|z_w| = 2.810$（\texttt{uncorr\_quad}），$2.593$（\texttt{corr\_pw0}）；$\mathrm{rms}\,z_w \approx 1.245$。} \\
+\multicolumn{6}{l}{$\mathcal{Z}(\mathrm{TY})$ 深相区饱和（$L = 6, h = -0.05J$）：$P_2(w\neq 0) = 0.6674(19) \approx 2/3$，$P_3(w\neq 0) = 0.6017(17) \approx 3/5$。} \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+% =========================================================================
+% SECTION S5
+% =========================================================================
+\section{全局环面和乐定理、167 类上同调审计与 Morita 拓展}
+\label{sec:S5}
+
+\subsection{Hu--Wan--Wu 格点构造与配边不变量 \texorpdfstring{$\Phi_\omega(a,b,c)$}{Phi\_omega(a,b,c)}}
+
+要从物理上理解为何 Shackleton 的 $\tilde{U}$~\cite{Shackleton2026TQD} 能在局域取得成功却会在闭环面上遭遇阻碍，须记住 $\tilde{U}$ 是作用在顶点容许、局域平坦规范构型上的全局非局域对角规范化 SPT 相位幺正算符，因而本质上不同于保持局域性的全空间 QCA。在局域平坦、无缺陷的子代数内部，任意对角电观测量或对角电凝聚算符均与 $\tilde{U}$ 直接对易（映射代价为零），而修饰局域顶点算符 $A_v^g$ 的非平庸相位因子借助三维 Dijkgraaf--Witten 配边不变性在可收缩规范片区内彼此抵消（局域代价 $O(1)$）。然而，闭环面 $T^2$ 上的有限温度世界线求迹 $\Tr(\ee^{-\beta H})$ 会将初态与末态空间时间片以一个全局时间扭转粘合在一起，把世界体配边闭合成三维闭环面 $T^3 = T^2 \times S^1$。在 $T^3$ 上，由彼此对易的不可收缩和乐 $(a,b,c)$ 所携带的拓扑 Dijkgraaf--Witten 配分振幅 $\Phi_\omega(a,b,c)$ 无法在局域形变消除，并直接决定有限温度顶点闭合回路能否保持非负。
+
+为了在 $T^2$ 上精确刻画这一边界，设 $G$ 为有限群，$\omega : G^3 \to U(1)$ 为归一化 $3$-上闭链，满足 $\omega(1,b,c) = \omega(a,1,c) = \omega(a,b,1) = 1$ 以及
+\begin{equation}
+d\omega(a,b,c,d) = \frac{\omega(b,c,d)\,\omega(a,bc,d)\,\omega(a,b,c)}{\omega(ab,c,d)\,\omega(a,b,cd)} = 1 \qquad \forall\, a,b,c,d \in G.
+\end{equation}
+用带全局全序 $v_0 < v_1 < \dots < v_{N_v - 1}$ 的 $N_v$ 个顶点对 $T^2$ 作三角剖分。将每条边 $(u, w)$（$u < w$）从 $u$ 定向至 $w$ 并赋予群标签 $g_{uw} \in G$（约定 $g_{wu} \equiv g_{uw}^{-1}$），赋予每个三角形 $\triangle = [p_0 < p_1 < p_2]$ 定向 $\varsigma(\triangle) \in \{+1,-1\}$，并令 $B_p$ 投影至局域平坦条件 $g_{p_0 p_1} g_{p_1 p_2} = g_{p_0 p_2}$。
+
+遵循 Hu、Wan 与 Wu~\cite{HuWanWu2013TQD} 以及文献~\cite{Shackleton2026TQD} 附录~C 的构造，在局域平坦构型上，顶点算符 $A_v^g$ 在序关系中紧邻 $v$ 之前插入一个虚拟过去顶点 $v'$（对所有 $u < v$ 与 $w > v$ 满足 $u < v' < v < w$），指定 $g_{v'v} = g$，按 $g_{uv'} = g_{uv} g^{-1}$（$u < v$）和 $g_{v'w} = g g_{vw}$（$w > v$）更新邻接边标签，并乘以三棱柱 $\triangle \times [0,1]$ 的 Dijkgraaf--Witten 相位~\cite{DijkgraafWitten1990TQFT}：
+\begin{equation}
+A_v^g |\{g_{uw}\}\rangle = \left[\prod_{\triangle = [p_0 < p_1 < p_2] \ni v} \omega_{\triangle, v}(g)^{\varepsilon(\triangle,v)}\right] |\{g'_{uw}\}\rangle,
+\end{equation}
+其中 $v$ 在 $\triangle = [p_0 < p_1 < p_2]$ 中的三种位置分别给出：
+\begin{align}
+v = p_0 &: \quad \text{四面体 } [v', v, p_1, p_2], \quad \varepsilon = +\varsigma(\triangle), \quad \omega(g, g_{v p_1}, g_{p_1 p_2})^{+\varsigma(\triangle)}, \nonumber\\
+v = p_1 &: \quad \text{四面体 } [p_0, v', v, p_2], \quad \varepsilon = -\varsigma(\triangle), \quad \omega(g_{p_0 v} g^{-1}, g, g_{v p_2})^{-\varsigma(\triangle)}, \nonumber\\
+v = p_2 &: \quad \text{四面体 } [p_0, p_1, v', v], \quad \varepsilon = +\varsigma(\triangle), \quad \omega(g_{p_0 p_1}, g_{p_1 v} g^{-1}, g)^{+\varsigma(\triangle)}.
+\end{align}
+在局域平坦构型上成立 $A_v^g A_v^h = A_v^{gh}$ 与 $[A_u^g, A_v^h] = 0$（$u \neq v$），扭曲量子偶哈密顿量写作 $H_{\mathrm{TQD}} = -\sum_v A_v - \sum_p B_p$，其中 $A_v = |G|^{-1} \sum_{g \in G} A_v^g$ 且在邻接 $v$ 的三角形上附带平坦度投影算符。
+
+固定一个局域平坦构型 $|\{g_{uw}\}\rangle$，其在基点 $v_0$ 处沿两条基本圈 $\gamma_x, \gamma_y \in \pi_1(T^2, v_0)$ 携带彼此对易的空间和乐 $(a, b) \in G^2$（$ab = ba$）。任何回到 $|\{g_{uw}\}\rangle$ 的闭合 SSE 回路都归约为 $\langle \{g_{uw}\} | \prod_v A_v^{c_v} | \{g_{uw}\} \rangle$。由于 $g_{uw} \mapsto c_u g_{uw} c_w^{-1}$，返回同一个边构型迫使沿每条边满足平行输运关系 $c_w = g_{uw}^{-1} c_u g_{uw}$。取 $c_{v_0} = c$ 可由平坦性沿可收缩路径唯一确定每个 $c_v$，而绕 $\gamma_x$ 一周的单值平行输运给出 $c = a^{-1} c a \implies ca = ac$（绕 $\gamma_y$ 同理给出 $cb = bc$），迫使 $c$ 落入公共中心化子
+\begin{equation}
+c \in C_G(a,b) \equiv \{c \in G : ca = ac,\ cb = bc\}.
+\end{equation}
+作用 $\prod_v A_v^{c_v}$ 构成一个三角剖分后的配边 $T^2 \times [0,1]$，其完全相同的顶面与底面按时间和乐 $c$ 粘合为携带平坦 $G$-丛（和乐为 $(a,b,c)$）的闭三维环面 $T^3 = T^2 \times S^1$。因为 $d\omega = 1$ 保证在 Pachner 变换下的拓扑不变性，整个三角剖分配边上的乘积恰好等于边和乐为 $(a,b,c)$ 的单位立方体 $[0,1]^3$ 标准 Kuhn 三角剖分上的 Dijkgraaf--Witten 配分振幅——该剖分将 $[0,1]^3$ 拆为由置换 $\pi \in S_3$ 指标化、带定向符号 $\sgn(\pi)$ 的 $3! = 6$ 个四面体：
+\begin{equation}
+\langle \{g_{uw}\} | \prod_{v \in V} A_v^{c_v} | \{g_{uw}\} \rangle = \Phi_\omega(a,b,c) \equiv
+\frac{\omega(a,b,c)\,\omega(b,c,a)\,\omega(c,a,b)}{\omega(b,a,c)\,\omega(a,c,b)\,\omega(c,b,a)}.
+\label{eq:S5_Phi}
+\end{equation}
+这解释了为何文献~\cite{Shackleton2026TQD} 附录~C 会遗漏一个全局环面阻碍：将相同的初末 $T^2$ 时间片粘合得到的是具有非平庸拓扑的闭三维环面 $T^3$，而非可收缩三维流形。尽管在球面 $S^2$（$a=b=1$）或 $c=1$ 时恒有 $\Phi_\omega \equiv 1$，非平庸 $3$-上闭链在 $T^3$ 上仍可产生 $\Phi_\omega(a,b,c) \neq 1$。
+
+\subsection{全局环面和乐定理的证明}
+
+\begin{lemma}[$\Phi_\omega$ 的代数性质]
+\label{lem:S5_phi_props}
+对任意有限群 $G$、归一化 $3$-上闭链 $\omega$ 及对易三元组 $(a,b,c) \in G^3$：
+\begin{enumerate}
+\item 将 $\omega$ 替换为 $\omega \cdot d\eta$（$\eta : G^2 \to U(1)$ 为任意 $2$-上链）不改变 $\Phi_\omega(a,b,c)$。
+\item $\Phi_\omega(a,b,c)$ 在交换任意两个宗量下完全反对称，且只要有两个宗量相等便取 $+1$。
+\item 在 $C_G(a)$ 上定义斜积 $\beta_a(x,y) \equiv (i_a \omega)(x,y) = \frac{\omega(a,x,y)\,\omega(x,y,a)}{\omega(x,a,y)}$，则 $\beta_a$ 是 $C_G(a)$ 上的 $2$-上闭链且满足 $\Phi_\omega(a,b,c) = \beta_a(b,c)/\beta_a(c,b)$。
+\item 固定对易的 $(a,b)$，映射 $c \mapsto \Phi_\omega(a,b,c)$ 是 $C_G(a,b)$ 上的一维特征标 $\chi_{a,b} \in \Hom(C_G(a,b), U(1))$；由反对称性，$\Phi_\omega$ 在对易元组上的每个宗量中均满足乘法性。
+\end{enumerate}
+\end{lemma}
+
+\emph{证明。} (1) 将 $(d\eta)(x,y,z) = \frac{\eta(y,z)\,\eta(x,yz)}{\eta(xy,z)\,\eta(x,y)}$ 代入 $\Phi_{d\eta}(a,b,c)$，分子与分母中未乘合并项的因子 $\eta(y,z)$ 与 $\eta(x,y)$ 各自成对抵消；再利用 $ab=ba, ac=ca, bc=cb$，集合 $\{\eta(a,bc),\eta(b,ca),\eta(c,ab)\}$ 与 $\{\eta(b,ac),\eta(a,cb),\eta(c,ba)\}$ 精确配对抵消（$\eta(xy,z)$ 项同理），即得 $\Phi_{d\eta}(a,b,c) = 1$。(2) 反对称性与公式 $\Phi_\omega(a,b,c) = \beta_a(b,c)/\beta_a(c,b)$ 由~\Eq{eq:S5_Phi}~重排直接得出。(3) 对 $x,y,z \in C_G(a)$，利用 $ax=xa$、$ay=ya$、$az=za$ 展开交替乘积 $\frac{d\omega(x,a,y,z)\,d\omega(x,y,z,a)}{d\omega(a,x,y,z)\,d\omega(x,y,a,z)} = 1$，消去 $\omega(x,y,z)$、$\omega(xa,y,z)=\omega(ax,y,z)$、$\omega(x,ay,z)=\omega(x,ya,z)$ 与 $\omega(x,y,za)=\omega(x,y,az)$ 后，恰好余下 $(d\beta_a)(x,y,z) = \frac{\beta_a(y,z)\,\beta_a(x,yz)}{\beta_a(xy,z)\,\beta_a(x,y)} = 1$。(4) 因 $d\beta_a = 1$，以 $\tilde{T}_x \tilde{T}_y = \beta_a(x,y)\tilde{T}_{xy}$ 定义的扭曲群代数 $\mathbb{C}^{\beta_a}[C_G(a)]$ 满足结合律。对 $b \in C_G(a)$ 与 $c \in C_G(a,b)$，有 $\tilde{T}_c \tilde{T}_b \tilde{T}_c^{-1} = \frac{\beta_a(c,b)}{\beta_a(b,c)} \tilde{T}_b = \Phi_\omega(a,b,c)^{-1} \tilde{T}_b$。由于用 $\tilde{T}_{c_1 c_2} = \beta_a(c_1,c_2)^{-1}\tilde{T}_{c_1}\tilde{T}_{c_2}$ 作共轭等价于先后用 $\tilde{T}_{c_1}$ 与 $\tilde{T}_{c_2}$ 作共轭，故 $\Phi_\omega(a,b,c_1 c_2) = \Phi_\omega(a,b,c_1)\Phi_\omega(a,b,c_2)$。$\square$
+
+\begin{theorem}[全局环面和乐定理]
+\label{thm:S5_holonomy}
+对任意有限群 $G$ 与 $3$-上同调类 $\omega \in H^3(G,U(1))$，以下三个论断严格等价：
+\begin{enumerate}
+\item 对全部对易三元组 $(a,b,c) \in G^3$ 恒有 $\Phi_\omega(a,b,c) = +1$。
+\item 对每个 $a \in G$，$C_G(a)$ 中的任意对易对 $(b,c)$ 均满足 $\beta_a(b,c) = \beta_a(c,b)$（即 $C_G(a)$ 的每个共轭类都是 $\beta_a$-正则的）。
+\item $\mathrm{GSD}(\mathcal{D}^\omega(G), T^2) = \mathrm{GSD}(\mathcal{D}(G), T^2)$。
+\end{enumerate}
+每当上述条件不成立时，必严格有 $\mathrm{GSD}(\mathcal{D}^\omega(G), T^2) < \mathrm{GSD}(\mathcal{D}(G), T^2)$，并且每一个满足 $\chi_{a,b} \not\equiv 1$ 的空间和乐对 $(a,b)$ 都存在携带非正实数或复数相位 $\Phi_\omega(a,b,c) \neq 1$ 的平行输运闭合 SSE 回路 $\prod_v A_v^{c_v}$。
+\end{theorem}
+
+\emph{证明。} 等价关系 $(1) \iff (2)$ 即引理~\ref{lem:S5_phi_props}(3)。$\mathcal{D}^\omega(G)$ 的简单任意子对应于配对 $([a],\rho)$，其中 $[a]$ 为 $G$ 的共轭类而 $\rho$ 为 $C_G(a)$ 的不可约 $\beta_a$-射影表示~\cite{DijkgraafWitten1990TQFT,HuWanWu2013TQD}。根据射影表示的 Schur 定理，$H = C_G(a)$ 的不等价 $\beta_a$-射影不可约表示数目等于 $\beta_a$-正则共轭类 $[b]_H$（满足对所有 $c \in C_H(b) = C_G(a,b)$ 均有 $\beta_a(b,c) = \beta_a(c,b)$）的数目。由引理~\ref{lem:S5_phi_props}(4)，$C_G(a,b)$ 上的特征标正交性给出：若 $\Phi_\omega(a,b,\cdot) \equiv 1$ 则 $|C_G(a,b)|^{-1}\sum_{c\in C_G(a,b)}\Phi_\omega(a,b,c) = 1$，否则为 $0$。利用 $|[a]|\cdot|[b]_{C_G(a)}| = (|G|/|C_G(a)|)(|C_G(a)|/|C_G(a,b)|) = |G|/|C_G(a,b)|$ 消去 $|C_G(a,b)|^{-1}$，即得
+\begin{equation}
+\mathrm{GSD}(\mathcal{D}^\omega(G), T^2) = \sum_{[a]} \sum_{[b]_{C_G(a)}} \frac{1}{|C_G(a,b)|} \sum_{c \in C_G(a,b)} \Phi_\omega(a,b,c)
+= \frac{1}{|G|} \sum_{\substack{a,b,c \in G \\ ab=ba,\ ac=ca,\ bc=cb}} \Phi_\omega(a,b,c).
+\label{eq:S5_GSD_trace}
+\end{equation}
+同一恒等式也可在格点上通过直接计算 $\Tr_{\mathrm{flat}}(\prod_v A_v)$ 得到：在以 $v_0$ 为根、含 $N_v - 1$ 条边的生成树上选取 $|G|^{N_v - 1}$ 个规范标签并指定对易和乐 $(a,b)$ 后，平坦条件 $B_p = 1$ 唯一确定环面其余每条边上的标签，在 $|G|^{-N_v}\sum_{\{c_v\}}\prod_v A_v^{c_v}$ 中对 $c \in C_G(a,b)$ 求和立即导出~\Eq{eq:S5_GSD_trace}。由于 $\Phi_1 \equiv 1$ 且 $|\Phi_\omega| = 1$，每个对易对 $(a,b)$ 当 $\chi_{a,b} \equiv 1$ 时贡献 $+|C_G(a,b)|$、否则贡献 $0$，这就证明了 $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2) \le \mathrm{GSD}(\mathcal{D}(G),T^2)$，且等号成立当且仅当 $\Phi_\omega \equiv +1$ 对所有对易三元组成立。$\square$
+
+\begin{corollary}[秩 $\le 2$ 阿贝尔子群判据]
+\label{cor:S5_rank2}
+若 $G$ 的每个阿贝尔子群都至多由两个元素生成，则对所有 $\omega \in H^3(G, U(1))$ 恒有 $\Phi_\omega(a,b,c) = +1$，且 $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2) = \mathrm{GSD}(\mathcal{D}(G),T^2)$。该结论适用于所有循环群 $\mathbb{Z}_n$、所有二面体群 $D_n$（包括 $S_3 = D_3$ 与 $D_4$）以及所有广义四元数群 $Q_{4n}$（包括 $Q_8$）。
+\end{corollary}
+
+\emph{证明。} 任意对易三元组 $(a,b,c) \in G^3$ 生成一个阿贝尔子群 $A = \langle a,b,c \rangle \cong \mathbb{Z}_{d_1} \times \mathbb{Z}_{d_2}$（其中 $d_1 \mid d_2$，允许 $d_1 = 1$）。由 K\"unneth 定理与泛系数定理，$H^3(A, U(1)) \cong \mathbb{Z}_{d_1} \oplus \mathbb{Z}_{d_2} \oplus \mathbb{Z}_{\gcd(d_1,d_2)}$ 不含 Type-III 因子，完全由 Type-I 与 Type-II 代表元生成：
+\begin{equation}
+\omega_{\mathrm{I}}^{(i)}(x,y,z) = \exp\!\left[\frac{2\pi\ii}{d_i^2} x_i\bigl(y_i + z_i - [y_i + z_i]_{d_i}\bigr)\right], \qquad
+\omega_{\mathrm{II}}(x,y,z) = \exp\!\left[\frac{2\pi\ii}{d_2\gcd(d_1,d_2)} x_1\bigl(y_2 + z_2 - [y_2 + z_2]_{d_2}\bigr)\right],
+\end{equation}
+其中 $[u]_d \equiv u \bmod d \in \{0,\dots,d-1\}$。两类代表元在交换 $y \leftrightarrow z$ 下均完全对称，从而恒有 $\Phi_{\omega_{\mathrm{I}}} = \Phi_{\omega_{\mathrm{II}}} = +1$，再由上同调不变性（引理~\ref{lem:S5_phi_props}(1)）即推广至 $[\omega|_A]$ 的全部代表元。在 $D_n = \langle r,s \mid r^n = s^2 = 1, srs = r^{-1}\rangle$ 中，每个阿贝尔子群与 $\langle r \rangle$ 相交指数不超过 $2$，故至多需要 $2$ 个生成元；在 $Q_{4n}$ 中，$\langle r \rangle$ 之外的元素仅与 $\{1, r^n\} \subset \langle r \rangle$ 对易且平方等于 $r^n$，故其每个阿贝尔子群均为循环群。$\square$
+
+\subsection{167 个上同调类的穷举审计与 \texorpdfstring{$E_0 + 1$}{E0 + 1} 有限温破缺}
+
+在 $\mathbb{Z}_2$、$\mathbb{Z}_3$、$\mathbb{Z}_4$、$S_3$、$D_4$、$Q_8$ 与 $\mathbb{Z}_2^3$ 七个群上利用素数幂 Smith 标准型求解归一化棒复形 $3$-上闭链方程，共覆盖 $2+3+4+6+16+8+128 = 167$ 个上同调类 [\Fig{fig:S1_boundaries}\subref{a}]，并与 $70{,}401$ 组类/三元组在 $L = 3$ 三角剖分环面上的算符乘积直接交叉检验。记 $\zeta_m = \ee^{2\pi\ii/m}$ 且 $\omega_3 = \zeta_3$，表~\ref{tab:S5_audit1} 与表~\ref{tab:S5_audit2} 采用 \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/code/tqd_holonomy/cohomology.py}{\texttt{cohomology.py}} 中的归一化上闭链生成元~\cite{Shackleton2026TQD}（棒复形约定 $T_x T_y = \beta_a(x,y) T_{xy}$），在扭曲正则表示 $T_x T_y = \beta_a(x,y) T_{xy}$ 上直接求值全部 $167$ 个类：由各简单子块上 $T_a$ 的标量本征相位读取拓扑自旋 $\theta_\alpha$，并计算 Gauss 和 $\tau_n = \sum_\alpha d_\alpha^2 \theta_\alpha^n$。仅凭相等的自旋多重集或 Gauss 和尚不足以唯一确定一个辫模范畴。利用标准扭曲量子偶迹恒等式 $\tau_2 = \sum_{[a],\rho} (|[a]| d_\rho)^2 \theta_{[a],\rho}^2 = |G|\sum_{g^2=1}\omega(g,g,g)$（因在 $g^2=1$ 上平方中心化子元 $T_g$ 给出 $\beta_g(g,g) = \omega(g,g,g)$，且特征标正交性使非对合共轭类全为零），对于以上同调标签 $(p,q,r) \in \mathbb{Z}_4 \times \mathbb{Z}_2^2$ 标记的二面体群 $D_4 = \langle r,s \mid r^4 = s^2 = 1, srs = r^{-1}\rangle$（$|D_4| = 8$），对满足 $g^2 = 1$ 的六个元素（单位元、半周旋转、两个偶反射与两个奇反射）求和即可给出解析核对式 $\tau_2 = 8 \sum_{g^2 = 1} \omega(g,g,g) = 8\bigl[1 + (-1)^p + 2(-1)^q + 2(-1)^{q+r}\bigr]$，从而在每个奇数 $p \in \{1,3\}$ 与 $(q,r) = (0,0),(0,1),(1,0),(1,1)$ 处依次给出 $\tau_2 = (32, 0, -32, 0)$。
+
+\begin{table}[htbp]
+\caption{在 \texttt{cohomology.py} 棒复形约定（$T_x T_y = \beta_a(x,y) T_{xy}$）下对 $\mathbb{Z}_2$、$\mathbb{Z}_3$、$\mathbb{Z}_4$ 与 $S_3$ 全部 $15$ 个上同调类的穷举审计。文献~\cite{Shackleton2026TQD} 分析的全部八个低秩 FDLU 反例均满足 $\Phi_\omega \equiv +1$。在 $S_3$ 的 $(0,1)/(0,2)$ 与 $(1,1)/(1,2)$ 中，上符号与下符号分别配套对应（$(0,1),(1,1)$ 对应 $+6\sqrt{3}\,\ii$ 与 $\zeta_9^{1,4,7}$；$(0,2),(1,2)$ 对应 $-6\sqrt{3}\,\ii$ 与 $\zeta_9^{-1,-4,-7}$）。}
+\label{tab:S5_audit1}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccl}
+群 ($H^3$) & 上同调类 & $\mathrm{GSD}(T^2)$ & $\Phi_\omega$（反常） & $\tau_2,\ \tau_3$ & 任意子维数 $d_\alpha$ 与拓扑自旋 $\theta_\alpha$ \\
+\colrule
+$\mathbb{Z}_2$ ($\mathbb{Z}_2$) & $(0)$ 环面码 & $4$ & $+1$ ($0/4$) & $+4,\ +2$ & $d=1$: $\{1^3, (-1)^1\}$ \\
+$\mathbb{Z}_2$ ($\mathbb{Z}_2$) & $(1)$ 双半子 & $4$ & $+1$ ($0/4$) & $0,\ +2$ & $d=1$: $\{1^2, \ii^1, (-\ii)^1\}$ \\
+$\mathbb{Z}_3$ ($\mathbb{Z}_3$) & $(0)$ & $9$ & $+1$ ($0/9$) & $+3,\ +9$ & $d=1$: $\{1^5, \omega_3^2, \bar{\omega}_3^2\}$ \\
+$\mathbb{Z}_3$ ($\mathbb{Z}_3$) & $(1),(2)$ & $9$ & $+1$ ($0/9$) & $+3,\ \pm 3\sqrt{3}\,\ii$ & $d=1$: $\{1^3,\, (\zeta_9^{\pm 1, \pm 4, \pm 7})^2\}$ \\
+$\mathbb{Z}_4$ ($\mathbb{Z}_4$) & $(0)$ & $16$ & $+1$ ($0/16$) & $+8,\ +4$ & $d=1$: $\{1^8, (-1)^4, \ii^2, (-\ii)^2\}$ \\
+$\mathbb{Z}_4$ ($\mathbb{Z}_4$) & $(1),(3)$ & $16$ & $+1$ ($0/16$) & $0,\ +4$ & $d=1$: $\{1^4, \ii^2, (-\ii)^2,\, (\zeta_{16}^{\pm 1,\pm 5,\pm 9,\pm 13})^2\}$ \\
+$\mathbb{Z}_4$ ($\mathbb{Z}_4$) & $(2)$ & $16$ & $+1$ ($0/16$) & $+8,\ +4$ & $d=1$: $\{1^6, (-1)^2,\, (\zeta_8^{1,3,5,7})^2\}$ \\
+$S_3$ ($\mathbb{Z}_2 \times \mathbb{Z}_3$) & $(0,0)$ & $8$ & $+1$ ($0/18$) & $+24,\ +18$ & $d=1:\{1^2\}$; $d=2:\{1^2,\omega_3,\bar{\omega}_3\}$; $d=3:\{1,-1\}$ \\
+$S_3$ ($\mathbb{Z}_2 \times \mathbb{Z}_3$) & $(0,1),(0,2)$ & $8$ & $+1$ ($0/18$) & $+24,\ \pm 6\sqrt{3}\,\ii$ & $d=1:\{1^2\}$; $d=2:\{1,\zeta_9^{\pm 1,\pm 4,\pm 7}\}$; $d=3:\{1,-1\}$ \\
+$S_3$ ($\mathbb{Z}_2 \times \mathbb{Z}_3$) & $(1,0)$ & $8$ & $+1$ ($0/18$) & $-12,\ +18$ & $d=1:\{1^2\}$; $d=2:\{1^2,\omega_3,\bar{\omega}_3\}$; $d=3:\{\ii,-\ii\}$ \\
+$S_3$ ($\mathbb{Z}_2 \times \mathbb{Z}_3$) & $(1,1),(1,2)$ & $8$ & $+1$ ($0/18$) & $-12,\ \pm 6\sqrt{3}\,\ii$ & $d=1:\{1^2\}$; $d=2:\{1,\zeta_9^{\pm 1,\pm 4,\pm 7}\}$; $d=3:\{\ii,-\ii\}$ \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{在 \texttt{cohomology.py} 约定下对 $D_4$（$16$）、$Q_8$（$8$）与 $\mathbb{Z}_2^3$（$128$）全部 $152$ 个上同调类的穷举审计。$D_4$ 与 $Q_8$ 的全部扭转均满足 $\Phi_\omega \equiv +1$，而 $\mathbb{Z}_2^3$ 的每一个 Type-III 扭转同时取正负两号（$\pm 1$），在 $42/64$ 个空间对上的 $168/512$ 个对易三元组处产生 $-1$ 闭合回路（末行 $\tau_2, \tau_3$ 与维数多重集取自纯代表元 $\omega_{\mathrm{III}}$）。}
+\label{tab:S5_audit2}
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{ruledtabular}
+\begin{tabular}{lccccl}
+群 ($H^3$) & 上同调类 & $\mathrm{GSD}$ & $\Phi_\omega$（反常） & $\tau_2,\ \tau_3$ & 维数与自旋谱（或同构识别） \\
+\colrule
+$D_4$ ($\mathbb{Z}_4\times\mathbb{Z}_2^2$) & $(0,0,0)$ & $22$ & $+1$ ($0/40$) & $+48,\ +8$ & $d=1:\{1^8\}$; $d=2:\{1^6, (-1)^6, \ii, -\ii\}$ ($\mathcal{D}(D_4)$) \\
+$D_4$ & $(0,0,1),(0,1,1)$ & $22$ & $+1$ ($0/40$) & $+16,\ +8$ & $d=1:\{1^8\}$; $d=2:\{1^4, (-1)^4, \ii^3, (-\ii)^3\}$ ($\mathcal{D}(Q_8)$) \\
+$D_4$ & $(0,1,0)$ & $22$ & $+1$ ($0/40$) & $-16,\ +8$ & $d=1:\{1^8\}$; $d=2:\{1^2, (-1)^2, \ii^5, (-\ii)^5\}$ \\
+$D_4$ & $(1,0,0)$ & $22$ & $+1$ ($0/40$) & $+32,\ +8$ & $d=1:\{1^4, (-\ii)^4\}$; $d=2:\{1^5, (-1)^4, \ii, \zeta_{16}^{1,5,9,13}\}$ \\
+$D_4$ & $(1,0,1),(1,1,1)$ & $22$ & $+1$ ($0/40$) & $0,\ +8$ & $d=1:\{1^4, (-\ii)^4\}$; $d=2:\{1^3, (-1)^2, \ii^3, (-\ii)^2, \zeta_{16}^{1,5,9,13}\}$ \\
+$D_4$ & $(1,1,0)$ & $22$ & $+1$ ($0/40$) & $-32,\ +8$ & $d=1:\{1^4, (-\ii)^4\}$; $d=2:\{1, \ii^5, (-\ii)^4, \zeta_{16}^{1,5,9,13}\}$ \\
+$D_4$ & $(2,0,0)$ [$\mathrm{Rep}(H_8)$] & $22$ & $+1$ ($0/40$) & $+48,\ +8$ & $d=1:\{1^4, (-1)^4\}$; $d=2:\{1^6, (-1)^4, \zeta_8^{1,3,5,7}\}$ ($\mathcal{Z}(\mathrm{Rep}(H_8))$) \\
+$D_4$ & $(2,0,1),(2,1,1)$ & $22$ & $+1$ ($0/40$) & $+16,\ +8$ & $d=1:\{1^4, (-1)^4\}$; $d=2:\{1^4, (-1)^2, \ii^2, (-\ii)^2, \zeta_8^{1,3,5,7}\}$ \\
+$D_4$ & $(2,1,0)$ & $22$ & $+1$ ($0/40$) & $-16,\ +8$ & $d=1:\{1^4, (-1)^4\}$; $d=2:\{1^2, \ii^4, (-\ii)^4, \zeta_8^{1,3,5,7}\}$ \\
+$D_4$ & $(3,0,0)$ & $22$ & $+1$ ($0/40$) & $+32,\ +8$ & $d=1:\{1^4, \ii^4\}$; $d=2:\{1^5, (-1)^4, -\ii, \zeta_{16}^{3,7,11,15}\}$ \\
+$D_4$ & $(3,0,1),(3,1,1)$ & $22$ & $+1$ ($0/40$) & $0,\ +8$ & $d=1:\{1^4, \ii^4\}$; $d=2:\{1^3, (-1)^2, \ii^2, (-\ii)^3, \zeta_{16}^{3,7,11,15}\}$ \\
+$D_4$ & $(3,1,0)$ & $22$ & $+1$ ($0/40$) & $-32,\ +8$ & $d=1:\{1^4, \ii^4\}$; $d=2:\{1, \ii^4, (-\ii)^5, \zeta_{16}^{3,7,11,15}\}$ \\
+$Q_8$ ($\mathbb{Z}_8$) & 全部 $8$ 类 & $22$ & $+1$ ($0/40$) & --- & $d_\alpha \in \{1^8, 2^{14}\}$ \\
+$\mathbb{Z}_2^3$ ($\mathbb{Z}_2^7$) & $64$ 个 Type-I/II 类 & $64$ & $+1$ ($0/64$) & --- & $d_\alpha \in \{1^{64}\}$，自旋取自 $\{\pm 1, \pm\ii\}$ \\
+$\mathbb{Z}_2^3$ ($\mathbb{Z}_2^7$) & $64$ 个 Type-III 类 & $22$ & $\pm 1$ ($42/64$, $168/512$) & $+48,\ +8$ ($\omega_{\mathrm{III}}$) & $d_\alpha \in \{1^8, 2^{14}\}$（纯 $\omega_{\mathrm{III}}$ 对应 $\mathcal{D}(D_4)$） \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+对于 $G = \mathbb{Z}_2^3$，每个 Type-III 上闭链 $\omega_{\mathrm{III}}(g,h,k) = (-1)^{g_1 h_2 k_3}$（即便乘以任意 Type-I/II 上闭链）都在 $\mathbb{F}_2^3$ 上给出 $\Phi_\omega(a,b,c) = (-1)^{\det(a,b,c)}$。在全部 $512$ 个对易三元组中，有 $|\GL_3(\mathbb{F}_2)| = 7\times 6\times 4 = 168$ 个三元组满足 $\Phi_\omega = -1$。在 $64$ 个空间对 $(a,b)$ 中，$42 = 7\times 6$ 个线性无关对（$a \wedge b \neq 0$）各自对应四个给出 $\Phi_\omega = -1$ 的 $c$，而其余 $22$ 个空间对满足 $\Phi_\omega \equiv +1$，恰与 $\mathrm{GSD} = 22$ 吻合。
+
+尤为重要的是，只要顶点项 $A_v$ 处于热布居状态（哪怕所有空间格面均保持平坦，$B_p = 1$ 处处成立），这 $42$ 个反常扇区便会在一个不依赖于系统尺寸 $L$ 的 $O(1)$ 能隙处破坏 $T^2$ 上的有限温度顶点基非负性。固定一个反常对 $(a,b)$ 并去掉单个顶点投影算符 $A_{v_*}$。在 $\prod_{v \neq v_*} A_v^{c_v}$ 中，排除 $A_{v_*}$ 迫使 $c_{v_*} = 1$，而平行输运迫使每个顶点均取 $c_v = 1$，从而给出精确迹
+\begin{equation}
+\Tr_{\mathrm{flat},(a,b)}\!\left(\prod_{v \neq v_*} A_v\right) = |G|^{N_v - 1} \cdot \frac{1}{|G|^{N_v - 1}} \cdot 1 = 1.
+\end{equation}
+因为所有 $A_v$ 为彼此对易的投影算符且在反常扇区 $(a,b)$ 上 $\prod_v A_v = 0$，联合投影算符 $\bigl(\prod_{v \neq v_*} A_v\bigr)(1 - A_{v_*})$ 的迹等于 $1 - 0 = 1$，这就证明了扇区 $(a,b)$ 中存在唯一一个处处满足 $B_p = 1$、在 $N_v - 1$ 个顶点上满足 $A_v = 1$ 而在 $v_*$ 上 $A_{v_*} = 0$ 的本征态；对于 $L\times L$ 三角剖分（$N_v = L^2$ 个顶点与 $N_p = 2L^2$ 个三角形，基态能 $E_0 = -3L^2$），该本征态能量为 $E = -(N_v - 1) - N_p = E_0 + 1$（全部 $64$ 个 Type-III 类已在 $L = 3$ 上核验，且纯代表元 $\omega_{\mathrm{III}}$ 在 $L = 4, 5$ 上均证实存在 $22$ 个位于 $E_0$ 的扇区与 $42$ 个位于 $E_0 + 1$ 的扇区）。在任意有限温度 $T = 1/\beta > 0$ 下，每个 $E_0 + 1$ 本征态相对 $E_0$ 都带有不依赖于 $L$ 的相对玻尔兹曼因子 $\ee^{-\beta} > 0$（其归一化权重由完整配分函数决定），且相应的平行输运闭合回路 $\prod_{v \in V} A_v^{c_v}$ 会产生严格负的 SSE 贡献：对于 $L = 3$ 下的三元组 $(a,b,c) = (1,2,4)$，平行输运相位为 $\Phi_\omega = -1$，九个归一化顶点矩阵元相乘给出 $-|G|^{-N_v} = -8^{-9} = -2^{-27}$，单条有序 Taylor 词再附带因子 $\beta^9/9!$（而对称化投影算符乘积 $\prod_v A_v$ 在 $(a,b)$ 上恒为零）。在 Shackleton 带有动力学 Gauss 律 $-\sum_j G_j$ 的局域规范 SPT 表示（文献~\cite{Shackleton2026TQD} 附录~D）中也出现完全相同的 $-1$ 回路；而在球面 $S^2$ 上、在 $(a,b) = (1,1)$ 扇区、在零温 $T = 0$（基态投影选出 $22$ 个 $\beta_a$-正则扇区）以及在无扭曲的 Morita 等价 $\mathrm{Vec}_{D_4}$ 表示（$\mathcal{D}(D_4) \simeq \mathcal{D}^{\omega_{\mathrm{III}}}(\mathbb{Z}_2^3)$）中，非负性依然完全保持。
+
+\subsection{深度为 3 的 Morita FDLU + \texorpdfstring{$\tilde{U}$}{U-tilde} 向非阿贝尔群论弦网的拓展}
+
+酉融合范畴 $\mathcal{C}$ 与 $\mathrm{Vec}_G^\omega$ Morita 等价（即其 Drinfeld 中心与 $\mathcal{D}^\omega(G)$ 辫等价，$\mathcal{Z}(\mathcal{C}) \simeq \mathcal{D}^\omega(G)$），当且仅当 $\mathcal{C} \simeq \mathcal{C}(G,\omega,H,\psi)$，其中子群 $H \le G$ 令 $[\omega|_H] = 1$ 平庸~\cite{Ostrik2003ModuleCategories,EtingofNikshychOstrik2005Fusion}。Lootens 等人~\cite{LootensVancraeynestSchuchVerstraete2022Morita} 在扩展弦网空间（每个顶点附加一条开放腿且格面辅助比特初始化于 $|0\rangle_p$）上构造了一个显式的深度为 $3$ 的局域量子线路 $V : \mathcal{H}_{\mathrm{ext}}(\mathcal{C}) \otimes \mathcal{H}_{\mathrm{anc}} \to \mathcal{H}_{\mathrm{ext}}(\mathrm{Vec}_G^\omega)$，对每个固定范畴以 $O(1)$ 线路深度将 $\mathrm{Vec}_G^\omega$ 上的任意局域算符 $O$ 拉回为 $V^\dagger O V$。正如文献~\cite{LootensVancraeynestSchuchVerstraete2022Morita}（第~IV.B 节）所强调的，只有当辅助比特扇区匹配时，激发态空间维数才彼此相等；因此，声称 $V^\dagger \tilde{U}^\dagger (\cdot) \tilde{U} V$ 与 $\mathrm{Vec}_G^\omega$ 之间在全环面上 SSE 等价，必须同时要求匹配辅助比特扇区、匹配局域磁通投影（$B_p^{\mathcal{C}} = 1 \leftrightarrow A_v^{\mathrm{Vec}_G^\omega} = 1$）、满足 $\Phi_\omega$-正则的环面和乐，以及微扰必须映射为对角电凝聚子群投影，并且该映射本身并不能界定一般有限 $K_v$ 下的热力学迹：
+\begin{enumerate}
+\item \emph{无扭曲 $\mathrm{Rep}(S_3)$（$\omega = 1$）。} 在变换至 $\{|g_e\rangle\}$ 的 Buerschaper--Aguado 群傅里叶变换~\cite{BuerschaperAguado2009QD} 下，中心不可约表示投影算符映为 $\Pi_\rho = \frac{d_\rho}{|G|} \sum_{g \in G} \overline{\chi_\rho(g)}\,\overrightarrow{X}^{(g)}$。因此，真空不可约表示弦张力 $-h\sum_e |1\rangle_e\langle 1|_e$ 映为 $-\frac{h}{|G|}\sum_e \sum_{g\in G} \overrightarrow{X}_e^{(g)}$（在 $h \ge 0$ 时在 $\{|g_e\rangle\}$ 下为无负号随机形式，尽管边平移可激发磁通）；相反，若用非真空二维不可约表示 $E$（在 $3$-轮换上 $\chi_E = -1$，$d_E = 2$，$|S_3| = 6$）的 $-h_E \Pi_E$ 作微扰，则它以 $+h_E \Pi_E$ 进入 $-H$，从而在 $3$-轮换上产生非对角单边矩阵元 $+h_E (d_E / |S_3|) \chi_E = -h_E / 3$，并在 $h_E > 0$ 时导致负三步回路 $(-h_E/3)^3 < 0$。
+\item \emph{扭曲 $\mathrm{Rep}(S_3)$，即 $\mathcal{C}_1 = \mathcal{C}(S_3, \omega_{(0,1)}, \mathbb{Z}_2, 1)$（$\omega \neq 1$）。} 因为 $H^3(\mathbb{Z}_2, U(1)) \cong \mathbb{Z}_2$ 的阶与 $3$ 互素，任意 $3$ 阶上闭链限制到 $H = \mathbb{Z}_2 = \{1, b\}$ 上皆平庸；在 \texttt{cohomology.py} 棒复形规范（其中反射的旋转指标 $i = 0$）下，恒有 $\omega_{(0,1)}|_H = 1$ 且平庸化上链取 $\psi \equiv 1$。建立在三个陪集 $H \backslash S_3$ 上的对偶范畴 $\mathcal{C}_1$ 遵循精确的 $\mathrm{Rep}(S_3)$ 融合规则 $\{1,\epsilon,X\}$，同时借助非平庸复 $6j$-符号破缺四面体对称性~\cite{HahnWolf2020GeneralizedSN,EtingofKinserWalton2021TensorAlgebras}；表~\ref{tab:S5_audit1} 中其中心 $\mathcal{D}^{\omega_{(0,1)}}(S_3)$ 具有 $\tau_3 = +6\sqrt{3}\,\ii \notin \mathbb{R}_{>0}$（$(0,2)$ 类为 $-6\sqrt{3}\,\ii$），违背 FDLU Gauss 和与自旋置换判据~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}。因为全部 $18$ 个对易对上均满足 $\Phi_\omega \equiv +1$（表~\ref{tab:S5_audit1}），利用 $V$ 与 $\tilde{U}$ 拉回 $\mathrm{Vec}_{S_3}^\omega$ 的对角子群投影算符，沿诸如 $-J\sum_e \delta_{g_e \in \mathbb{Z}_3}$（驱动 $\mathcal{D}^{\omega_{(0,1)}}(S_3) \to \mathcal{D}^{\omega|_{\mathbb{Z}_3}}(\mathbb{Z}_3)$）的电凝聚微扰线即可得到 $O(1)$ 局域、保磁通的正权重 SSE。
+\item \emph{Kac--Paljutkin 范畴 $\mathrm{Rep}(H_8) \sim_{\mathrm{Morita}} \mathrm{Vec}_{D_4}^{\omega_{(2,0,0)}}$。} 在四个 $\mathrm{TY}(\mathbb{Z}_2\times\mathbb{Z}_2)$ 范畴（输入群阶 $d = |A| = 4$，$d_\sigma = 2$，$\mathcal{D}^2 = 8$）中，$\mathrm{Rep}(H_8)$ 的中心在表~\ref{tab:S5_audit2} 中恰为 $\mathcal{Z}(\mathrm{Rep}(H_8)) \simeq \mathcal{D}^{\omega_{(2,0,0)}}(D_4)$（$\tau_2 = +48, \tau_3 = +8$，体 $d=2$ 自旋 $\{1^6, (-1)^4, \zeta_8^{1,3,5,7}\}$）。在归一化哈密顿量~\eqref{eq:S1_H}~中，\Eq{eq:S2_block}~给出 $B_p$ 中权重为 $-1/(2d^2)^4 = -2^{-20}$ 的显式交替-$\sigma$ 四步见证（对应去掉投影因子 $1/2$ 后 $T_p = B_p^\sigma/\sqrt{d}$ 的 $-2^{-16}$，以及去掉整个 $(2d)^{-1} = 1/8$ 哈密顿量前置因子即 $\sqrt{d}\, B_p^\sigma = d\,T_p$ 走四步后的 $-2^{-20}\cdot 8^4 = -2^{-8}$）。推论~\ref{cor:S5_rank2} 保证了 Morita+$\tilde{U}$ 电凝聚的 $\Phi_\omega \equiv +1$ 条件；而直接在原生 $\mathrm{TY}(\mathbb{Z}_2\times\mathbb{Z}_2)$ 弦网基矢下，第~\ref{sec:S3}~节证明了对任意 $\sigma$-等级张力 $V(x)$ 均存在有限 $K_v$ 正权重 SSE，且 $(m_0 = 16, g_0 = 10)$ 与 $(m_{w\neq 0} = 4, g_{w\neq 0} = 4)$ 处处给出 $\Tr(W) = +4$。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=3.40in]{figures/fig4_boundaries.pdf}
+\caption{\textbf{扭曲量子偶与双斐波那契模型的结构边界。}
+\textbf{a}，跨越 $H^3(G,U(1))$ 全部 $167$ 个上同调类的环面和乐审计，将 $103$ 个常规类（$\Phi_\omega\equiv +1$）与全部 $64$ 个 $\mathbb{Z}_2^3$ Type-III 类（存在 $\Phi_\omega=-1$）截然分开。插图给出 Type-III 类的 $344(+1)/168(-1)$ 三元组分布与 $22(E_0)/42(E_0+1)$ 空间和乐扇区统计（第~\ref{sec:S5}~节）。
+\textbf{b}，沿 $L$ 条任意子线执行顺序 $F$-变换后算符非零元数目 $\nnz(\tilde{P}_0)$：斐波那契按 $O((1+\sqrt{2})^L)$ 蔓延并包含稠密负项，而伊辛则压缩为 $2^{L/2}$ 个非负元。插图对比了 $2\times 2$ 环面上环面码 $(4,0,4,0,4)$、斐波那契 $L_k^2$ 与伊辛 $2\cdot 3^k+1+6(-1)^k$ 的固定激发构型子块维数 $\dim\mathcal{H}_{\mathbf{b}}(k)$（第~\ref{sec:S6}~节）。}
+\label{fig:S1_boundaries}
+\end{figure}
+
+% =========================================================================
+% SECTION S6
+% =========================================================================
+\section{双斐波那契模型：原生符号阻碍与分支复杂度壁垒}
+\label{sec:S6}
+
+\subsection{显式三步负闭合回路}
+
+在斐波那契范畴中，弦标签集合为 $I = \{0, 1\} \equiv \{1_{\mathrm{vac}}, \tau\}$（比特 $0$ 表示真空 $1_{\mathrm{vac}}$，比特 $1$ 表示非阿贝尔弦 $\tau$），满足 $\tau \otimes \tau = 1_{\mathrm{vac}} \oplus \tau$，量子维数 $d_{1_{\mathrm{vac}}} = 1$、$d_\tau = \varphi = (1+\sqrt{5})/2$、$\mathcal{D}^2 = 1 + \varphi^2 = 2 + \varphi$，在有序基 $\{|0\rangle, |1\rangle\} = \{|1_{\mathrm{vac}}\rangle, |\tau\rangle\}$ 下唯一的非平庸 $2\times 2$ 结合子块为
+\begin{equation}
+F_\tau^{\tau\tau\tau} = \begin{pmatrix}
+\varphi^{-1} & \varphi^{-1/2} \\
+\varphi^{-1/2} & -\varphi^{-1}
+\end{pmatrix}.
+\end{equation}
+其余所有容许 $F$-符号均等于 $+1$。在蜂窝格面 $p$ 上，作用在格面 $p$ 周围局域顶点容许构型上（其余情况零延拓）的 $B_p$ 矩阵元写作~\cite{LevinWen2005StringNet}
+\begin{equation}
+\langle k | B_p | j \rangle = \frac{1}{\mathcal{D}^2}\left(\delta_{kj} + \varphi \prod_{i=0}^5 \left[F_{k_i}^{a_i j_{i-1} \tau}\right]_{j_i, k_{i-1}}\right).
+\end{equation}
+尽管对角元满足 $\langle j | B_p | j \rangle \ge 0$，仍存在两条各自独立且严格为负的三步闭合回路：
+
+\begin{enumerate}
+\item \emph{常规六边形求和哈密顿量见证。} 将单个常规六边形 $p$ 的全部六条外腿 $a_i$ 与所有外围边均置为 $\tau$（$1$），考察三个容许环态 $A = 111111$、$B = 010111$ 与 $C = 101011$。设 $u = \varphi^{-1/2}$ 与 $v = \varphi^{-1}$，六个循环 $F$-因子求值如下：
+\begin{center}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+跃迁过程 & 六个循环 $F$-因子 & $\mathcal{D}^2 \langle k | B_p | j \rangle$ \\
+\colrule
+$A \to B$ & $1,\ u,\ 1,\ u,\ -v,\ -v$ & $+\varphi^{-2}$ \\
+$B \to C$ & $u,\ 1,\ v,\ 1,\ u,\ -v$ & $-\varphi^{-2}$ \\
+$C \to A$ & $-v,\ u,\ 1,\ u,\ 1,\ -v$ & $+\varphi^{-2}$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{center}
+三步乘积为 $\langle A | B_p | C \rangle \langle C | B_p | B \rangle \langle B | B_p | A \rangle = -\varphi^{-6}/\mathcal{D}^6 < 0$（只要格面 $p$ 满足 $J_p > 0$，在 $-H$ 中即乘以 $J_p^3$）。每当不同六边形至多共享一条边时（$L \ge 3$，已在 $4\times 4$ 与 $5\times 5$ 上直接核验），$\{A,B,C\}$ 中任意两态均在两条或四条边上不同，故没有任何其他 $B_q$（$q \neq p$）能够连接它们。加入任意对角弦张力 $-h\sum_e |0\rangle_e\langle 0|$ 不改变非对角跃迁，从而由定理~\ref{thm:S2_hen} 在任意 $h$ 下排除了所有对角多体相位幺正算符。
+\item \emph{极小 $2\times 2$ 环面见证。} 在 $2\times 2$ 环面上（$4{,}096$ 个态中含 $175$ 个全局顶点容许态及 $322$ 个 $0$ 号格面局域容许态，共 $2{,}092$ 条按项标记无向非对角边与 $1{,}996$ 条求和无向非对角边），三个容许弦构型 $z_1 = 000101110111$、$z_2 = 101110110111$ 与 $z_3 = 101111110111$ 给出 $B_0$ 振幅 $(-\varphi^{-1}/\mathcal{D}^2,\, +\varphi^{-3/2}/\mathcal{D}^2,\, +\varphi^{-3/2}/\mathcal{D}^2)$ 及三步乘积 $-\varphi^{-4}/\mathcal{D}^6 \approx -0.003080573 < 0$。
+\end{enumerate}
+
+\subsection{双斐波那契模型上的单边旋转与直积旋转禁行定理}
+
+作为 $T^2$ 上具有拓扑简并的弦网模型（$\mathrm{GSD} = 4$），双斐波那契已被命题~\ref{prop:S2_no_diag} 排除在有界传播半径全空间直积对角化之外，而在假定普适波函数交叠猜想的前提下，受局域基与对称性保持条件约束的 FDLU 无负号随机化则受文献~\cite{SmithGolanRingel2020Intrinsic} 的条件自旋集判据排除（第~\ref{sec:S2_qca_nogo}~节；另需注意文献~\cite{SeoYouKimCho2025GaussSum} 的 Gauss 和定理明确将双斐波那契留在未解决范围之外）。直接考察局域基旋转可得：
+
+\begin{proposition}[\texorpdfstring{$2\times 2$}{2x2} 斐波那契环面上单边与保持顶点的直积旋转禁行定理]
+\label{prop:S6_fib_rotations}
+在 $2\times 2$ 双斐波那契环面上，(a) 没有任何单边 $U(2)$ 旋转 $U_e$ 能够消除负闭合回路；(b) 一切保持 $P = \prod_v Q_v$ 的张量积幺正算符 $\bigotimes_e U_e$ 均保持闭合回路相位不变。
+\end{proposition}
+
+\emph{证明。} (a) 对 $2\times 2$ 斐波那契环面上的每一条边 $e \in \{0,\dots,11\}$（格面 $p$ 上有 $322$ 个局域容许构型），穷举图搜索均证实在格面算符完整支集内存在一条负闭合回路，其其余边构型唯一确定边 $e$ 上的标签；由此直接适用命题~\ref{prop:S2_single_edge}。(b) 保持 $P = \prod_v Q_v$ 要求每个 $U_e$ 与单边边缘算符 $\operatorname{Tr}_{\neq e}(P)$ 对易。在 $2\times 2$ 斐波那契的全部 $175$ 个全局容许态中，每条边的边缘统计在 $(0,1) = (1_{\mathrm{vac}}, \tau)$ 上均呈现不相等的计数 $(50, 125)$；由于 $50 \neq 125$ 给出非简并对角本征值，每个 $U_e$ 均被迫为对角矩阵，其相位在每条闭合回路上完全相消。$\square$
+
+\subsection{固定激发构型子块增长与 \texorpdfstring{$O((1+\sqrt{2})^L)$}{O((1+sqrt(2))\textasciicircum L)} 顺序非 Clifford 分支}
+
+在 $\mathcal{H}_{Q_v = 1}$ 上，相互对易的投影算符 $\{B_p\}$ 将空间划分为固定激发构型子块 $\mathcal{H}_{\mathbf{b}}(k)$，其携带处于激发态（$B_p = 0$）的 $k = \sum_p (1 - b_p)$ 个格面的\emph{指定位置}。利用带孔环面 Verlinde 公式~\cite{Vidal2022PartitionLW,RitzZwilling2024Degeneracies}，
+\begin{equation}
+\dim \mathcal{H}_{\mathbf{b}}(k) = \sum_{\alpha \in \mathcal{Z}(\mathcal{C})} \left(\sum_{a \neq \mathbf{1}} n_{a,\mathbf{1}} \frac{S_{a\alpha}}{S_{\mathbf{1}\alpha}}\right)^k,
+\end{equation}
+其中 $a$ 与 $\alpha$ 遍历 $\mathcal{Z}(\mathcal{C})$ 中的简单体任意子，$S_{a\alpha}$ 为 $\mathcal{Z}(\mathcal{C})$ 的模 $S$-矩阵，而 $n_{a,\mathbf{1}}$ 统计 $a$ 经遗忘限制后包含输入真空 $\mathbf{1} \in \mathcal{C}$ 的重数，由此在 $2\times 2$ 环面（$N_p = 4$）上立即得出各模型的精确子块维数：
+\begin{itemize}
+\item $\mathbb{Z}_2$ 环面码：偶数 $k$ 时 $\dim \mathcal{H}_{\mathbf{b}}(k) = 4$，奇数 $k$ 时为 $0$（即 $4, 0, 4, 0, 4$；按 $\binom{4}{k}$ 个位置求和得 $4 + 24 + 4 = 32$）。
+\item 双伊辛：$\dim \mathcal{H}_{\mathbf{b}}(k) = 2\cdot 3^k + 1 + 6(-1)^k$（即 $9, 1, 25, 49, 169$；按 $\binom{4}{k}$ 个位置求和得 $9 + 4(1) + 6(25) + 4(49) + 169 = 528$）。
+\item 双斐波那契：在 $\mathcal{Z}(\mathrm{Fib}) = \mathrm{Fib}\boxtimes\overline{\mathrm{Fib}}$ 中，限制映射 $(x,\bar{y}) \mapsto x \otimes y$ 在 $a \neq \mathbf{1}$ 中仅留下 $a = (\tau,\bar{\tau})$ 满足 $n_{a,\mathbf{1}} = 1$。它在四个体任意子 $\alpha \in \{(\mathbf{1},\mathbf{1}), (\mathbf{1},\bar{\tau}), (\tau,\mathbf{1}), (\tau,\bar{\tau})\}$ 处的模比值 $S_{(\tau,\bar{\tau}),\alpha}/S_{\mathbf{1},\alpha}$ 依次为 $(\varphi^2, -1, -1, \varphi^{-2})$，给出 $\dim \mathcal{H}_{\mathbf{b}}(k) = \varphi^{2k} + 2(-1)^k + \varphi^{-2k} = (\varphi^k + (-\varphi)^{-k})^2 = L_k^2 \sim \varphi^{2k}$（即 $4, 1, 9, 16, 49$；按 $\binom{4}{k}$ 个位置求和得 $4 + 4(1) + 6(9) + 4(16) + 49 = 175$）。
+\end{itemize}
+由于任何弦张力（例如 $\tau$-占据数投影算符 $P_e = |1\rangle_e\langle 1|_e$）都与 $B_p$ 不对易，即便是将 $\{B_p\}$ 全部对角化的指数级变换 $U_{\mathrm{diag}}$ 也会直接耦合不同的激发构型子块：在 $2\times 2$ 双斐波那契环面上，$P_e$ 连接 $k = 0 \leftrightarrow k = 2$ 的非对角耦合矩阵拥有四个与基选择无关的奇异值，全等于 $1/\sqrt{5}$。
+
+最后，表~\ref{tab:S6_branching} 与~\Fig{fig:S1_boundaries}\subref{b}~揭示了将沿着融合至真空的 $L$ 个基本任意子的首个内部融合坐标 $b_0 \equiv c_1$ 上的真空键投影算符 $P_0 = |0\rangle\langle 0|_{b_0}$ 经受 $L - 3$ 个活跃局域 $F$-变换顺序扫描 $U_{\mathrm{seq}} = G_{L-3}\cdots G_1$（等价于在末尾附加总电荷哨兵 $c_{L-1} = 0$，此时第 $L-2$ 门作用为恒等算符）共轭变换时，伊辛 Clifford 树与斐波那契非 Clifford 分支之间的本质代数分野。对于固定 $\sigma$-线与偶数 $L$ 的左结合融合基中的伊辛情形，奇数键 $F$-变换作用为 Clifford Hadamard 门 $H$，偶数键 $F$-变换作用为受控-$Z$ 门 $\mathrm{CZ}$，将 $P_0 = \frac{1}{2}(I + Z_1)$ 映射为单个多量子比特 Pauli 投影算符 $\tilde{P}_0 = U_{\mathrm{seq}} P_0 U_{\mathrm{seq}}^\dagger = \frac{1}{2}(I + X^{\otimes (L/2-1)})$，其中恰含 $2\dim = 2^{L/2}$ 个等于 $+1/2$ 的非零元与零个负项（仅当二维中 $\sigma$-涡旋动力学涨落时才变为非 Clifford 的受控 Hadamard 门）。而在斐波那契情形下，$F_\tau^{\tau\tau\tau}$ 在有序基 $\{|0\rangle,|1\rangle\}$ 下将 $|0\rangle\langle 0|$ 劈裂为 $\left(\begin{smallmatrix}\varphi^{-2}&\varphi^{-3/2}\\\varphi^{-3/2}&\varphi^{-1}\end{smallmatrix}\right)$，在表~\ref{tab:S6_branching} 所测试的全部偶数尺寸 $L = 6,\dots,16$ 上均产生大量负矩阵元（在 $L=14$ 达 $47.58\%$，在 $L=16$ 达 $48.78\%$）及负三步回路。
+
+引人注目的是，精确条带算符 $\tilde{P}_0$ 仍然严格比稠密的 $F_{L-1}^2 \sim \varphi^{2L}$ 增长更稀疏：
+\begin{proposition}[斐波那契顺序扫描的精确 \texorpdfstring{$O((1+\sqrt{2})^L)$}{O((1+sqrt(2))\textasciicircum L)} 稀疏度]
+在融合至真空的 $L$ 个斐波那契 $\tau$-任意子的左结合融合基（$\dim = F_{L-1}$）中，共轭真空键投影算符 $\tilde{P}_0 = U_{\mathrm{seq}} P_0 U_{\mathrm{seq}}^\dagger$ 满足
+\begin{equation}
+\nnz(\tilde{P}_0) = O\!\left((1 + \sqrt{2})^L\right) = o(\varphi^{2L}),
+\end{equation}
+因为 $(1+\sqrt{2})^2 \approx 5.8284 < \varphi^4 \approx 6.8541$。
+\end{proposition}
+
+\emph{证明。} 每条容许融合链 $c = (c_0, c_1, \dots, c_{L-2})$（边界标签固定为 $c_0 = c_{L-2} = 1$，末端总电荷哨兵 $c_{L-1} = 0$）都不含相邻零（`00'）。活跃门 $k \in \{1, \dots, L-3\}$ 在 $(c_{k-1}, c_{k+1})$ 控制下仅更新坐标 $c_k$（而门 $L-2$ 看到 $c_{L-1} = 0$，迫使 $c_{L-2} = 1$ 因而平庸地作为恒等算符作用）。定义中间算符 $M_j = G_j \cdots G_1 P_0 G_1^\dagger \cdots G_j^\dagger$（$M_0 = P_0 = |0\rangle\langle 0|_{c_1} \otimes I_{>1}$）。对 $j \in \{0,\dots,L-3\}$ 作归纳可知，前 $j$ 个门作用完毕后，$M_j$ 在坐标 $c_{j+1}$ 上对角且在所有后缀坐标 $> j+1$ 上恒等作用为 $I_{>j+1}$，同时后续所有门 $G_k$（$k > j$）均保持 $c_j$ 不动。现限制到具有公共零坐标 $c_j = c'_j = 0$ 的任意扇区：禁止相邻零的融合约束迫使 $c_{j+1} = c'_{j+1} = 1$，于是下一个门 $G_{j+1}$ 见到的控制对为 $(c_j, c_{j+2}) = (0, \cdot)$（强制 $c_{j+1} = 1$），从而精确作用为\emph{恒等算符}，使 $M_{j+1}$ 在全部后缀坐标 $> j+1$ 上仍等于 $I_{>j+1}$。此后每个后续门 $G_{j+2}, \dots, G_{L-3}$ 仅作为该后缀希尔伯特空间（其左边界固定为 $c_{j+1} = 1$）内的酉算符 $U_{\mathrm{suffix}}$ 作用，严格保持 $U_{\mathrm{suffix}} I_{>j+1} U_{\mathrm{suffix}}^\dagger = I_{>j+1}$。因此，任何满足 $c_j = c'_j = 0$ 的非零矩阵元 $\langle c | \tilde{P}_0 | c' \rangle$ 都必须具有完全相同的后缀，即对所有 $k > j$ 均有 $c_k = c'_k$。设 $m$ 为满足 $c_m \neq c'_m$ 的最后一个失配位置（对角元取 $m = 0$）。若在任何 $k < m$ 处出现 $(c_k, c'_k) = (0,0)$，则后缀性质必迫使 $c_m = c'_m$，产生矛盾。因此对 $k = 1, \dots, m$ 的全部配对坐标 $(c_k, c'_k)$ 只能取 $\{01, 10, 11\}$ 这三种状态，其禁止 `00' 的合法步进由最大本征值为 $1 + \sqrt{2} \approx 2.4142$ 的 $3\times 3$ 转移矩阵 $\left(\begin{smallmatrix}0&1&1\\1&0&1\\1&1&1\end{smallmatrix}\right)$ 控制。对 $m$ 连同长度为 $s$ 的相同后缀（贡献 $O(\varphi^s)$ 种选择，且 $\varphi < 1 + \sqrt{2}$）求和，立得 $\nnz(\tilde{P}_0) = O((1 + \sqrt{2})^L) = o(\varphi^{2L})$。$\square$
+
+\begin{table}[htbp]
+\caption{沿着融合至真空的 $L$ 个基本任意子计算 $\tilde{P}_0 = U_{\mathrm{seq}} P_0 U_{\mathrm{seq}}^\dagger$ 的稀疏度与符号结构（$F_{L-1}$ 为第 $(L-1)$ 个 Fibonacci 数，约定 $F_0 = 0, F_1 = 1$）。非零元与负矩阵元数目按绝对值阈值 $> 10^{-12}$ 数值统计；在每一行中，全部 $\dim = F_{L-1}$ 个对角元均非零且为正。}
+\label{tab:S6_branching}
+{\small
+\begin{ruledtabular}
+\begin{tabular}{cccccccc}
+$L$ & 伊辛 $\dim$ & 伊辛 $\nnz(\tilde{P}_0)$ & 伊辛负元 / 3-回路 & 斐波那契 $\dim = F_{L-1}$ & 斐波那契 $\nnz(\tilde{P}_0)$ & 斐波那契密度 & 斐波那契负元数（含 3-回路？） \\
+\colrule
+$4$  & $2$  & $4$   & $0$ / 否 & $2$   & $4$       & $100.0\%$ & $0$ (否) \\
+$6$  & $4$  & $8$   & $0$ / 否 & $5$   & $21$      & $84.0\%$  & $4$ (是) \\
+$8$  & $8$  & $16$  & $0$ / 否 & $13$  & $111$     & $65.7\%$  & $36$ (是) \\
+$10$ & $16$ & $32$  & $0$ / 否 & $34$  & $610$     & $52.8\%$  & $248$ (是) \\
+$12$ & $32$ & $64$  & $0$ / 否 & $89$  & $3{,}451$ & $43.6\%$  & $1{,}560$ (是) \\
+$14$ & $64$ & $128$ & $0$ / 否 & $233$ & $19{,}833$& $36.5\%$  & $9{,}436$ (是) \\
+$16$ & ---  & ---   & ---       & $610$ & $114{,}852$& $30.9\%$ & $56{,}028$ (是) \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
+同样在二维情形下，沿着宽度 $m = \Theta(L) = \Theta(\sqrt{N})$ 显式维护未压缩的顺序线路融合前沿~\cite{ChenDuaHermeleStephenTantivasadakarnVanhoveZhao2024SQC} 会带来 $\Theta(\varphi^{\Theta(\sqrt{N})})$ 的前沿存储开销；而每当 $[V_e, B_p] \neq 0$ 在全晶格激发出格面激发时，在包含 $n_c = c\log_b N_p$ 个扩展斐波那契 qudit（$d_{\mathrm{loc}} = 7$）的 König--Reichardt--Vidal 精确 MERA 因果锥~\cite{KoenigReichardtVidal2009ER} 内存储算符，在该特定因果锥表示下的代价按 $N_p^{c\log_b 7}$ 标度。
+
+我们将这些已被证明的结构性阻碍与开放的计算复杂度问题明确区分开来：显式 $F$-变换线路中的非 Clifford 分支、特定因果锥表示中的基代价标度，以及一般映射环面上加性逼近斐波那契 Turaev--Viro 不变量的 $\mathrm{DQC1}$-完全性~\cite{JordanAlagic2011TuraevViro}，并不排除对均匀张力配分函数存在任何可设想的压缩非对角经典改写。正如双伊辛模型所展示的那样——其中负 $4$ 步原生回路与 $2\cdot 3^k + 1 + 6(-1)^k$ 子块增长一旦对 $\{1,\psi\}$ 标签求迹便立即坍缩为 $O(d^2 N)$ 纤维求迹——对于双斐波那契或非整数 $q$-形变范畴是否存在类似的代数压缩，仍是一个值得探索的开放问题。
+
+% =========================================================================
+% SECTION S7
+% =========================================================================
+\section{独立 Lean~4 机器形式化验证与物理输入索引}
+\label{sec:S7}
+
+第~\ref{sec:S1}--\ref{sec:S6}~节中的全部解析证明均不依赖外部软件即可独立成立。为杜绝核心恒等式中的代数符号或组合计数差错，我们在独立的 Lean~4 环境（\texttt{Lean~4.20.0}，\texttt{Lake~5.0.0}）中对全部代数脊梁进行了形式化机证，代码置于 \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/tree/main/lean/TYSignFree}{\texttt{lean/TYSignFree/}}。一次洁净构建在 \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/VerifyAxioms.lean}{\texttt{VerifyAxioms.lean}} 中运行全部 $69$ 条公开定理的公理审查，它们仅依赖 Lean 标准内核公理（\texttt{propext}、\texttt{Quot.sound} 与 \texttt{Classical.choice}；有限 $\mathbb{Z}_2^3$ 核约化甚至仅依赖 \texttt{propext}），不含任何自定义公理。为了使精确的验证范围完全透明，表~\ref{tab:S7_lean} 逐一列出了已验证的 Lean 声明以及从第~\ref{sec:S1}--\ref{sec:S6}~节推导中作为输入提供的物理前提。须注意，该 Lean 代码包\emph{并未}形式化微观斐波那契格面见证、一般微观 $\mathrm{TY}$ 格点构造、$O(d^2 N)$ 生成树纤维计数算法或蒙特卡洛集团更新的细致平衡条件。
+
+\begin{table}[htbp]
+\caption{将解析论证关联至 \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/tree/main/lean/TYSignFree}{\texttt{lean/TYSignFree/}} 下独立 Lean~4 形式化模块的交叉索引，并显式标明输入至每个形式化模块的物理前提。}
+\label{tab:S7_lean}
+{\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{ruledtabular}
+\begin{tabular}{llll}
+解析结论 & 物理 / 代数输入 & Lean~4 模块 & 已验证标识符 \\
+\colrule
+相位商化策略 & 交换相位群律 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Algebra.lean}{\texttt{Algebra.lean}} & \texttt{TY.GroupLike}, \texttt{TY.CommGroupLike}, \\
+ & & & \quad \texttt{TY.Phase.equal}, \texttt{phase} \\
+闭合回路与重相位 & 图上的边跃迁权重 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Walk.lean}{\texttt{Walk.lean}} & \texttt{TY.Walk}, \texttt{TY.Walk.weight\_reverse}, \\
+ & & & \quad \texttt{TY.Walk.closed\_rephase} \\
+Hen 判据与 $T^2$ 禁行定理 & 局域不可区分性 $c(O)$ & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/NoGoAndHen.lean}{\texttt{NoGoAndHen.lean}} & \texttt{TY.Walk.hen\_criterion}, \\
+\quad (定理~\ref{thm:S2_hen}，命题~\ref{prop:S2_no_diag}) & \quad 与可分直积态 & & \quad \texttt{TY.diagonalization\_no\_go} \\
+翻转词宇称约化 & 对易的活跃对合算符 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/FlipWord.lean}{\texttt{FlipWord.lean}} & \texttt{TY.SSE.word\_by\_parity}, \\
+\quad ($W = \prod_p T_p$) & \quad 与连通蜂窝晶格宇称 & & \quad \texttt{TY.SSE.selected\_even}, \texttt{TY.SSE.selected\_odd} \\
+原生 4 步回路、$\Tr(W)=+d$、 & 四相相位作为输入； & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TambaraYamagami.lean}{\texttt{TambaraYamagami.lean}} & \texttt{TY.SSE.native\_four\_step}, \\
+\quad 置换基、词迹、 & \quad \texttt{centerCounts} $(2d,c,2d)$、$b$-作用， & & \quad \texttt{TY.SSE.all\_faces\_trace}, \\
+\quad 与非平方 $\sqrt{d}$ 分离 & \quad 定义 $m_0=d^2$、$m_{w\neq 0}=d$ 的 \texttt{fiberRank} & & \quad \texttt{TY.SSE.permutation\_blocks}, \\
+ & \quad （等式在 Lean 外部导出） & & \quad \texttt{TY.SSE.closed\_word\_trace}, \\
+ & & & \quad \texttt{TY.SSE.nonsquare\_tqd\_dimension} \\
+3-上闭链斜积恒等式、 & 归一化 3-上闭链 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Cochains.lean}{\texttt{Cochains.lean}} & \texttt{TY.Torus.slant\_identity}, \\
+\quad 上同调不变性、$\chi_{a,b}$ & \quad $\omega : G^3 \to \text{阿贝尔群}$ & & \quad \texttt{TY.Torus.cohomology\_invariance}, \\
+\quad (引理~\ref{lem:S5_phi_props}) & & & \quad \texttt{TY.Torus.slant\_cocycle}, \\
+ & & & \quad \texttt{TY.Torus.character\_mul}, \texttt{TY.Torus.regular\_iff} \\
+特征标正交性 & 有限子群 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/Character.lean}{\texttt{Character.lean}} & \texttt{TY.Torus.shift\_permutation}, \\
+ & & & \quad \texttt{TY.Torus.character\_orthogonality} \\
+全局环面和乐定理 & 将态求和 $\mathrm{GSD} \times |G|$ 作为 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TorusHolonomy.lean}{\texttt{TorusHolonomy.lean}} & \texttt{TY.Torus.torus\_trace\_count}, \\
+\quad (定理~\ref{thm:S5_holonomy}) & \quad \texttt{gsd\_comparison} 的假设条件 & & \quad \texttt{TY.Torus.sharp\_equivalence}, \\
+ & & & \quad \texttt{TY.Torus.gsd\_comparison} \\
+穷举 $\mathbb{Z}_2^3$ Type-III & 显式 \texttt{Fin 2} 坐标与余因子 $\det$ & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/TypeIII.lean}{\texttt{TypeIII.lean}} & \texttt{TY.Torus.TypeIII.determinant\_phase}, \\
+\quad 审计 ($168/512$, $\mathrm{GSD}=22$) & & & \quad \texttt{TY.Torus.TypeIII.negative\_triples}, \\
+ & & & \quad \texttt{TY.Torus.TypeIII.anomalous\_pairs}, \\
+ & & & \quad \texttt{TY.Torus.TypeIII.torus\_gsd} \\
+公理洁净度审计 & 全部 $69$ 条公开定理检验 & \href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/blob/main/lean/TYSignFree/VerifyAxioms.lean}{\texttt{VerifyAxioms.lean}} & \texttt{\#print axioms} 检查（仅标准公理） \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}

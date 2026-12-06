@@ -1,7 +1,7 @@
 # STATE.md — Current Research Context
 
-> **Last updated**: 2026-12-06
-> **Stage**: Analytical proofs, QCA constructions, ED checks, and large-scale SSE benchmarks established across 2D non-Abelian, 2D TQD boundaries, and 3D non-FDLU Clifford systems
+> **Last updated**: 2026-12-07
+> **Stage**: Full-space & projected QMC, 69 Lean 4 theorems, PRL manuscript + 39-pp SM, bilingual HTML reader, and 6-track Round 8 review converged
 
 ---
 
@@ -10,12 +10,13 @@ Discover and rigorously construct **efficiently computable QCAs or locality-pres
 
 ---
 
-## 2. Established Results (Verified 2026-12-06)
+## 2. Established Results (Verified 2026-12-07)
 
 1. **Exact Positive SSE for All Tambara–Yamagami String-Nets $\mathrm{TY}(A,\chi,\epsilon)$ ([`notes/01_tambara_yamagami_positive_sse.md`](notes/01_tambara_yamagami_positive_sse.md))**:
    - Strictly beyond finite-group TQDs whenever $|A|$ is non-square (e.g., Doubled Ising $d_\sigma = \sqrt{2}$, complex $\mathrm{TY}(\mathbb{Z}_3,\chi,+1)$ with $d_\sigma = \sqrt{3}$), and free of Shackleton's flux-freeze assumption at finite $K_v$ and finite $T$.
-   - Proved positive SSE weights across all vertex defect sectors $q$, face characters $\eta$, and both Frobenius–Schur indicators $\epsilon = \pm 1$, with all-faces global trace $\operatorname{Tr}(W) = +|A|$ in all 4 spatial winding sectors and polynomial $O(d^2 N)$ fiber-rank evaluation.
-   - **Verified & Benchmarked**: Microscopic $\mathrm{TY}(\mathbb{Z}_3,+1)$ and $\mathrm{SU}(2)_2$ checks, full 531,441-state $2\times 2$ Ising ED vs. SSE agreement ($\le 1.76\sigma$, $\langle\mathrm{sign}\rangle=+1$), and $L=6..16$ cluster SSE of the $\mathcal{Z}(\mathrm{Ising}) \to \text{Toric Code}$ transition ($h_c/J = 0.10482(5)$, $\nu = 0.651(14)$, $\beta_{\mathrm{mag}}/\nu = 0.516(6)$).
+   - Proved positive SSE weights across all vertex defect sectors $q$, face characters $\eta$, and both Frobenius–Schur indicators $\epsilon = \pm 1$, with all-faces global trace $\operatorname{Tr}(W) = +|A|$ in all 4 spatial winding sectors (Eq. (4) in `paper/main.tex`), exact $d$-independence of bulk projected criticality + finite-size winding reweighting identity Eq. (5), and polynomial $O(d^2 N)$ fiber evaluation.
+   - **Verified & Benchmarked (including 178 overnight HPC runs)**: Microscopic $\mathrm{TY}(\mathbb{Z}_3,+1)$ ($4^{12}$ states, $\le 2.59\sigma$) and $2\times 2$ Ising ED vs. SSE ($531{,}441$ states, $\le 2.86\sigma$, $p_{\mathrm{adm}}=0.01855(6)$ vs. ED $0.01849$), full-space PT-SSE up to $L=4$ ($d=3$, $4^{48}$ states) and $L=6$ ($d=2$, $3^{108}\approx 3.38\times 10^{51}$ states, $T_{\mathrm{def}}/J=0.477$), $h>0$ condensation $L=6\text{--}24$ ($204$ FM runs: $h_{c,+}/J=0.104843(17)$ vs. $0.104842(16)$), $h<0$ frustrated XY $L=6\text{--}30$ ($251$ XY runs: $h_{c,-}/J=-0.30312(30)$, $\nu_{\mathrm{XY}}=0.691(22)$), $80/96$ resolved winding reweighting pairs ($\le 2.82\sigma$), and $L=9$ central-phase plateau $0.6674(15)\approx 2/3 \to 0.5997(20)\approx 3/5$.
+   - **Machine-Checked Formalization**: $69$ core algebraic/cohomology/no-go theorems verified in Lean 4 with zero custom axioms (`lean/TYSignFree`, `verification/axioms.txt` exact match).
 2. **Global Torus Holonomy Obstruction in TQDs & Morita-Circuit Extension ([`notes/02_beyond_fdlu_framework_and_boundaries.md`](notes/02_beyond_fdlu_framework_and_boundaries.md))**:
    - Proved the **Global Torus Holonomy Theorem**: $\Phi_\omega(a,b,c) = +1\;\forall(a,b,c) \iff \mathrm{GSD}(\mathcal{D}^\omega(G),T^2) = \mathrm{GSD}(\mathcal{D}(G),T^2)$. Audited exhaustively across all 167 classes of $\mathbb{Z}_2,\mathbb{Z}_3,\mathbb{Z}_4,S_3,D_4,Q_8,\mathbb{Z}_2^3$; all 64 Type-III classes of $\mathbb{Z}_2^3$ break unprojected finite-$T$ vertex-basis positivity on $T^2$ at $E_0+1$ across 42 spatial sectors ($168/512$ triples).
    - Composing Lootens et al.'s depth-3 Morita FDLU with Shackleton's $\tilde{U}$ cures non-Abelian group-theoretical models ($\mathrm{Rep}(S_3)$, twisted $\mathcal{C}(S_3,\omega_{(0,1)},\mathbb{Z}_2,1)$) along flux-preserving lines at $O(1)$ mapping cost.
@@ -55,4 +56,7 @@ Discover and rigorously construct **efficiently computable QCAs or locality-pres
 - [`notes/01_tambara_yamagami_positive_sse.md`](notes/01_tambara_yamagami_positive_sse.md) — General $\mathrm{TY}(A,\chi,\epsilon)$ positive SSE proof, cluster algorithm, and Ising benchmarks.
 - [`notes/02_beyond_fdlu_framework_and_boundaries.md`](notes/02_beyond_fdlu_framework_and_boundaries.md) — Five-regime framework, Global Torus Holonomy Theorem, Morita+$\tilde{U}$ duality, and Fibonacci cost wall.
 - [`notes/03_3d_clifford_qca_sse.md`](notes/03_3d_clifford_qca_sse.md) — 3D $\tilde{\alpha}_{3F}$ Clifford QCA, ED/SSE benchmarks up to $6{,}000$ qubits, and `FcBl` scope contrast.
-- [`code/`](code/) — Python/C++14 implementations, data, figures, and `pytest` suite (`uv run pytest`: 61 tests across `code/ising_ty/`, `code/qca3d/`, `code/tqd_holonomy/`, and `code/tests/`).
+- [`code/`](code/) — Python/C++17 implementations, summary & overnight datasets, figures, and `pytest` suite (`uv run pytest`: 92 passed across `code/ising_ty/`, `code/qca3d/`, `code/tqd_holonomy/`, `code/ty_hpc/`, and `code/tests/`).
+- [`paper/`](paper/) — PRL manuscript (`main.tex`), 39-pp compiled PDF (`main.pdf`), Chinese source (`main_zh.tex`, `SM_zh_part{1,2}.tex`), minimalist bilingual interactive HTML/MD reader (`main.html`, `main.md`), and publication figures (`paper/figures/`).
+- [`lean/`](lean/) & [`verification/`](verification/) — Standalone Lean 4 formalization (`TYSignFree`), indexed theorem list (`paper-theorems.json`), and kernel axiom whitelist (`axioms.txt`).
+- [`TODO.md`](TODO.md) — Local standing user principles & audit-gated issue checklist (excluded from `public-release`).

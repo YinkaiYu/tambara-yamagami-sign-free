@@ -1,10 +1,12 @@
-"""Python wrapper for sse3d.exe (both generic ED cross-check mode and 3D cubic lattice PT-SSE mode)."""
+"""Python wrapper for sse3d binary (both generic ED cross-check mode and 3D cubic lattice PT-SSE mode)."""
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -14,7 +16,43 @@ import numpy as np
 from .ed_verify import GenericHamiltonianSpec
 
 
-SSE_EXE = Path(__file__).resolve().parent / "sse3d.exe"
+_HERE = Path(__file__).resolve().parent
+SSE_EXE = _HERE / ("sse3d.exe" if os.name == "nt" else "sse3d")
+SSE_SRC = _HERE / "sse3d.cpp"
+
+
+def ensure_sse_exe() -> Path:
+    """Return path to compiled sse3d binary, building from sse3d.cpp if missing or stale."""
+    if not SSE_SRC.exists():
+        raise FileNotFoundError(f"Missing C++ source {SSE_SRC}")
+    src_bytes = SSE_SRC.read_bytes()
+    src_tag = hashlib.sha256(src_bytes).hexdigest()[:12]
+    src_mtime = SSE_SRC.stat().st_mtime
+    tmp_cand = Path(tempfile.gettempdir()) / f"{SSE_EXE.stem}_{src_tag}{SSE_EXE.suffix}"
+    if SSE_EXE.exists() and SSE_EXE.stat().st_mtime >= src_mtime:
+        return SSE_EXE
+    if tmp_cand.exists():
+        return tmp_cand
+
+    cxx = os.environ.get("CXX") or shutil.which("g++") or shutil.which("clang++") or shutil.which("c++")
+    if not cxx:
+        raise RuntimeError("No C++17 compiler (g++/clang++/c++) found to build sse3d binary.")
+
+    for cand in (SSE_EXE, tmp_cand):
+        try:
+            cand.parent.mkdir(parents=True, exist_ok=True)
+            tmp_out = cand.with_name(f".{cand.stem}.{os.getpid()}{cand.suffix}")
+            subprocess.run(
+                [cxx, "-O2", "-std=c++17", str(SSE_SRC), "-o", str(tmp_out)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            os.replace(tmp_out, cand)
+            return cand
+        except (PermissionError, OSError, subprocess.CalledProcessError):
+            continue
+    raise RuntimeError(f"Unable to compile {SSE_SRC} into any writable destination.")
 
 
 def _gf2_nullspace_cycles(off_masks: Sequence[int]) -> List[List[int]]:
@@ -82,8 +120,9 @@ def run_generic_sse(
     with tempfile.TemporaryDirectory() as td:
         spec_path = Path(td) / "spec.txt"
         write_generic_spec(spec, spec_path)
+        exe_path = ensure_sse_exe()
         cmd = [
-            str(SSE_EXE),
+            str(exe_path),
             "generic",
             str(spec_path),
             str(beta),
@@ -113,8 +152,9 @@ def run_lattice3d_sse(
 ) -> List[Dict[str, float]]:
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     lam_str = ",".join(f"{x:.8g}" for x in lam1_grid)
+    exe_path = ensure_sse_exe()
     cmd = [
-        str(SSE_EXE),
+        str(exe_path),
         "lattice3d",
         str(L),
         f"{beta:.8g}",

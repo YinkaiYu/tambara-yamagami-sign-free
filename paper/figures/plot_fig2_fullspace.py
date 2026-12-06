@@ -1,4 +1,4 @@
-"""Generate Figure 2: Single-column (3.40 in) L=2 full-space ED checks & L=4 thermal melting."""
+"""Generate Figure 2: Single-column (3.40 in) L=2 full-space ED checks & L=4,6 thermal melting."""
 
 import glob
 import json
@@ -81,7 +81,6 @@ def draw_l2_stack(fig, spec, label, ed_data, sse_d2, sse_d3, obs_top, ylab_top, 
         if obs == "sign_x_mean":
             ax.axhline(0.0, color="#94A3B8", lw=0.65, ls=":")
 
-    # Explicit clean y-limits & sparse ticks curing Panel b 0.00 / 0.4 collision and Panel a 0 tick
     if obs_top == "E_per_face":
         ax1.set_ylim(0.55, 4.25)
         ax1.set_yticks([1, 2, 3, 4])
@@ -102,8 +101,8 @@ def draw_l2_stack(fig, spec, label, ed_data, sse_d2, sse_d3, obs_top, ylab_top, 
     add_panel_label(ax1, label, x=0.00, y=1.06, fontsize=8.8)
 
 
-def draw_l4_panels(ax_c, ax_d, l4_rows):
-    """Panels c, d: L=4 finite-Kv defect/flux proliferation (with P_p) and heat capacity."""
+def draw_l4_panels(ax_c, ax_d, l4_rows, l6_rows):
+    """Panels c, d: L=4 (d=2,3) and L=6 (d=2, 3^108) full-space finite-Kv thermal melting."""
     Kvs = [0.6, 1.0, 1.6, 3.0]
     cols = [SIZE_COLORS[0], SIZE_COLORS[1], SIZE_COLORS[3], SIZE_COLORS[4]]
     mks = ["o", "s", "^", "D"]
@@ -124,37 +123,63 @@ def draw_l4_panels(ax_c, ax_d, l4_rows):
         cv_se = np.array([r["Cv_per_face_se"] for r in pts])
 
         ax_c.errorbar(
-            Ts, defects, yerr=def_se, fmt=f"-{mk}", ms=2.7, lw=0.95, elinewidth=0.60,
-            color=col, mfc="white", mec=col, mew=0.85, zorder=3,
+            Ts, defects, yerr=def_se, fmt=f"-{mk}", ms=2.6, lw=0.90, elinewidth=0.55,
+            color=col, mfc="white", mec=col, mew=0.80, zorder=3,
         )
         ax_c.errorbar(
-            Ts, flux, yerr=flux_se, fmt=f":{mk}", ms=2.0, lw=0.75, elinewidth=0.45,
+            Ts, flux, yerr=flux_se, fmt=f":{mk}", ms=1.9, lw=0.72, elinewidth=0.42,
             color=col, alpha=0.65, zorder=2,
         )
         lbl = rf"$d=2,\,K_v={Kv:.1f}$" if idx == 0 else rf"$K_v={Kv:.1f}$"
         ax_d.errorbar(
-            Ts, cv, yerr=cv_se, fmt=f"-{mk}", ms=2.7, lw=0.95, elinewidth=0.60,
-            color=col, mfc="white", mec=col, mew=0.85, label=lbl, zorder=3,
+            Ts, cv, yerr=cv_se, fmt=f"-{mk}", ms=2.6, lw=0.90, elinewidth=0.55,
+            color=col, mfc="white", mec=col, mew=0.80, label=lbl, zorder=3,
         )
 
-    # Overlay L=4 d=3 (4^48 states) Kv=1.0 with explicit errorbars & crisp open/cross marker
-    pts3 = sorted(
-        [r for r in l4_rows if r["d"] == 3 and round(r["Kv"], 2) == 1.0 and round(r["h"], 2) == 0.12],
+    # Overlay equilibrated L=6 d=2 (3^108 states) Kv=1.0 points validating finite-size convergence
+    pts6 = sorted(
+        [r for r in l6_rows if r["d"] == 2 and round(r["Kv"], 2) == 1.0 and round(r["h"], 2) == 0.12 and r.get("init") == "random"],
         key=lambda r: 1.0 / r["beta"],
     )
-    if pts3:
+    if pts6:
+        Ts6 = np.array([1.0 / r["beta"] for r in pts6])
+        def6 = 1.0 - np.array([r["Qv_mean"] for r in pts6])
+        def6_se = np.array([r["Qv_mean_se"] for r in pts6])
+        cv6 = np.array([r["Cv_per_face"] for r in pts6])
+        cv6_se = np.array([r["Cv_per_face_se"] for r in pts6])
+        ax_c.errorbar(
+            Ts6, def6, yerr=def6_se, fmt="*", ms=4.2, elinewidth=0.55, capsize=0.9,
+            color="#9D174D", mfc="#9D174D", mec="#831843", mew=0.45, zorder=5,
+        )
+        ax_d.errorbar(
+            Ts6, cv6, yerr=cv6_se, fmt="*", ms=4.2, elinewidth=0.55, capsize=0.9,
+            color="#9D174D", mfc="#9D174D", mec="#831843", mew=0.45,
+            label=r"$L=6\ (K_v=1)$", zorder=5,
+        )
+
+    # Overlay L=4 d=3 (4^48 states): Kv=1.0 (12-point sharp peak) and Kv=3.0 (bimodal double peak)
+    for kv3, fmt3, col3, ms3, lbl3 in [
+        (1.0, "--x", "#111827", 3.1, r"$d=3\ (K_v=1)$"),
+        (3.0, "-.+", "#334155", 3.5, r"$d=3\ (K_v=3)$"),
+    ]:
+        pts3 = sorted(
+            [r for r in l4_rows if r["d"] == 3 and round(r["Kv"], 2) == kv3 and round(r["h"], 2) == 0.12 and r.get("init") == "random"],
+            key=lambda r: 1.0 / r["beta"],
+        )
+        if not pts3:
+            continue
         Ts3 = np.array([1.0 / r["beta"] for r in pts3])
         def3 = 1.0 - np.array([r["Qv_mean"] for r in pts3])
         def3_se = np.array([r["Qv_mean_se"] for r in pts3])
         cv3 = np.array([r["Cv_per_face"] for r in pts3])
         cv3_se = np.array([r["Cv_per_face_se"] for r in pts3])
         ax_c.errorbar(
-            Ts3, def3, yerr=def3_se, fmt="--x", ms=3.2, lw=0.85, elinewidth=0.60, capsize=1.0,
-            color="#111827", mew=0.95, zorder=4,
+            Ts3, def3, yerr=def3_se, fmt=fmt3, ms=ms3, lw=0.82, elinewidth=0.55, capsize=0.9,
+            color=col3, mew=0.90, zorder=4,
         )
         ax_d.errorbar(
-            Ts3, cv3, yerr=cv3_se, fmt="--x", ms=3.2, lw=0.85, elinewidth=0.60, capsize=1.0,
-            color="#111827", mew=0.95, label=r"$d=3\ (K_v=1)$", zorder=4,
+            Ts3, cv3, yerr=cv3_se, fmt=fmt3, ms=ms3, lw=0.82, elinewidth=0.55, capsize=0.9,
+            color=col3, mew=0.90, label=lbl3, zorder=4,
         )
 
     for ax in (ax_c, ax_d):
@@ -167,17 +192,17 @@ def draw_l4_panels(ax_c, ax_d, l4_rows):
     ax_c.set_yticks([0.0, 0.5, 1.0])
     ax_c.set_ylabel(r"$1-\langle Q_v\rangle,$" + "\n" + r"$1-\langle P_p\rangle$", labelpad=2.0)
     style_handles = [
-        Line2D([0], [0], color="#334155", lw=1.05, ls="-", label=r"$1-\langle Q_v\rangle$"),
-        Line2D([0], [0], color="#64748B", lw=0.95, ls=":", label=r"$1-\langle P_p\rangle$"),
+        Line2D([0], [0], color="#334155", lw=1.00, ls="-", label=r"$1-\langle Q_v\rangle$"),
+        Line2D([0], [0], color="#64748B", lw=0.90, ls=":", label=r"$1-\langle P_p\rangle$"),
     ]
     ax_c.legend(handles=style_handles, loc="lower right", bbox_to_anchor=(0.98, 0.02),
-                frameon=False, fontsize=5.6, handlelength=1.2, labelspacing=0.20, borderpad=0.1)
+                frameon=False, fontsize=5.5, handlelength=1.15, labelspacing=0.18, borderpad=0.1)
     add_panel_label(ax_c, "c", x=0.00, y=1.03, fontsize=8.8)
 
-    ax_d.set_ylim(-0.18, 5.15)
-    ax_d.set_yticks([0, 2, 4])
+    ax_d.set_ylim(-0.22, 7.25)
+    ax_d.set_yticks([0, 2, 4, 6])
     ax_d.set_ylabel(r"$C_V / N_p$", labelpad=2.5)
-    ax_d.legend(loc="upper right", frameon=False, fontsize=5.4, handlelength=1.05, labelspacing=0.20, borderpad=0.15)
+    ax_d.legend(loc="upper right", frameon=False, fontsize=5.0, handlelength=1.05, labelspacing=0.14, borderpad=0.12)
     add_panel_label(ax_d, "d", x=0.00, y=1.03, fontsize=8.8)
 
 
@@ -186,7 +211,9 @@ def main():
     ed_data = load_json(RESULTS_DIR / "L2_fullspace_ed.json")
     sse_d2 = sorted([load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_c" / "L2_d2_*.json"))], key=lambda r: 1.0 / r["beta"])
     sse_d3 = sorted([load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_c" / "L2_d3_*.json"))], key=lambda r: 1.0 / r["beta"])
-    l4_rows = [load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_c" / "L4_*.json"))]
+    l4_paths = glob.glob(str(RESULTS_DIR / "pillar_c" / "L4_*.json")) + glob.glob(str(RESULTS_DIR / "overnight" / "fs_d3" / "*.json"))
+    l4_rows = [load_json(p) for p in l4_paths]
+    l6_rows = [load_json(p) for p in glob.glob(str(RESULTS_DIR / "overnight" / "fs_L6" / "*.json"))]
 
     fig = plt.figure(figsize=(3.40, 3.85))
     fig.subplots_adjust(left=0.172, right=0.985, top=0.945, bottom=0.095)
@@ -201,7 +228,7 @@ def main():
     )
     ax_c = fig.add_subplot(gs[1, 0])
     ax_d = fig.add_subplot(gs[1, 1])
-    draw_l4_panels(ax_c, ax_d, l4_rows)
+    draw_l4_panels(ax_c, ax_d, l4_rows, l6_rows)
 
     pdf_path, svg_path, png_path = save_figure(fig, "fig2_fullspace")
     print(f"Wrote {pdf_path}, {svg_path}, and {png_path}")

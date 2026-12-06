@@ -46,8 +46,10 @@ def pool_records(recs, key):
 
     Using equal chain weights avoids inverse-variance weighting (IVW) bias on
     nonlinear ratio observables (such as Binder cumulants U_4) when chain
-    variance correlates with the chain estimate. Chain uncertainty uses
-    max(se_chain, se_ivw * birge, se_ivw) to capture inter-chain dispersion.
+    variance correlates with the chain estimate. For the equal-weight mean
+    mu_eq = sum(v_i)/n, the independent within-chain contribution is
+    se_within = sqrt(sum(s_i^2))/n, combined with Birge scaling and sample SE
+    via max(se_eq, se_within * birge, se_within) to reflect inter-chain scatter.
     """
     if len(recs) == 1:
         r0 = recs[0]
@@ -56,12 +58,12 @@ def pool_records(recs, key):
     ses = np.array([max(r.get(key + "_se", 0.0), 1e-30) for r in recs], dtype=float)
     mu_eq = float(np.mean(vals))
     se_eq = float(np.std(vals, ddof=1) / math.sqrt(len(vals)))
+    se_within = math.sqrt(float(np.sum(ses ** 2))) / len(recs)
     w = 1.0 / (ses ** 2)
     mu_ivw = float(np.sum(w * vals) / np.sum(w))
-    se_ivw = float(1.0 / math.sqrt(np.sum(w)))
     chi2_ivw = float(np.sum(((vals - mu_ivw) / ses) ** 2))
     birge = math.sqrt(max(1.0, chi2_ivw / (len(recs) - 1)))
-    return mu_eq, max(se_eq, se_ivw * birge, se_ivw), chi2_ivw
+    return mu_eq, max(se_eq, se_within * birge, se_within), chi2_ivw
 
 
 def fit_binder_only(pooled, key_y, window, min_L, max_L, corr, omega, p0_slope):
@@ -193,13 +195,16 @@ def fit_magnetization_scaling(pooled, key_y, power_mult, hc, hc_se, window, min_
 
 
 def analyze_pillar_a_xy(results_dir):
-    files = sorted(glob.glob(str(results_dir / "pillar_a_xy" / "*.json"))) + sorted(
-        glob.glob(str(results_dir / "pillar_a_xy_ext" / "*.json"))
+    files = (
+        sorted(glob.glob(str(results_dir / "pillar_a_xy" / "*.json")))
+        + sorted(glob.glob(str(results_dir / "pillar_a_xy_ext" / "*.json")))
+        + sorted(glob.glob(str(results_dir / "overnight" / "xy30" / "*.json")))
     )
     raw = [load_json(f) for f in files]
     grp = collections.defaultdict(list)
     for r in raw:
-        assert r["d"] == 2 and r["fixed_space"] == 0 and r["fixed_time"] == 0
+        if not (r["d"] == 2 and r["fixed_space"] == 0 and r["fixed_time"] == 0):
+            raise ValueError(f"Unexpected sector in Pillar A XY record: {r}")
         grp[(r["L"], round(r["h"], 6))].append(r)
 
     pooled = []
@@ -247,7 +252,7 @@ def analyze_pillar_a_xy(results_dir):
         return f
 
     windows = ([-0.312, -0.296], [-0.308, -0.296], [-0.312, -0.292])
-    size_ranges = ((6, 24), (9, 24), (9, 18), (12, 24))
+    size_ranges = ((6, 30), (9, 30), (12, 30), (6, 24), (9, 24), (9, 18), (12, 24))
     fits = []
     for win in windows:
         for min_L, max_L in size_ranges:
@@ -255,7 +260,7 @@ def analyze_pillar_a_xy(results_dir):
                 fits.append(build_fit(win, min_L, max_L, corr))
 
     primary = next(
-        f for f in fits if f["window"] == [-0.312, -0.296] and f["min_L"] == 6 and f["max_L"] == 24 and f["corr"]
+        f for f in fits if f["window"] == [-0.312, -0.296] and f["min_L"] == 6 and f["max_L"] == 30 and f["corr"]
     )
     return {
         "ensemble": {
@@ -265,7 +270,8 @@ def analyze_pillar_a_xy(results_dir):
             "beta_over_L": 2.0,
             "n_raw_files": len(raw),
             "n_pooled_points": len(pooled),
-            "pooling_rule": "equal_chain mean with max(se_chain, se_ivw*birge, se_ivw)",
+            "sizes": sorted({p["L"] for p in pooled}),
+            "pooling_rule": "equal_chain mean with max(se_chain, se_within*birge, se_within)",
             "bootstrap_draws": N_BOOT,
             "bootstrap_seed": BOOT_SEED,
         },
@@ -363,7 +369,10 @@ def _reweight_stats(rows):
 
 
 def analyze_pillar_b(results_dir):
-    raw = [load_json(f) for f in sorted(glob.glob(str(results_dir / "pillar_b" / "*.json")))]
+    files = sorted(glob.glob(str(results_dir / "pillar_b" / "*.json"))) + sorted(
+        glob.glob(str(results_dir / "overnight" / "fm24" / "*.json"))
+    )
+    raw = [load_json(f) for f in files]
     grp = collections.defaultdict(list)
     for r in raw:
         grp[(r["d"], r["L"], round(r["h"], 6))].append(r)
@@ -380,20 +389,21 @@ def analyze_pillar_b(results_dir):
             pooled.append({"L": L, "h": h, "n_seeds": len(recs), "U4": u4, "U4_se": u4_se, "M2": m2, "M2_se": m2_se})
 
         d_fits = []
-        for min_L in (6, 9):
-            for corr in (True, False):
-                f = fit_binder_only(pooled, "U4", window, min_L, 18, corr, OMEGA_ISING, p0_slope=0.5)
-                f["correction"] = f.pop("corr")
-                mag = {}
-                for mcorr in (False, True):
-                    tag = f"M2_{'corrected' if mcorr else 'uncorrected'}"
-                    mag[tag] = fit_magnetization_scaling(
-                        pooled, "M2", 2.0, f["hc"], f["hc_se"], window, min_L, 18, mcorr, OMEGA_ISING
-                    )
-                f["mag_fits"] = mag
-                f["beta_over_nu"] = mag["M2_uncorrected"]["beta_over_nu"]
-                f["beta_over_nu_se"] = mag["M2_uncorrected"]["boot_se"]
-                d_fits.append(f)
+        for max_L, mins in ((24, (6, 9, 12)), (18, (6, 9))):
+            for min_L in mins:
+                for corr in (True, False):
+                    f = fit_binder_only(pooled, "U4", window, min_L, max_L, corr, OMEGA_ISING, p0_slope=0.5)
+                    f["correction"] = f.pop("corr")
+                    mag = {}
+                    for mcorr in (False, True):
+                        tag = f"M2_{'corrected' if mcorr else 'uncorrected'}"
+                        mag[tag] = fit_magnetization_scaling(
+                            pooled, "M2", 2.0, f["hc"], f["hc_se"], window, min_L, max_L, mcorr, OMEGA_ISING
+                        )
+                    f["mag_fits"] = mag
+                    f["beta_over_nu"] = mag["M2_uncorrected"]["beta_over_nu"]
+                    f["beta_over_nu_se"] = mag["M2_uncorrected"]["boot_se"]
+                    d_fits.append(f)
         fits_out[f"d={d}"] = d_fits
 
     # Build paired d=2 vs d=3 reweighting table
@@ -491,32 +501,19 @@ def analyze_pillar_a_pt(results_dir):
     }
 
 
-def analyze_pillar_c(results_dir):
-    ed_all = load_json(results_dir / "L2_fullspace_ed.json")
-    raw_c = [load_json(f) for f in sorted(glob.glob(str(results_dir / "pillar_c" / "*.json")))]
-
-    obs_l2 = ("E_per_face", "Cv_per_face", "Bp_mean", "Bp_ab_mean", "Qv_mean", "sign_x_mean")
-    l2_rows = []
-    for r in [x for x in raw_c if x["L"] == 2]:
-        ed_key = "d2_Kv0.75_hp0.12" if r["d"] == 2 else "d3_Kv1.40_hm0.21"
-        T_val = round(1.0 / r["beta"], 4)
-        ed_row = min(ed_all[ed_key], key=lambda c: abs(c["T"] - T_val))
-        assert abs(ed_row["T"] - T_val) < 1e-4
-        pulls = {k: (r[k] - ed_row[k]) / r[k + "_se"] for k in obs_l2}
-        l2_rows.append({"d": r["d"], "T": T_val, "sse": r, "ed": ed_row, "pulls": pulls})
-
-    l4_raw = [x for x in raw_c if x["L"] == 4]
+def _audit_size_runs(rows):
+    """Run two-seed (random vs valid), swap-rate, and finite-volume T_def audits for fixed L."""
     by_cfg = collections.defaultdict(dict)
-    for r in l4_raw:
+    for r in rows:
         key = (r["d"], round(r["Kv"], 4), round(r["h"], 4), round(1.0 / r["beta"], 4))
         by_cfg[key][r.get("init", "unknown")] = r
 
-    obs_l4 = ("E_per_face", "Cv_per_face", "Qv_mean", "p_all_valid", "Bp_mean", "Bp_ab_mean", "sign_x_mean")
+    obs = ("E_per_face", "Cv_per_face", "Qv_mean", "p_all_valid", "Bp_mean", "Bp_ab_mean", "sign_x_mean")
     two_seed = []
     for (d, Kv, h, T), dm in sorted(by_cfg.items()):
         if "random" in dm and "valid" in dm:
             a, b = dm["random"], dm["valid"]
-            pulls = {k: (a[k] - b[k]) / math.hypot(a[k + "_se"], b[k + "_se"]) for k in obs_l4}
+            pulls = {k: (a[k] - b[k]) / math.hypot(a[k + "_se"], b[k + "_se"]) for k in obs}
             sw_a = [v for k, v in a.items() if k.startswith("pt_swap_rate_") and not k.endswith("_se")]
             sw_b = [v for k, v in b.items() if k.startswith("pt_swap_rate_") and not k.endswith("_se")]
             two_seed.append(
@@ -529,12 +526,11 @@ def analyze_pillar_c(results_dir):
                 }
             )
 
-    sw_all_l4 = [
-        v for r in l4_raw for k, v in r.items() if k.startswith("pt_swap_rate_") and not k.endswith("_se")
+    sw_all = [
+        v for r in rows for k, v in r.items() if k.startswith("pt_swap_rate_") and not k.endswith("_se")
     ]
-    # Finite-volume T_def where p_all_valid(T) = 0.5
     curves = collections.defaultdict(list)
-    for r in l4_raw:
+    for r in rows:
         if r.get("init") == "random":
             curves[(r["d"], round(r["Kv"], 4), round(r["h"], 4))].append(
                 (round(1.0 / r["beta"], 4), r["p_all_valid"])
@@ -551,21 +547,63 @@ def analyze_pillar_c(results_dir):
                 break
         t_defs.append({"d": d, "Kv": Kv, "h": h, "T_def_linear": t_lin, "T_def_log": t_log})
 
-    counts_by_di = collections.Counter((r["d"], r.get("init")) for r in l4_raw)
+    counts_by_di = collections.Counter((r["d"], r.get("init")) for r in rows)
+    return {
+        "files_count": len(rows),
+        "breakdown": {f"d{d}_{init}": cnt for (d, init), cnt in sorted(counts_by_di.items())},
+        "paired_count": len(two_seed),
+        "max_abs_z": float(max(item["max_abs_z"] for item in two_seed)) if two_seed else 0.0,
+        "min_swap_rate_paired_random": float(min(item["sw_min_rand"] for item in two_seed)) if two_seed else float("nan"),
+        "min_swap_rate_paired_both": float(
+            min(min(item["sw_min_rand"], item["sw_min_valid"]) for item in two_seed)
+        ) if two_seed else float("nan"),
+        "min_swap_rate_all": float(min(sw_all)) if sw_all else float("nan"),
+        "T_def": t_defs,
+        "two_seed_audit": two_seed,
+    }
+
+
+def analyze_pillar_c(results_dir):
+    ed_all = load_json(results_dir / "L2_fullspace_ed.json")
+    raw_c = [load_json(f) for f in sorted(glob.glob(str(results_dir / "pillar_c" / "*.json")))]
+    raw_fs_d3 = [load_json(f) for f in sorted(glob.glob(str(results_dir / "overnight" / "fs_d3" / "*.json")))]
+    raw_fs_L6 = [load_json(f) for f in sorted(glob.glob(str(results_dir / "overnight" / "fs_L6" / "*.json")))]
+
+    obs_l2 = ("E_per_face", "Cv_per_face", "Bp_mean", "Bp_ab_mean", "Qv_mean", "sign_x_mean")
+    l2_rows = []
+    for r in [x for x in raw_c if x["L"] == 2]:
+        ed_key = "d2_Kv0.75_hp0.12" if r["d"] == 2 else "d3_Kv1.40_hm0.21"
+        T_val = round(1.0 / r["beta"], 4)
+        ed_row = min(ed_all[ed_key], key=lambda c: abs(c["T"] - T_val))
+        if abs(ed_row["T"] - T_val) >= 1e-4:
+            raise ValueError(f"Missing matching ED temperature for T={T_val}")
+        pulls = {k: (r[k] - ed_row[k]) / r[k + "_se"] for k in obs_l2}
+        l2_rows.append({"d": r["d"], "T": T_val, "sse": r, "ed": ed_row, "pulls": pulls})
+
+    l4_raw = [x for x in raw_c if x["L"] == 4] + raw_fs_d3
+    l4 = _audit_size_runs(l4_raw)
+    l4_d2_pairs = [t for t in l4["two_seed_audit"] if t["d"] == 2]
+    l4_d3_pairs = [t for t in l4["two_seed_audit"] if t["d"] == 3]
+
+    l6 = _audit_size_runs(raw_fs_L6) if raw_fs_L6 else None
+
     return {
         "L2_ed_vs_sse": l2_rows,
         "L2_max_abs_z": float(max(abs(v) for row in l2_rows for v in row["pulls"].values())),
-        "L4_files_count": len(l4_raw),
-        "L4_breakdown": {f"d{d}_{init}": cnt for (d, init), cnt in sorted(counts_by_di.items())},
-        "L4_paired_count": len(two_seed),
-        "L4_max_abs_z": float(max(item["max_abs_z"] for item in two_seed)),
-        "L4_min_swap_rate_paired_random": float(min(item["sw_min_rand"] for item in two_seed)),
-        "L4_min_swap_rate_paired_both": float(
-            min(min(item["sw_min_rand"], item["sw_min_valid"]) for item in two_seed)
-        ),
-        "L4_min_swap_rate_all": float(min(sw_all_l4)),
-        "L4_T_def": t_defs,
-        "L4_two_seed_audit": two_seed,
+        "L4_files_count": l4["files_count"],
+        "L4_breakdown": l4["breakdown"],
+        "L4_paired_count": l4["paired_count"],
+        "L4_d2_paired_count": len(l4_d2_pairs),
+        "L4_d3_paired_count": len(l4_d3_pairs),
+        "L4_max_abs_z": l4["max_abs_z"],
+        "L4_d2_max_abs_z": float(max(t["max_abs_z"] for t in l4_d2_pairs)),
+        "L4_d3_max_abs_z": float(max(t["max_abs_z"] for t in l4_d3_pairs)) if l4_d3_pairs else 0.0,
+        "L4_min_swap_rate_paired_random": l4["min_swap_rate_paired_random"],
+        "L4_min_swap_rate_paired_both": l4["min_swap_rate_paired_both"],
+        "L4_min_swap_rate_all": l4["min_swap_rate_all"],
+        "L4_T_def": l4["T_def"],
+        "L4_two_seed_audit": l4["two_seed_audit"],
+        "L6_audit": l6,
     }
 
 
@@ -593,7 +631,8 @@ def analyze_clock_ms(results_dir):
         naive_sum = naive_sq = 0.0
         for cf in csv_files:
             arr = np.loadtxt(cf, delimiter=",", skiprows=1)
-            assert np.all(arr[:, 1] == 0) and np.all(arr[:, 2] == 0), f"Nonzero twist in {cf}"
+            if not (np.all(arr[:, 1] == 0) and np.all(arr[:, 2] == 0)):
+                raise ValueError(f"Nonzero twist in {cf}")
             re, im = arr[:, 3], arr[:, 4]
             zeros = (re == 0.0) & (im == 0.0)
             theta = np.arctan2(im, re)  # atan2(0, 0) = 0 -> cos(6*0) = +1
@@ -670,27 +709,33 @@ def analyze_clock_ms(results_dir):
 
 def _assert_close(a, b, tol=1e-12, path=""):
     if isinstance(a, dict) and isinstance(b, dict):
-        assert set(a.keys()) == set(b.keys()), f"Key mismatch at {path}: {set(a)^set(b)}"
+        if set(a.keys()) != set(b.keys()):
+            raise ValueError(f"Key mismatch at {path}: {set(a) ^ set(b)}")
         for k in a:
             _assert_close(a[k], b[k], tol, f"{path}.{k}")
     elif isinstance(a, list) and isinstance(b, list):
-        assert len(a) == len(b), f"Len mismatch at {path}: {len(a)} vs {len(b)}"
+        if len(a) != len(b):
+            raise ValueError(f"Len mismatch at {path}: {len(a)} vs {len(b)}")
         for i, (x, y) in enumerate(zip(a, b)):
             _assert_close(x, y, tol, f"{path}[{i}]")
     elif isinstance(a, float) and isinstance(b, float):
         if math.isnan(a) and math.isnan(b):
             return
-        assert abs(a - b) <= tol + tol * max(abs(a), abs(b)), f"Mismatch at {path}: {a} vs {b}"
+        if not (math.isfinite(a) and math.isfinite(b)):
+            raise ValueError(f"Non-finite value mismatch at {path}: {a} vs {b}")
+        if abs(a - b) > tol + tol * max(abs(a), abs(b)):
+            raise ValueError(f"Mismatch at {path}: {a} vs {b}")
     else:
-        assert a == b, f"Mismatch at {path}: {a!r} vs {b!r}"
+        if a != b:
+            raise ValueError(f"Mismatch at {path}: {a!r} vs {b!r}")
 
 
 def print_summary_table(xy, fm, pt, pc, clk):
-    print("=== PILLAR A XY (d=2, w=t=0, beta=2L) ===")
+    print(f"=== PILLAR A XY (d=2, w=t=0, beta=2L; {xy['ensemble']['n_raw_files']} files, L=6..30) ===")
     for f in xy["fits"]:
-        if f["window"] == [-0.312, -0.296] and f["min_L"] in (6, 9) and f["max_L"] == 24 and f["corr"]:
+        if f["window"] == [-0.312, -0.296] and f["min_L"] in (6, 9, 12) and f["max_L"] == 30 and f["corr"]:
             print(
-                f"  Binder L={f['min_L']}..24 corr: hc={f['hc']:.6f}({f['hc_se']:.6f}) "
+                f"  Binder L={f['min_L']}..30 corr: hc={f['hc']:.6f}({f['hc_se']:.6f}) "
                 f"nu={f['nu']:.5f}({f['nu_se']:.5f}) U*={f['U4_star']:.5f}({f['U4_star_se']:.5f}) "
                 f"chi2_U={f['chi2_U']:.3f}/{f['dof_U']} (p={f['p_U']:.3f})"
             )
@@ -701,12 +746,12 @@ def print_summary_table(xy, fm, pt, pc, clk):
                     f"chi2_M={m['chi2_M']:.3f}/{m['dof_M']} (p={m['p_M']:.3f})"
                 )
 
-    print("\n=== PILLAR B FM (d=2,3, L=6..18, [0.104, 0.106]) ===")
+    print(f"\n=== PILLAR B FM (d=2,3, L=6..24, [0.104, 0.106]; {fm['n_raw_files']} files) ===")
     for dk in ("d=2", "d=3"):
         for f in fm["fits"][dk]:
-            if f["correction"]:
+            if f["max_L"] == 24 and f["correction"]:
                 print(
-                    f"  {dk} Binder L={f['min_L']}..18 corr: hc={f['hc']:.6f}({f['hc_se']:.6f}) "
+                    f"  {dk} Binder L={f['min_L']}..24 corr: hc={f['hc']:.6f}({f['hc_se']:.6f}) "
                     f"nu={f['nu']:.5f}({f['nu_se']:.5f}) chi2_U={f['chi2_U']:.3f}/{f['dof_U']} (p={f['p_U']:.3f})"
                 )
                 for tag, m in f["mag_fits"].items():
@@ -716,10 +761,13 @@ def print_summary_table(xy, fm, pt, pc, clk):
                         f"chi2_M={m['chi2_M']:.3f}/{m['dof_M']} (p={m['p_M']:.3f})"
                     )
     rw = fm["reweighting_identity"]
-    for label, blk in (("all 62 pairs", rw["all_pairs_stats"]), ("51 (P3>0.01)", rw["threshold_stats"])):
+    for label, blk in (
+        (f"all {rw['all_pairs_count']} pairs", rw["all_pairs_stats"]),
+        (f"{rw['num_pairs_with_signal']} (P3>0.01)", rw["threshold_stats"]),
+    ):
         uq = blk["uncorr_quad"]
         print(
-            f"  FM Reweighting {label:12s}: uncorr rms(z_w)={uq['z_w']['rms']:.4f} max|z_w|={uq['z_w']['max_abs']:.5f} | "
+            f"  FM Reweighting {label:14s}: uncorr rms(z_w)={uq['z_w']['rms']:.4f} max|z_w|={uq['z_w']['max_abs']:.5f} | "
             f"rms(z_t1)={uq['z_t1']['rms']:.4f} max|z_t1|={uq['z_t1']['max_abs']:.5f} | "
             f"corr_pw0 max|z_w|={blk['corr_pw0']['z_w']['max_abs']:.5f}"
         )
@@ -746,9 +794,18 @@ def print_summary_table(xy, fm, pt, pc, clk):
 
     print("\n=== PILLAR C FULL-SPACE ===")
     print(
-        f"  L=2 max|z|={pc['L2_max_abs_z']:.6f} | L=4 ({pc['L4_files_count']} files, {pc['L4_paired_count']} d=2 pairs) "
-        f"max|z|={pc['L4_max_abs_z']:.6f} | min_sw_paired={pc['L4_min_swap_rate_paired_both']:.8f}"
+        f"  L=2 max|z|={pc['L2_max_abs_z']:.6f} | L=4 ({pc['L4_files_count']} files: "
+        f"{pc['L4_d2_paired_count']} d=2 + {pc['L4_d3_paired_count']} d=3 pairs) "
+        f"max|z|={pc['L4_max_abs_z']:.6f} (d=3 max|z|={pc['L4_d3_max_abs_z']:.3f}) | "
+        f"min_sw_all={pc['L4_min_swap_rate_all']:.4f}"
     )
+    if pc.get("L6_audit"):
+        l6 = pc["L6_audit"]
+        print(
+            f"  L=6 (3^108 states; {l6['files_count']} files, {l6['paired_count']} d=2 pairs) "
+            f"max|z|={l6['max_abs_z']:.3f} | min_sw_all={l6['min_swap_rate_all']:.4f} | "
+            f"T_def={l6['T_def'][0]['T_def_linear']:.4f}"
+        )
 
 
 def main():
@@ -780,7 +837,8 @@ def main():
 
     if args.verify:
         for path, payload in targets.items():
-            assert path.exists(), f"Missing summary file for verification: {path}"
+            if not path.exists():
+                raise FileNotFoundError(f"Missing summary file for verification: {path}")
             disk = load_json(path)
             _assert_close(payload, disk, tol=1e-7, path=path.name)
         print("VERIFICATION PASSED: All 5 summary JSONs match raw-data recomputation within 1e-7.")

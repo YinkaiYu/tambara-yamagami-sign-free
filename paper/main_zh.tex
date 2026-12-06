@@ -1,0 +1,226 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[twocolumn,aps,prl,amsmath,amssymb,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{PRLBlue}{RGB}{46,48,146}
+\definecolor{TRSHeader}{HTML}{273B52}
+\definecolor{TRSRowLight}{HTML}{F3F6FA}
+\definecolor{TRSRowShade}{HTML}{E5ECF4}
+\definecolor{TRSAccent}{HTML}{23588C}
+\newcounter{mainbookmark}
+\newcommand{\runinsection}[2][0.6\baselineskip]{%
+    \par\addvspace{#1}%
+    \stepcounter{mainbookmark}%
+    \pdfbookmark[1]{#2}{main.section.\arabic{mainbookmark}}%
+    \noindent{\color{PRLBlue}\itshape #2}\nobreak\hspace{0.15em}---\hspace{0.3em}\ignorespaces
+}
+\usepackage{braket}
+\usepackage{CJK}
+\usepackage{indentfirst}
+\usepackage{cases}
+
+\usepackage{mathtools}
+
+\def\Eq#1{式~(\ref{#1})}
+\def\Fig#1{图~\ref{#1}}
+\def\avg#1{\left\langle#1\right\rangle}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\trans}{\mathsf{T}}
+\newcommand{\hc}{\dagger}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\bb}[1]{\bm{#1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\nnz}{\operatorname{nnz}}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\newtheorem{proposition}{命题}
+\newtheorem{corollary}{推论}
+\newtheorem{remark}{注}
+
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-}
+\usepackage[
+    colorlinks,
+    citecolor=PRLBlue,
+    linkcolor=PRLBlue,
+    urlcolor=PRLBlue,
+    bookmarksopen=true,
+    bookmarksopenlevel=1,
+    bookmarksdepth=2,
+]{hyperref}
+\newcommand{\subref}[1]{\textcolor{blue}{#1}}
+\newcommand{\ror}[2]{\href{https://ror.org/#1}{#2}}
+
+\usepackage{orcidlink}
+\usepackage{etoolbox}
+\apptocmd{\thebibliography}{\interlinepenalty=10000}{}{}
+
+\makeatletter
+\let\oldaddcontentsline\addcontentsline
+\renewcommand{\addcontentsline}[3]{}
+\makeatother
+
+\begin{document}
+
+\title{Tambara--Yamagami 弦网是无符号问题的}
+
+\author{徐绅毫\,\orcidlink{0009-0009-7186-9321}}
+\affiliation{天津理工大学，天津 300384}
+
+\author{余荫铠\,\orcidlink{0009-0006-2589-2772}}
+\email{yuyinkai@iphy.ac.cn}
+\affiliation{北京凝聚态物理国家研究中心 \& \ror{05cvf7v30}{中国科学院物理研究所}，北京 100190}
+\affiliation{\ror{05qbk4x57}{中国科学院大学}，北京 100049}
+
+\author{魏忠超\,\orcidlink{0000-0002-1708-4306}}
+\email{zcwei@thp.uni-koeln.de}
+\affiliation{青岛滨海学院，青岛 266555}
+
+\date{\today}
+
+\begin{abstract}
+    非阿贝尔拓扑物态在无偏量子蒙特卡洛模拟中长期面临符号问题：重耦合振幅会产生干涉负号，而无理量子维数又超出了有限群规范理论的框架。本文针对具有仅依赖二值边等级实势 $V(x)$ 的全部 Tambara--Yamagami 弦网模型 $\mathrm{TY}(A,\chi,\epsilon)$ 解决了这一难题：仅追踪边等级并在守恒扇区内将内部阿贝尔标签解析求迹消去。在任意温度与有限顶点能量下，所有闭合世界线历史均归约为复杂度 $O(d^2N)$ 的计数或恒等于 $+d$ 的环面迹；而在投影模型中，体临界性不依赖于 $d$ 且缠绕概率满足精确重加权关系。
+\end{abstract}
+
+\maketitle
+\pdfbookmark[0]{正文}{main}
+
+\phantomsection\label{sec:introduction}
+\runinsection[0pt]{引言}
+非阿贝尔拓扑物态是现代凝聚态物理与容错量子计算的核心研究对象，其分数化激发遵循非阿贝尔融合与编织统计，能够以非局域方式存储量子信息~\cite{LevinWen2005StringNet}。Levin--Wen 弦网模型在蜂窝晶格上为二维非手征拓扑序提供了标准的微观实现；然而，一旦离开理想可解不动点，要探究顶点缺陷增殖如何令拓扑序热熔化，以及任意子凝聚或几何受挫如何驱动量子相变，就必须借助无偏量子蒙特卡洛（QMC）模拟~\cite{Sandvik1999SSE,Wei2024Semigroup}。对于一般的非阿贝尔弦网，复重耦合相位会在采样过程中产生严重的量子干涉负号，从而阻碍蒙特卡洛抽样~\cite{Hen2021GeometricPhases}。
+
+本文针对整个 Tambara--Yamagami 弦网家族 $\mathrm{TY}(A,\chi,\epsilon)$~\cite{TambaraYamagami1998SelfDual} 提出了一种物理图像清晰的粗粒化机制——偏迹 QMC [\Fig{fig:overview}\subref{a}]，彻底解决了其中的符号问题。该模型族将任意阶为 $d=|A|$ 的有限阿贝尔弦群 $A$ 与单个非可逆缺陷 $\sigma$（量子维数 $d_\sigma=\sqrt{d}$）结合起来，涵盖了 Majorana/Ising 扭转缺陷（$\sqrt{2}$）、双 $\mathrm{SU}(2)_2$ 模型以及具有无理类仲费米子量子维数的情形（$\sqrt{3}$）。我们并不试图在微观边基矢上使所有矩阵元非负，而是在 $E=3N$ 条边上仅追踪二值等级 $x_e\in\{0,1\}$（区分边上承载的是阿贝尔弦还是 $\sigma$），并在守恒对称扇区内将不可见的阿贝尔标签解析求迹消去。在有限顶点缺陷能量 $K_v$ 下保留无约束的 $(d+1)^E$ 维边空间在物理上至关重要：在双伊辛模型的一个代表性有限温基准点上，强行施加顶点约束会丢弃配分函数中 $98.15\%$ 的权重。尽管微观双伊辛全格面算符的单个本征值包含 $-1$，但在每个守恒扇区内对隐藏的阿贝尔环路构型求和后，这些负号会成对精确抵消，使每一条闭合世界线历史要么归约为可在 $O(d^2 N)$ 步内算出的偶翻转子空间维数，要么归约为在全部四个缠绕扇区中恒定锁定为 $+d$ 的全奇全局环面迹。
+
+尤为关键的是，这一策略绕过了制约局域基方案的两道理论壁垒 [\Fig{fig:overview}\subref{b}]。环面基态的拓扑局域不可区分性~\cite{BravyiHastingsMichalakis2010TQO} 与 QCA 结构定理~\cite{FreedmanHastings2020QCA} 排除了有界传播半径的全空间对角化算符，而基于有限深度局域幺正线路（FDLU）的无负号随机变换在局域基与对称性假设下则受限于自交换自旋与 Gauss 和判据~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}（补充材料第~\ref{sec:S2_qca_nogo}~节）。另一方面，Shackleton 近期针对扭曲量子偶（TQD）$\mathcal{D}^\omega(G)$ 的解决方案~\cite{HuWanWu2013TQD,Shackleton2026TQD} 借助非局域对角相位幺正算符 $\tilde{U}$，但仅限于无缺陷、平庸磁通规范扇区以及整数量子维数情形~\cite{Ostrik2003ModuleCategories}。通过在全希尔伯特空间中对隐藏阿贝尔自由度求和，偏迹 QMC 同时容纳了有限 $K_v$ 顶点缺陷与无理量子维数（$\sqrt{2},\sqrt{3}$）。在建立这一非负表示并演示直至 $3^{108}$ 态的有限 $K_v$ 热力学交叉行为之后，我们进一步证明，定理~\ref{thm:ty_sse} 中的普适 $+d$ 迹直接支配着无缺陷、零磁通极限，将全部八个时空扭转扇区的相对权重固定为 $(d,1,1,1,1,1,1,1)$。由此得到贯穿投影相图的精确有限尺寸缠绕重加权恒等式~[\Eq{eq:P3_reweight}]；在中心相深处的平台区内，非阿贝尔缠绕概率 $P_d(w\neq 0)=6/(d+7)$ 从 $2/3$（$d=2$）陡然跃变为 $3/5$（$d=3$），而对比的两种非阿贝尔拓扑序在 $h>0$ 凝聚相变~\cite{BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising} 与受挫 $h<0$ XY 兼容有序相~\cite{MoessnerSondhi2001Frustration,SchulzBurnell2016Frustrated,HeinrichBurnellFidkowskiLevin2016SET} 两侧均共享相容的投影体临界行为 [\Fig{fig:overview}\subref{c}]。
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1_schematic.pdf}
+    \caption{\textbf{$\mathrm{TY}(A,\chi,\epsilon)$ 的偏迹机制、模型覆盖范围与投影相图。}
+    \textbf{a}，仅追踪二值边等级 $x_e\in\{0,1\}$（阿贝尔弦 $a\in A$ 与非可逆缺陷 $\sigma$）并对内部阿贝尔标签求迹（$\Tr_A$），可在格面翻转 $T_p$ 下得到非负的全空间权重 $\mathcal{M}\ge 0$：包括可在 $O(d^2 N)$ 步求值的偶分支维数 $m(x_0,\eta,q)$ 与奇分支环面迹 $\Tr(W)=+d$。在投影全活跃扇区（$q=\eta=1$）中，边等级通过 $(-1)^{x_e}=\xi_e(w)s_i s_j$ 映射至对偶三角晶格伊辛自旋。
+    \textbf{b}，模型范围对比：常规扭曲量子偶（$\Phi_\omega\equiv+1$，$Q_v=1$ 规范扇区，整数量子维数）与 FDLU 无负号随机化 $\mathcal{D}(G)$ 量子偶（$\mathcal{D}(\mathbb{Z}_3),\mathcal{D}(S_3)\notin\mathrm{TY}$），与覆盖有限 $K_v,T$ 全空间并包含非平方 $\sqrt{d}$（$d=2,3$）的偏迹 $\mathrm{TY}(A,\chi,\epsilon)$ 方案形成对照；二者在群论意义下的 $\chi$-Lagrangian 特例（$\mathrm{Rep}(D_4),\mathrm{Rep}(H_8)$）重合，而均位于双斐波那契与 $\mathbb{Z}_2^3$ Type-III 类之外。
+    \textbf{c}，投影全活跃扇区（$q=\eta=1$）随 $\sigma$-弦张力 $h/J$ 变化的相图，绘制了 $L=12, d=2, w=t=0$ 下的重标时钟序参量（$3\langle|m_K|^2\rangle$，采用理想三子格归一化，在 $h/J=-0.6$ 处达到 $0.747$）与伊辛序参量（$\langle m_{\mathrm{FM}}^2\rangle$），展现出在 $h_{c,-}/J=-0.30312(30)$ 处跨越 $(2+1)$ 维 XY 临界点进入 $\sqrt{3}\times\sqrt{3}$ 有序 $\mathcal{D}(A)$ 相、中心 $\mathcal{Z}(\mathrm{TY})$ 相以及 $h_{c,+}/J=0.104843(17)$ 处的凝聚相变。括号 $(4),(9),(15)$ 给出拓扑简并度（在时钟序平移破缺并模去自旋反转后分别变为三倍，即 $12$ 和 $27$）。}
+    \label{fig:overview}
+\end{figure*}
+
+\phantomsection\label{sec:model}
+\runinsection{Tambara--Yamagami 模型与原生符号阻碍}
+融合范畴 $\mathrm{TY}(A,\chi,\epsilon)$ 将阶为 $d=|A|$ 的有限阿贝尔群 $A$（单位元为 $0$）与非可逆缺陷 $\sigma$ 配对~\cite{TambaraYamagami1998SelfDual,GelakiNaiduNikshych2009Centers}，满足融合规则 $a\otimes b=a+b$、$a\otimes\sigma=\sigma\otimes a=\sigma$ 与 $\sigma\otimes\sigma=\bigoplus_{a\in A} a$，对应量子维数 $d_a=1$、$d_\sigma=\sqrt{d}$ 与总平方量子维数 $\mathcal{D}^2=2d$。其融合结合子由对称非退化双特征标 $\chi\colon A\times A\to U(1)$ 以及 Frobenius--Schur 指标 $\epsilon=\pm 1$ 决定。由于 Levin--Wen 构造给出非手征的 Drinfeld 中心 $\mathcal{Z}(\mathrm{TY})$，改变 $(A,\epsilon)$ 即可涵盖双伊辛（$\mathbb{Z}_2,+1$）、双 $\mathrm{SU}(2)_2$（$\mathbb{Z}_2,-1$）以及 $d_\sigma=\sqrt{3}$ 的非阿贝尔物相（$\mathbb{Z}_3,+1$）；后者的无理体激发量子维数落在所有有限群量子偶之外~\cite{GelakiNaiduNikshych2009Centers,Ostrik2003ModuleCategories}，并在局域基假设下违背 FDLU 单位根自旋判据~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}（补充材料第~\ref{sec:S1}~节）。
+
+我们将 $\mathrm{TY}(A,\chi,\epsilon)$ 置于含 $N$ 个元胞的连通周期性蜂窝环面上（$N_p=N$ 个六角格面、$N_v=2N$ 个三配位顶点、$E=3N$ 条有向边），并在其上定义无约束的 $(d+1)^E$ 维张量积边空间~\cite{LevinWen2005StringNet,HahnWolf2020GeneralizedSN}。在每个顶点 $v$ 处，对角投影算符 $Q_v$ 检验融合分支规则；在每个格面 $p$ 处，当六个角顶点在作用前后均满足 $Q_v=1$ 时，弦算符 $B_p^s$ 向 $p$ 内部插入一条标记为 $s$ 的环路。用二值等级 $x_e=0$（$a\in A$）和 $x_e=1$（$\sigma$）标记每条边，受扰全空间哈密顿量写作
+\begin{equation}
+    H = -\sum_v K_v Q_v - \sum_p J_p B_p + V(x),
+    \label{eq:H}
+\end{equation}
+其中 $B_p=(2d)^{-1}(\sum_{a\in A} B_p^a+\sqrt{d}\,B_p^\sigma)$，逆温 $\beta\ge 0$，格面耦合 $J_p\ge 0$，顶点能罚取有限实数 $K_v\in\mathbb{R}$，并包含任意仅依赖二值等级的对角势 $V(x)$（例如 $\sigma$-弦张力 $V(x)=-h\sum_e(-1)^{x_e}$）。由于 $(-1)^{x_e}$ 在阿贝尔弦上为 $+1$ 而在 $\sigma$ 上为 $-1$，$h>0$ 惩罚 $\sigma$ 并驱动阿贝尔凝聚，而 $h<0$ 倾向高密度 $\sigma$ 环路并在顶点处诱发几何受挫。因为 $V(x)$ 仅依赖 $x_e$，内部 $A$-标签对称性保持精确（这一框架覆盖了凝聚与受挫两类物理，而破缺群对称性的微扰仍有待进一步研究）。尤为重要的是，在完整边空间上仍有 $[B_p^s,B_{p'}^t]=0$（$p\neq p'$）与 $[Q_v,H]=0$。
+
+在原始微观边基矢下，只要 $J_p>0$，\Eq{eq:H} 对所有 $d>1$ 均丧失无负号随机性（补充材料第~\ref{sec:S2}~节）。将孤立六边形 $p$ 的六条外腿全部固定为 $\sigma$，会在 $B_p^\sigma$ 下产生一个受 $\chi$ 相位修饰的 $d^3\times d^3$ 跃迁子块~\cite{GelakiNaiduNikshych2009Centers}；于是任意非平庸配对 $\chi(b,a)\neq 1$ 都会在 $-H$ 中诱导出权重为 $J_p^4\chi(b,a)/(2d^2)^4\notin\mathbb{R}_{\ge 0}$ 的四步闭合回路（在紧凑的 $2\times 2$ 环面上同样存在权重为 $-2^{-10}$ 与 $\ee^{2\pi\ii/3}/11664$ 的四步回路）。依据 Hen 几何相位判据~\cite{Hen2021GeometricPhases}，对角相位幺正变换不改变闭合回路相位乘积，从而无法消除这些符号；而单边幺正旋转以及保持 $Q_v$ 的直积旋转也同样保留负回路（补充材料第~\ref{sec:S2}~节）。
+
+\phantomsection\label{sec:theorem}
+\runinsection{非负世界线展开与普适 \texorpdfstring{$+d$}{+d} 环面迹}
+为了在不牺牲完整 $(d+1)^E$ 维边空间的情况下消除全部干涉符号，我们在世界线基底中只固定二值等级 $x=(x_e)\in\{0,1\}^E$，并在彼此对易的对称扇区内将所有隐藏的阿贝尔标签求迹消去。首先，对角顶点指示符 $q=(q_v)\in\{0,1\}^{N_v}$ 与 $H$ 对易，并确定六个角全部满足 $Q_v=1$ 的“良性”格面集合 $G$。其次，在每个 $p\in G$ 上，阿贝尔环算符满足 $B_p^a B_p^b=B_p^{a+b}$ 与 $(B_p^a)^\dagger=B_p^{-a}$ 且保持 $x_e$ 不变，构成群 $A$ 的一组对易表示，可用特征标 $\eta=(\eta_p)_{p\in G}\in\widehat{A}^{|G|}$ 标记。由于投影到 $q$、$\eta$ 和 $x$ 的算符彼此对易，全希尔伯特空间正交分解为对称纤维 $\mathcal{H}_{x,\eta,q}$，其非负整数维数记为 $m(x,\eta,q)=\dim\mathcal{H}_{x,\eta,q}$。
+
+第三，将 $B_p=(P_p+T_p)/2$ 拆分为阿贝尔投影算符 $P_p=d^{-1}\sum_{a\in A} B_p^a$ 与非可逆翻转算符 $T_p=B_p^\sigma/\sqrt{d}$，利用 $\sigma\otimes\sigma=\bigoplus_{a\in A} a$ 可直接得到 $T_p^2=P_p$ 与 $T_p^\dagger=T_p$。在 $p\in G$ 上，$P_p$ 投影到平庸特征标 $\eta_p=1$；每当 $\eta_p\neq 1$ 时，$T_p$ 必为零，因为 $\|T_p u\|^2=\langle u|T_p^2|u\rangle=\langle u|P_p|u\rangle=0$。因此非零翻转仅发生在活跃格面子集 $D=\{p\in G:\eta_p=1\}$ 上，其中每个 $T_p$ 作为彼此对易的厄米对合算符，将边界边等级反转为 $x\mapsto x+\partial p\pmod 2$，并将 $\mathcal{H}_{x,\eta,q}$ 幺正映射至 $\mathcal{H}_{x+\partial p,\eta,q}$。定义翻转率 $\Gamma_p=J_p/2\ge 0$ 与对角扇区常数 $C=\sum_v K_v q_v + \sum_{p\in D}\Gamma_p$，在连续虚时下按有序翻转序列 $(p_1,\dots,p_n)\in D^n$ 展开 $Z=\Tr(\ee^{-\beta H})$~\cite{Sandvik1999SSE}，即得
+\begin{equation}
+\begin{aligned}
+    Z &= \sum_{q,\eta,x_0} \sum_{n\ge 0} \sum_{(p_1,\dots,p_n)\in D^n}
+    \left(\prod_{j=1}^n \Gamma_{p_j}\right) \\
+    &\quad \times \int_{0<t_1<\dots<t_n<\beta} \dd^n t\,\ee^{\beta C-\int_0^\beta V(x(t))\dd t}
+    \,\delta_{x(\beta),x_0}\,\mathcal{M},
+\end{aligned}
+\label{eq:Z_worldline}
+\end{equation}
+其中纤维求迹权重为 $\mathcal{M}=\Tr_{\mathcal{H}_{x_0,\eta,q}}(\prod_{j=1}^n T_{p_j})$。
+
+由于 $D$ 上相互对易的对合算符 $T_p^2=I$ 两两抵消，算符乘积简化为 $\prod_p T_p^{k_p}$，其中宇称 $k_p\in\{0,1\}$（在 $D$ 外 $k_p=0$）。在连通蜂窝环面上，每条边恰好为两个六边形所共有，因此回到初态 $x(\beta)=x_0$ 强制所有相邻格面具有相同的翻转宇称。由此，每一条闭合世界线历史只能落入如下两个全局分支之一：
+\begin{equation}
+    \mathcal{M} = \begin{cases}
+        m(x_0,\eta,q), & k_p = 0 \;\forall p, \\
+        \Tr_{\mathcal{H}_{x_0,1,1}}(W), \quad W = \prod_p T_p, & k_p = 1 \;\forall p.
+    \end{cases}
+    \label{eq:M_branches}
+\end{equation}
+
+\begin{theorem}[正迹 SSE]
+\label{thm:ty_sse}
+在任意 $\beta\ge 0$、$K_v\in\mathbb{R}$、$J_p\ge 0$ 以及实二值等级势 $V(x)$ 下，连通蜂窝环面上的每一类 $\mathrm{TY}(A,\chi,\epsilon)$ 弦网模型均在式~\eqref{eq:Z_worldline}--\eqref{eq:M_branches} 中拥有严格非负的实数世界线展开。其中偶分支等于可在 $O(d^2 N)$ 步内求值的非负整数纤维维数 $m(x_0,\eta,q)\ge 0$；而在全部四个 $\mathbb{Z}_2$ 空间缠绕扇区 $w\in H_1(T^2,\mathbb{Z}_2)$ 中，全格面奇翻转分支（处处 $q_v=\eta_p=1$）恒满足
+\begin{equation}
+    \Tr_{\mathcal{H}_{x_0,1,1}}(W) = +d \qquad \forall\, w \in H_1(T^2,\mathbb{Z}_2).
+    \label{eq:TrW_d}
+\end{equation}
+\end{theorem}
+
+\Eq{eq:TrW_d} 中的普适 $+d$ 环面迹根植于深刻的拓扑结构（补充材料第~\ref{sec:S3_traceW}~节）。因为 $[T_p,W]=0$ 且 $W^2=1$，格面翻转保持 $W$ 的本征值不变并按同调类 $w\in H_1(T^2,\mathbb{Z}_2)$ 划分二值等级构型，从而有 $\Tr_{\mathcal{H}_{x_0,1,1}}(W)=2g_w-m_w$，其中 $m_w$ 为纤维维数，$g_w$ 为 $+1$ 本征空间维数。在 $V=0$（$K_v,J_p>0$）处，$B_p=1$ 迫使各处 $T_p=+1$，于是 $W=+1$，故 $g_w$ 恰等于缠绕扇区 $w$ 中 $\mathcal{Z}(\mathrm{TY})$ 的精确环面基态数目。利用测量沿核心与经线周期上 $(-1)^{x_e}$ 的 $\mathbb{Z}_2$ 分级玻色子对体任意子谱~\cite{GelakiNaiduNikshych2009Centers} 作投影，可求得 $g_0=d(d+1)/2$ 与 $g_{w\neq 0}=d$；而无散度 $A$-流计数则给出 $m_0=d^2$ 与 $m_{w\neq 0}=d$。令人瞩目的是，$2g_w-m_w=+d$ 在所有缠绕扇区中精确抵消且保持恒定，即便在 $w=0$ 扇区里全奇算符 $W$ 本身仍然携带 $d(d-1)/2$ 个微观 $-1$ 本征值。
+
+离开无缺陷子空间后，在偶边上对失配投影 $1-Q_v$ 与阿贝尔平移 $B_p^a$ 做傅里叶展开，可将求迹归约为联合移位-时钟核 $R_0$。沿蜂窝晶格生成树传播两个根节点变量即可证明 $|R_0|\le d^2$ 与系统尺寸 $N$ 无关，从而在 $O(d^2 N)$ 次操作内确定性地计算出任意 $m(x,\eta,q)$（补充材料第~\ref{sec:S3_counting}~节）。此外，在 $x=0$（$q=\eta=1$）纤维上，每个纤维态 $|\psi\rangle$ 都是一个 $\mathcal{D}(A)$ 基态，其相距宏观距离的同调 Wilson 环 $U_1, U_2$ 满足 $U_1^\dagger U_2|\psi\rangle=|\psi\rangle$，同时又与交叉环算符不对易，留下不随距离衰减的连通关联函数 $1-|\langle\psi|U_1|\psi\rangle|^2>0$；这排除了任何 FDLU 或无约束二维 QCA（即使附加局域直积辅助比特）制备该纤维基的可能性（补充材料第~\ref{sec:S2_qca_nogo} 和~\ref{sec:S3_fdlu}~节）。
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig2_fullspace.pdf}
+    \caption{\textbf{全空间精确对角化基准检验（$L=2$）以及高达 $3^{108}$ 态的有限 $K_v$ 热力学交叉行为（$L=4,6$）。}
+    \textbf{a}、\textbf{b}，$2\times 2$ 环面上的变温扫描（$T/J=0.4\text{--}2.5$），对比 ED（实线）与全空间 SSE（空心符号，$\langle\mathrm{sign}\rangle\equiv 1$）在 $-E/N_p$、$C_V/N_p$、$\langle B_p\rangle$ 及 $\langle(-1)^{x_e}\rangle$ 上的结果，分别对应 $d=2$（$K_v=0.75J$，$h=0.12J$）与 $d=3$（$K_v=1.40J$，$h=-0.21J$）。
+    \textbf{c}、\textbf{d}，$h=0.12J > h_{c,+}$（阿贝尔凝聚一侧，随机初态启动）下 $L=4$ 的全空间热力学结果，包含 $d=2$（$3^{48}$ 态，$K_v/J\in\{0.6,1.0,1.6,3.0\}$）与 $d=3$（$4^{48}$ 态，$K_v/J=1.0,3.0$，黑色虚线与深灰点划线），以及 $L=6$（$d=2, K_v=1.0J$，$3^{108}$ 态，紫色星号）。\textbf{c} 给出顶点缺陷数 $1-\langle Q_v\rangle$（所有曲线）以及同时包含顶点缺陷与磁通破缺的 $1-\langle P_p\rangle$（$L=4, d=2$，点线）；\textbf{d} 展示 $C_V/N_p$ 的双能标热交叉（$d=2,3$ 在 $K_v=3.0J$ 处）及其随 $K_v$ 减小的双峰并合过程。}
+    \label{fig:benchmark}
+\end{figure}
+
+\phantomsection\label{sec:benchmarks}
+\runinsection{全空间基准验证与有限 \texorpdfstring{$K_v$}{Kv} 热力学交叉}
+为验证微观物理与全空间算法，我们首先在 $2\times 2$ 环面上将连续时间 SSE（$\langle\mathrm{sign}\rangle\equiv 1$）与全空间精确对角化（ED）进行比对，涵盖 $d=2$ 双伊辛模型（$3^{12}=531{,}441$ 态）与非平方维数 $d=3$ 的 $\mathrm{TY}(\mathbb{Z}_3,+1)$ 模型（$4^{12}=16{,}777{,}216$ 态）[\Fig{fig:benchmark}\subref{a}--\subref{b}]。在每套模型 $48$ 项观测量的检验中，SSE 分别在 $2.86\sigma$（$d=2$）和 $2.59\sigma$（$d=3$）偏差内复现了 ED 结果；此外我们在补充材料第~\ref{sec:S1}~节还给出了高精度的 $1\times 2$ 检验以及 $44$ 阶 $\mathrm{SU}(2)_2$ 展开矩校验。在双伊辛基准点 $(\beta,h,K_v)=(0.7,0.21,0.75)$，SSE 测得全局顶点容许热占比 $p_{\mathrm{adm}}\equiv\langle\prod_v Q_v\rangle=0.01855(6)$，与 ED 结果 $0.01849$ 高度吻合（补充材料表~\ref{tab:S4_ed}），直接证明有限温度下高达 $98.15\%$ 的热权重落在至少包含一个顶点缺陷、因而被 $Q_v=1$ 投影遗漏的构型中。
+
+超越 ED 后，全空间并行回火 SSE 通过全局无缺陷占比 $p_{\mathrm{adm}}(T_{\mathrm{def}})=1/2$ 所定义的依赖体积的交叉温标 $T_{\mathrm{def}}(L)$，在 $L=4$ 环面（$d=2$ 为 $3^{48}\approx 7.98\times 10^{22}$ 态；$d=3$ 为 $4^{48}\approx 7.92\times 10^{28}$ 态）与 $L=6$ 环面（$d=2, K_v=1.0J$ 为 $3^{108}\approx 3.38\times 10^{51}$ 态）上追踪了 $h=0.12J > h_{c,+}$ 处的缺陷热增殖过程 [\Fig{fig:benchmark}\subref{c}--\subref{d}]。在较大顶点刚度（$K_v=3.0J$）下，$C_V/N_p$ 对 $d=2$（$T=0.40J$ 处 $0.931(13)$ 与 $1.15J$ 处 $1.992(21)$）和 $d=3$（最低采样温度 $T=0.30J$ 处 $1.215(35)$，于 $0.55J$ 降至谷值 $0.991(15)$，再升至 $1.15J$ 处的紫外 Schottky 峰 $2.341(42)$）均将红外格面能标（由 $1-\langle P_p\rangle$ 刻画）与紫外顶点缺陷 Schottky 交叉分离开来。减小 $K_v$ 使 $T_{\mathrm{def}}/J$（$d=2$）从 $\approx 1.05$ 单调下降至 $0.46$，并在 $K_v=0.6J$ 处并合为单一峰 $C_V/N_p=4.39(19)$（$T=0.55J$）。同时，$d=3$（$K_v=1.0J$）因更大的阿贝尔缺陷简并度使 $T_{\mathrm{def}}/J$ 压低至 $0.454$（$T=0.50J$ 处尖峰 $C_V/N_p=6.73(11)$）；而将 $d=2, K_v=1.0J$ 扩大至 $L=6$ 则使 $T_{\mathrm{def}}/J$ 从 $0.547$ 降至 $0.477$（随机初态与容许初态偏差 $\max|z|=1.72$）。模拟止步于 $L=4$（$d=3$）与 $L=6$（$d=2$）反映的是当前局域更新算法跨越缺陷增殖区的自关联瓶颈，而非 $O(d^2 N)$ 纤维求值的计算限制（独立双初态审计见补充材料第~\ref{sec:S4}~节）。
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig3_transitions.pdf}
+    \caption{\textbf{投影 XY 临界行为、不依赖于 $d$ 的凝聚相变以及精确缠绕重加权（$\langle\mathrm{sign}\rangle\equiv 1$）。}
+    \textbf{a}、\textbf{b}，$3\mid L$ 环面上的受挫 $h<0$ 相变（$d=2$，$w=t=0$，$\beta J=2L$，$L=6\text{--}30$），分别给出时钟序 Binder 累积量 $U_K$ 的交叉（\textbf{a}）以及扣除领头标度修正 $b_0(L/12)^{-\omega}$（拟合振幅 $b_0$，指数 $\omega=0.789$）后的数据塌缩（\textbf{b}）。插图绘出 $L=15, \beta J=30$ 时在 $h_{c,-}$ 与 $h/J=-0.50$ 处的时钟序参量 $m_K$ 分布直方图。
+    \textbf{c}，铁磁凝聚侧 $h>0$ 相变（$L=6\text{--}24$，$\beta J=2L$），对比 $d=2$（$h_{c,+}/J=0.104843(17)$）与 $d=3$（$h_{c,+}/J=0.104842(16)$），插图采用 $d=2$ 塌缩参数直接重标 $d=3$ 数据。
+    \textbf{d}，$L=9$ 下的非平庸缠绕概率 $P(w\neq 0)$ 验证了 \Eq{eq:P3_reweight}（实线）以及位于 $2/3$ 与 $3/5$ 的理论平台。}
+    \label{fig:transitions}
+\end{figure}
+
+\phantomsection\label{sec:transitions}
+\runinsection{精确扭转重加权与投影相变}
+最后，我们将普适 $+d$ 环面迹直接联系到投影全活跃扇区（$q=\eta=1$）在 $V(x)=-h\sum_e(-1)^{x_e}$ 下的可观测体临界行为与有限尺寸标度效应（补充材料第~\ref{sec:S4_cluster}~节）。将 Schulz 和 Burnell 的 $d=2$ 对偶自旋映射~\cite{SchulzBurnell2016Frustrated} 推广至任意 $d$ 及全部八个时空边界扭转后，我们在每个空间同调类 $w\in\mathbb{Z}_2^2$ 中固定一个容许参考等级 $x^*(w)$（符号为 $\xi_e(w)=(-1)^{x_e^*(w)}$），并通过 $(-1)^{x_e}=\xi_e(w)s_p s_{p'}$ 将分隔对偶三角格面 $p,p'$ 的边映射到伊辛自旋 $s_p=\pm 1$ 上。由于 $T_p$ 翻转 $s_p$，虚时周期性条件 $s_p(\beta)=(-1)^t s_p(0)$（$t\in\{0,1\}$）恰好选出偶翻转（$t=0$，迹为 $m_w$）与全奇翻转（$t=1$，迹为 $\Tr(W)=+d$）。商去全局反转 $s_p\leftrightarrow -s_p$ 后，各扇区权重分别为 $\frac{1}{2}m_w$（$t=0$）和 $\frac{1}{2}d$（$t=1$）；代入 $m_0=d^2, m_{w\neq 0}=d$ 并提出公共因子 $d/2$，即把跨越 $(w,t)$ 的八个相对扭转权重精确锁定为 $(d,1,1,1,1,1,1,1)$。
+
+这一由定理决定的权重结构带来了一个极鲜明的拓扑判据：增大 $d$ 仅将单一平庸扇区 $(w,t)=(0,0,0)$ 放大 $d/2$ 倍，这使得投影体自由能密度、临界耦合 $h_{c,\pm}/J$ 以及常规自旋映射临界指数全部严格不依赖于 $d$，同时还通过
+\begin{equation}
+    P_3(w\neq 0) = \frac{P_2(w\neq 0)}{1 + \frac{1}{2}P_2(0,0,0)}
+    \label{eq:P3_reweight}
+\end{equation}
+将两者的有限尺寸缠绕概率精确联系起来；在各自的中心 $\mathcal{Z}(\mathrm{TY})$ 相内部——此时八个未加权伊辛扭转配分函数趋于相等——该式进一步给出 $P_d(w\neq 0)=6/(d+7)$——即 $d=2$ 时的 $2/3$ 对比 $d=3$ 时的 $3/5$。
+
+为在 $h$ 的正负两侧检验这一预言，我们在投影扇区中实施了连续时间集团更新模拟~\cite{BloteDeng2002TFIM,KandelBenAvDomany1990Cluster,BiswasRakalaDamle2016Cluster}（注意在有限 $K_v=K>0$ 时，容许态能量满足下界 $E_{\mathrm{adm}}\ge -N(2K+J+|h|)$，因此全-$\sigma$ 缺陷态能量 $-3N|h|$ 会在 $h<-(K+J/2)$ 时低于容许态；故 $h<0$ 相图严格描述的是投影全活跃扇区，见补充材料第~\ref{sec:S4}~节）。测量三子格时钟序参量 $m_K=N_p^{-1}\sum_{x,y} s_{x,y}\ee^{2\pi\ii(x-y)/3}=|m_K|\ee^{\ii\theta_K}$（\Fig{fig:overview}\subref{c} 中理想极限为 $3\langle|m_K|^2\rangle\to 1$）与 Binder 累积量 $U_K=1-\langle|m_K|^4\rangle/(2\langle|m_K|^2\rangle^2)$（\Fig{fig:transitions}\subref{a}--\subref{b}），在 $3\mid L$ 环面（$d=2, w=t=0, L=6\text{--}30$）上得出 $h_{c,-}/J=-0.30312(30)$、$\nu_{\mathrm{XY}}=0.691(22)$（与 $(2+1)$ 维 XY 普适值 $0.67169(7)$ 一致~\cite{Hasenbusch2019XY,CampostriniHasenbuschPelissettoVicari2006XY}）以及 $\beta_{\mathrm{XY}}/\nu=0.521(7)$；此处平移破缺的 $\sqrt{3}\times\sqrt{3}$ 序与退禁闭 $\mathcal{D}(A)$ 共存~\cite{HeinrichBurnellFidkowskiLevin2016SET}，且 $L=15$ 直方图展现出定性的六重各向异性（$h/J=-0.50$ 处 $\langle\cos 6\theta_K\rangle=-0.083(52)$，而 $h_{c,-}$ 处为 $-0.0062(57)$）。转向 $h>0$ 凝聚相变（$L=6\text{--}24, \beta J=2L$，\Fig{fig:transitions}\subref{c}），铁磁序参量 $m_{\mathrm{FM}}=N_p^{-1}\sum_p s_p$ 与 Binder 累积量 $U_{\mathrm{FM}}=1-\langle m_{\mathrm{FM}}^4\rangle/(3\langle m_{\mathrm{FM}}^2\rangle^2)$ 证实了相容且不依赖于 $d$ 的 $(2+1)$ 维伊辛临界行为~\cite{Hasenbusch2010Ising3D}，临界点分别为 $h_{c,+}/J=0.104843(17)$（$d=2$）与 $0.104842(16)$（$d=3$）（$\nu=0.631(12)$ 与 $0.614(10)$；计入修正项前后的有效 $\beta_{\mathrm{mag}}/\nu$ 介于 $0.513\text{--}0.553$）。最后，在横跨两相的全部 $80$ 组有效可分辨参数点（$P_3>0.01$，总计 $96$ 组配对点）上，\Eq{eq:P3_reweight} 在 $2.82\sigma$ 内严格成立，并在共享相容投影体临界点的两种非阿贝尔模型（$d=2$ 与 $d=3$）之间分辨出 $6/(d+7)$ 缠绕平台，在 $L=9$ 处准确测得 $0.6674(15)\approx 2/3$ 与 $0.5997(20)\approx 3/5$ [\Fig{fig:transitions}\subref{d}]（完整 ED 检验与标度拟合见补充材料第~\ref{sec:S4}~节）。
+
+\phantomsection\label{sec:concluding}
+\runinsection{讨论与展望}
+偏迹 QMC 揭示了解决非阿贝尔符号问题的一条普适原理：当非可逆拓扑缺陷能够通过隐藏的阿贝尔对称性因子化时，在守恒扇区内对内部标签求迹即可在全希尔伯特空间中消除一切干涉符号，而无需依赖局域的无负号随机基旋转。本工作在高达 $3^{108}$ 态（$d=3$ 至 $4^{48}$ 态）的完整空间中求解了全部 $\mathrm{TY}(A,\chi,\epsilon)$ 弦网模型的物理性质，定量揭示了 $Q_v=1$ 投影在有限温度下会丢弃 $98.15\%$ 的权重，并将普适 $+d$ 环面迹转化为严格不依赖于 $d$ 的体临界行为与 $2/3\to 3/5$ 缠绕标度规律；全部核心代数结论还得到了六十九条零自定义公理的 Lean~4 定理形式化验证（\href{https://github.com/YinkaiYu/tambara-yamagami-sign-free/tree/main/lean/TYSignFree}{\texttt{lean/TYSignFree}}，补充材料第~\ref{sec:S7}~节）。展望未来，将偏迹采样推广至更一般的融合范畴仍面临清晰的结构边界（详见补充材料）：一方面，我们的全局环面和乐定理系统刻画了常规扭曲量子偶 $\mathcal{D}^\omega(G)$~\cite{HuWanWu2013TQD,Shackleton2026TQD} 何时在有限温度闭环面上不出现符号问题（在 $167$ 个上同调类中筛出 $64$ 个存在反常的 $\mathbb{Z}_2^3$ Type-III 类，而深度为 $3$ 的 Morita 线路~\cite{LootensVancraeynestSchuchVerstraete2022Morita,BuerschaperAguado2009QD} 与 $\tilde{U}$ 组合则可沿保磁通线覆盖秩 $\le 2$ 的常规情形，见第~\ref{sec:S5}~节与图~\ref{fig:S1_boundaries}\subref{a}）；另一方面，双斐波那契模型同时存在三步负回路与 $O((1+\sqrt{2})^L)$ 的非 Clifford 蔓延~\cite{ChenDuaHermeleStephenTantivasadakarnVanhoveZhao2024SQC,KoenigReichardtVidal2009ER}，是否存在绕开 $\mathrm{DQC1}$ 复杂度的隐藏经典压缩仍是一个开放问题~\cite{JordanAlagic2011TuraevViro}（见第~\ref{sec:S6}~节与图~\ref{fig:S1_boundaries}\subref{b}）。综上，内部标签求迹在共享体临界点的基础上将严格全空间正性与可分辨的拓扑缠绕平台直接联系起来。
+
+\runinsection{致谢}
+魏忠超与徐绅毫最初提出了研究量子元胞自动机以对角化并消除 Levin--Wen 弦网模型符号问题的构想；余荫铠制定了研究方案，构建并主导了多智能体人工智能科研工作流，提供了高性能计算资源，审定了论文手稿与数值结果，并与共同作者共同承担署名责任。我们在此具体披露人工智能系统在本研究中的贡献：OpenAI 的 GPT-6.2 Astra 主导了 Tambara--Yamagami 偏迹定理的解析证明（包括翻转宇称二分、普适 $+d$ 环面迹与 $O(d^2 N)$ 纤维计数），编写并验证了 C++17 连续时间集团更新与全空间缺陷蠕虫 QMC 求解器，完成了独立的 Lean~4 形式化证明，并对推导过程、数值数据及参考文献进行了多轮对抗式审校；Google 的 Gemini~4 Neon 统筹调度了多智能体科研工作流，完成了全局环面和乐定理的证明、$167$ 类上同调普查与双斐波那契阻碍分析，执行了大规模高性能计算模拟与有限尺寸标度拟合，制作了出版级插图与双语在线阅读器，并起草了论文正文与补充材料。
+
+\runinsection{数据与代码可用性}
+本文配套的 C++17 QMC 求解器、精确对角化校验程序、$167$ 类和乐脚本、汇总数据集以及独立的 Lean~4 形式化证明均已公开于 \url{https://github.com/YinkaiYu/tambara-yamagami-sign-free}，交互式在线阅读器见 \url{https://www.yykspace.com/tambara-yamagami-sign-free/}。
+
+\pdfbookmark[1]{参考文献}{main.references}
+\bibliography{references}
+
+\IfFileExists{SM_zh.tex}{\input{SM_zh.tex}}{}
+
+\end{document}

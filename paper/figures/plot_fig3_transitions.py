@@ -1,8 +1,10 @@
-"""Generate Figure 3: Single-column (3.40 in) XY/Ising criticality, clock histograms, and twist reweighting."""
+"""Generate Figure 3: Single-column (3.40 in) XY (L=6..30) & Ising (L=6..24) criticality, clock, and reweighting."""
 
+import collections
 import csv
 import glob
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -16,8 +18,6 @@ from scipy.ndimage import gaussian_filter
 from style import (
     PALETTE,
     REPO_ROOT,
-    SIZE_COLORS,
-    SIZE_MARKERS,
     add_panel_label,
     apply_prl_single_col_style,
     save_figure,
@@ -26,9 +26,35 @@ from style import (
 
 RESULTS_DIR = REPO_ROOT / "code" / "ty_hpc" / "results"
 
+# 8-size progression for XY L=6..30 and 7-size subset for FM L=6..24
+XY_SIZES = [6, 9, 12, 15, 18, 24, 27, 30]
+XY_COLORS = ["#F28E43", "#E366A5", "#8B43D6", "#2B6DE5", "#0B84A5", "#157F6B", "#0F5132", "#111827"]
+XY_MARKERS = ["o", "s", "D", "^", "v", "P", "<", "*"]
+
+FM_SIZES = [6, 9, 12, 15, 18, 21, 24]
+FM_COLORS = ["#F28E43", "#E366A5", "#8B43D6", "#2B6DE5", "#0B84A5", "#157F6B", "#111827"]
+FM_MARKERS = ["o", "s", "D", "^", "v", "P", "*"]
+
 
 def load_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def pool_obs(recs, key):
+    """Equal-chain mean with inflated inter-chain SE matching analyze_results.py."""
+    if len(recs) == 1:
+        r0 = recs[0]
+        return float(r0[key]), float(r0.get(key + "_se", 0.0))
+    vals = np.array([r[key] for r in recs], dtype=float)
+    ses = np.array([max(r.get(key + "_se", 0.0), 1e-30) for r in recs], dtype=float)
+    mu_eq = float(np.mean(vals))
+    se_eq = float(np.std(vals, ddof=1) / math.sqrt(len(vals)))
+    se_within = math.sqrt(float(np.sum(ses ** 2))) / len(recs)
+    w = 1.0 / (ses ** 2)
+    mu_ivw = float(np.sum(w * vals) / np.sum(w))
+    chi2 = float(np.sum(((vals - mu_ivw) / ses) ** 2))
+    birge = math.sqrt(max(1.0, chi2 / (len(recs) - 1)))
+    return mu_eq, max(se_eq, se_within * birge, se_within)
 
 
 def load_clock_xy(pattern, preferred=("pillar_a_clock_ms",)):
@@ -48,19 +74,18 @@ def pick_primary_xy_fit(xy_data):
     if "primary_fit" in xy_data:
         return xy_data["primary_fit"]
     for rec in xy_data.get("fits", []):
-        if rec["min_L"] == 6 and rec["max_L"] == 24 and rec["corr"]:
+        if rec["min_L"] == 6 and rec["max_L"] == 30 and rec["corr"]:
             return rec
     return xy_data["fits"][0]
 
 
 def draw_panel_a(ax, xy_data, fit):
-    """Panel a: Frustrated h < 0 clock Binder crossings U_K(L, h)."""
+    """Panel a: Frustrated h < 0 clock Binder crossings U_K(L, h) for L=6..30."""
     pooled = xy_data["pooled"]
     hc = fit["hc"]
-    Ls = [6, 9, 12, 15, 18, 24]
 
     ax.plot([hc, hc], [0.08, 0.48], color="#64748B", lw=0.75, ls="--", zorder=1)
-    for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
+    for L, col, mk in zip(XY_SIZES, XY_COLORS, XY_MARKERS):
         pts = sorted(
             [r for r in pooled if r["L"] == L and -0.321 <= r["h"] <= -0.290],
             key=lambda r: r["h"],
@@ -71,8 +96,8 @@ def draw_panel_a(ax, xy_data, fit):
         u4 = np.array([r["U4"] for r in pts])
         u4_se = np.array([r["U4_se"] for r in pts])
         ax.errorbar(
-            hs, u4, yerr=u4_se, fmt=f"-{mk}", ms=2.7, lw=0.90, elinewidth=0.60,
-            color=col, mfc="white", mec=col, mew=0.85, label=f"$L={L}$", zorder=3,
+            hs, u4, yerr=u4_se, fmt=f"-{mk}", ms=2.6 if mk != "*" else 3.2, lw=0.85, elinewidth=0.55,
+            color=col, mfc="white", mec=col, mew=0.80, label=f"$L={L}$", zorder=3,
         )
 
     ax.set_xlim(-0.3215, -0.2905)
@@ -82,22 +107,21 @@ def draw_panel_a(ax, xy_data, fit):
     ax.set_yticks([0.15, 0.25, 0.35, 0.45])
     ax.set_xlabel(r"$h/J$", labelpad=2.0)
     ax.set_ylabel(r"$U_K$", labelpad=2.0)
-    ax.legend(loc="lower left", ncol=2, frameon=False, fontsize=5.3,
-              handlelength=0.85, columnspacing=0.45, labelspacing=0.20, borderpad=0.1)
+    ax.legend(loc="lower left", ncol=2, frameon=False, fontsize=4.9,
+              handlelength=0.80, columnspacing=0.36, labelspacing=0.14, borderpad=0.08)
     add_panel_label(ax, "a", x=0.00, y=1.03, fontsize=8.8)
 
 
 def draw_panel_b(ax, xy_data, fit):
-    """Panel b: (2+1)D XY collapse including L=6..24 and unbiased equal-scale clock insets."""
+    """Panel b: (2+1)D XY collapse including L=6..30 and unbiased equal-scale clock insets."""
     pooled = xy_data["pooled"]
     hc = fit["hc"]
     nu = fit["nu"]
     b_corr = fit.get("b_corr", 0.0)
     omega = fit.get("omega", 0.789)
-    Ls = [6, 9, 12, 15, 18, 24]
 
     ax.axvline(0.0, color="#64748B", lw=0.75, ls="--", zorder=1)
-    for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
+    for L, col, mk in zip(XY_SIZES, XY_COLORS, XY_MARKERS):
         pts = sorted(
             [r for r in pooled if r["L"] == L and -0.313 <= r["h"] <= -0.295],
             key=lambda r: r["h"],
@@ -110,13 +134,13 @@ def draw_panel_b(ax, xy_data, fit):
         u4 = np.array([r["U4"] for r in pts]) - shift
         u4_se = np.array([r["U4_se"] for r in pts])
         ax.errorbar(
-            x, u4, yerr=u4_se, fmt=mk, ms=2.7, elinewidth=0.58,
-            color=col, mfc="white", mec=col, mew=0.85, zorder=3,
+            x, u4, yerr=u4_se, fmt=mk, ms=2.6 if mk != "*" else 3.2, elinewidth=0.55,
+            color=col, mfc="white", mec=col, mew=0.80, zorder=3,
         )
 
     ax.set_xlabel(r"$(h-h_{c\!-})L^{1/\nu_{\mathrm{XY}}}$", labelpad=2.0)
     ax.set_ylabel(r"$U_K - b_0 (L/12)^{-\omega}$" if b_corr else r"$U_K$", labelpad=1.5)
-    ax.set_xlim(-1.20, 1.05)
+    ax.set_xlim(-1.12, 1.13)
     ax.set_ylim(0.11, 0.48)
     ax.set_xticks([-1, 0, 1])
     ax.set_xticks([-0.5, 0.5], minor=True)
@@ -139,8 +163,8 @@ def draw_panel_b(ax, xy_data, fit):
     shared_vmax = max(float(d_c.max()), float(d_o.max()), 1e-12)
 
     for pos, dens, lbl, cmap in [
-        ([0.51, 0.57, 0.215, 0.295], d_c, r"$h_{c\!-}$", "Blues"),
-        ([0.755, 0.57, 0.215, 0.295], d_o, r"$-0.50$", "YlOrBr"),
+        ([0.53, 0.57, 0.21, 0.295], d_c, r"$h_{c\!-}$", "Blues"),
+        ([0.765, 0.57, 0.21, 0.295], d_o, r"$-0.50$", "YlOrBr"),
     ]:
         ins = ax.inset_axes(pos)
         ins.imshow(
@@ -165,30 +189,41 @@ def draw_panel_b(ax, xy_data, fit):
 
 
 def draw_panel_c(ax, pb_summary):
-    """Panel c: Ferromagnetic h > 0 Binder crossings (d=2 solid vs d=3 open) & collapse inset."""
-    rows = [load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_b" / "*.json"))]
-    fit2 = next(r for r in pb_summary["fits"]["d=2"] if r["min_L"] == 6 and r["correction"])
+    """Panel c: Ferromagnetic h > 0 Binder crossings (d=2 solid vs d=3 open, L=6..24) & collapse inset."""
+    paths = sorted(glob.glob(str(RESULTS_DIR / "pillar_b" / "*.json"))) + sorted(
+        glob.glob(str(RESULTS_DIR / "overnight" / "fm24" / "*.json"))
+    )
+    raw = [load_json(p) for p in paths]
+    grp = collections.defaultdict(list)
+    for r in raw:
+        grp[(r["d"], r["L"], round(r["h"], 6))].append(r)
+
+    pooled_fm = {}
+    for (d, L, h), recs in grp.items():
+        u4, u4_se = pool_obs(recs, "U4_FM_w0")
+        pooled_fm.setdefault((d, L), []).append({"h": h, "U4": u4, "U4_se": u4_se})
+    for k in pooled_fm:
+        pooled_fm[k].sort(key=lambda x: x["h"])
+
+    fit2 = next(r for r in pb_summary["fits"]["d=2"] if r["min_L"] == 6 and r["max_L"] == 24 and r["correction"])
     hc = fit2["hc"]
     nu = fit2["nu"]
-    Ls = [6, 9, 12, 15, 18]
 
     ax.plot([hc, hc], [0.08, 0.48], color="#64748B", lw=0.75, ls="--", zorder=1)
     for d, ls, mfc_solid in [(3, ":", False), (2, "-", True)]:
-        for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
-            pts = sorted(
-                [r for r in rows if r["d"] == d and r["L"] == L and 0.1030 <= r["h"] <= 0.1066],
-                key=lambda r: r["h"],
-            )
+        for L, col, mk in zip(FM_SIZES, FM_COLORS, FM_MARKERS):
+            pts = [r for r in pooled_fm.get((d, L), []) if 0.1030 <= r["h"] <= 0.1066]
             if not pts:
                 continue
             hs = np.array([r["h"] for r in pts])
-            u4 = np.array([r["U4_FM_w0"] for r in pts])
-            u4_se = np.array([r["U4_FM_w0_se"] for r in pts])
+            u4 = np.array([r["U4"] for r in pts])
+            u4_se = np.array([r["U4_se"] for r in pts])
             lbl = f"$L={L}$" if d == 2 else None
+            ms = (2.0 if mk != "*" else 2.8) if d == 2 else (3.6 if mk != "*" else 4.2)
             ax.errorbar(
-                hs, u4, yerr=u4_se, fmt=f"{ls}{mk}", ms=2.1 if d == 2 else 3.8,
-                lw=0.85 if d == 2 else 0.70, elinewidth=0.55,
-                color=col, mfc=col if mfc_solid else "white", mec=col, mew=0.80, label=lbl,
+                hs, u4, yerr=u4_se, fmt=f"{ls}{mk}", ms=ms,
+                lw=0.82 if d == 2 else 0.68, elinewidth=0.52,
+                color=col, mfc=col if mfc_solid else "white", mec=col, mew=0.78, label=lbl,
                 alpha=0.96 if d == 2 else 0.85, zorder=3 if d == 2 else 2,
             )
 
@@ -208,24 +243,24 @@ def draw_panel_c(ax, pb_summary):
                         frameon=False, fontsize=5.2, handlelength=1.05, labelspacing=0.16, borderpad=0.1)
     ax.add_artist(dim_leg)
     size_handles = [
-        Line2D([0], [0], color=col, lw=0.85, marker=mk, ms=2.3, mfc=col, label=f"$L={L}$")
-        for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS)
+        Line2D([0], [0], color=col, lw=0.85, marker=mk, ms=2.2 if mk != "*" else 3.0, mfc=col, label=f"$L={L}$")
+        for L, col, mk in zip(FM_SIZES, FM_COLORS, FM_MARKERS)
     ]
-    ax.legend(handles=size_handles, loc="lower right", bbox_to_anchor=(0.99, 0.01), ncol=2, frameon=False, fontsize=5.0,
-              handlelength=0.80, columnspacing=0.38, labelspacing=0.15, borderpad=0.08)
+    ax.legend(handles=size_handles, loc="lower right", bbox_to_anchor=(0.99, 0.01), ncol=2, frameon=False, fontsize=4.8,
+              handlelength=0.75, columnspacing=0.34, labelspacing=0.13, borderpad=0.06)
 
-    # Collapse inset lifted slightly so its x-label cleanly clears L=6 curve
     ins = ax.inset_axes([0.13, 0.60, 0.47, 0.35])
     for d, mfc_solid in [(3, False), (2, True)]:
-        for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
-            pts = [r for r in rows if r["d"] == d and r["L"] == L and 0.1038 <= r["h"] <= 0.1062]
+        for L, col, mk in zip(FM_SIZES, FM_COLORS, FM_MARKERS):
+            pts = [r for r in pooled_fm.get((d, L), []) if 0.1038 <= r["h"] <= 0.1062]
             if not pts:
                 continue
             hs = np.array([r["h"] for r in pts])
             x = 100.0 * (hs - hc) * (L ** (1.0 / nu))
-            u4 = np.array([r["U4_FM_w0"] for r in pts])
-            ins.plot(x, u4, mk, ms=1.7 if d == 2 else 2.6, color=col,
-                     mfc=col if mfc_solid else "white", mec=col, mew=0.60, zorder=3 if d == 2 else 2)
+            u4 = np.array([r["U4"] for r in pts])
+            ms_i = (1.6 if mk != "*" else 2.2) if d == 2 else (2.5 if mk != "*" else 3.0)
+            ins.plot(x, u4, mk, ms=ms_i, color=col,
+                     mfc=col if mfc_solid else "white", mec=col, mew=0.58, zorder=3 if d == 2 else 2)
     ins.axvline(0.0, color="#64748B", lw=0.55, ls=":")
     ins.set_ylim(0.20, 0.56)
     ins.set_xticks([0, 10])
@@ -258,7 +293,7 @@ def draw_panel_d(ax, pt_summary, pb_summary, xy_fit):
     p3_w = np.array([by_dh[(3, h)]["P_w_nonzero"] for h in hs3])
     p3_w_se = np.array([by_dh[(3, h)]["P_w_nonzero_se"] for h in hs3])
 
-    hc_plus = next(r for r in pb_summary["fits"]["d=2"] if r["min_L"] == 6 and r["correction"])["hc"]
+    hc_plus = next(r for r in pb_summary["fits"]["d=2"] if r["min_L"] == 6 and r["max_L"] == 24 and r["correction"])["hc"]
     ax.axvline(xy_fit["hc"], color="#94A3B8", lw=0.75, ls="--", zorder=1)
     ax.axvline(hc_plus, color="#94A3B8", lw=0.75, ls="--", zorder=1)
     ax.axhline(2.0 / 3.0, color=PALETTE["blue"], lw=0.70, ls=":", alpha=0.80)

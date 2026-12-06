@@ -20,6 +20,7 @@ from pathlib import Path
 DEFAULT_REMOTE_BASE = "/home/zxli_1/yyk2026/2612_Levin-Wen/runs_overnight"
 DEFAULT_LOCAL_BASE = Path("code/ty_hpc/results/overnight")
 ARRAYS = ("xy30", "fm24", "fs_d3", "fs_L6")
+EXPECTED_COUNTS = {"xy30": 60, "fm24": 80, "fs_d3": 30, "fs_L6": 8}
 
 
 def run_ssh(host, cmd):
@@ -42,14 +43,23 @@ def pull_results(host, remote_base, local_base):
     for name in ARRAYS:
         dst = local_base / name
         dst.mkdir(parents=True, exist_ok=True)
-        # Check count first so empty dirs don't error
-        cnt_str = run_ssh(host, f"ls -1 {remote_base}/{name}/*.json 2>/dev/null | wc -l").strip()
-        cnt = int(cnt_str) if cnt_str.isdigit() else 0
-        print(f"Pulling {name}: {cnt} JSON files...")
-        if cnt == 0:
-            continue
-        subprocess.run(["scp", "-q", f"{host}:{remote_base}/{name}/*.json", str(dst)], check=False)
-        print(f"  Local {dst}: {len(list(dst.glob('*.json')))} files")
+        remote_list = [
+            Path(line.strip()).name
+            for line in run_ssh(host, f"ls -1 {remote_base}/{name}/*.json 2>/dev/null").splitlines()
+            if line.strip()
+        ]
+        exp = EXPECTED_COUNTS[name]
+        if len(remote_list) != exp:
+            raise RuntimeError(f"Expected {exp} remote JSON files in {name}, found {len(remote_list)}")
+        print(f"Pulling {name}: {len(remote_list)} JSON files...")
+        subprocess.run(["scp", "-q", f"{host}:{remote_base}/{name}/*.json", str(dst)], check=True)
+        local_list = sorted(p.name for p in dst.glob("*.json"))
+        if set(local_list) != set(remote_list) or len(local_list) != exp:
+            raise RuntimeError(
+                f"Inventory mismatch in {dst}: expected {exp} matching remote files, "
+                f"missing={sorted(set(remote_list) - set(local_list))}, extra={sorted(set(local_list) - set(remote_list))}"
+            )
+        print(f"  Local {dst}: {len(local_list)} verified files")
 
 
 def pool_records(recs, key):
@@ -58,14 +68,14 @@ def pool_records(recs, key):
     ses = np.array([max(r[key + "_se"], 1e-12) for r in recs], dtype=float)
     if len(recs) == 1:
         return float(vals[0]), float(ses[0])
+    se_within = math.sqrt(float(np.sum(ses ** 2))) / len(recs)
     w = 1.0 / (ses ** 2)
     mu_ivw = float(np.sum(w * vals) / np.sum(w))
-    se_w = float(1.0 / math.sqrt(np.sum(w)))
     chi2 = float(np.sum(((vals - mu_ivw) / ses) ** 2))
     birge = math.sqrt(max(1.0, chi2 / (len(recs) - 1)))
     mu_eq = float(np.mean(vals))
     se_b = float(np.std(vals, ddof=1) / math.sqrt(len(vals)))
-    return mu_eq, max(se_w * birge, se_b, se_w)
+    return mu_eq, max(se_within * birge, se_b, se_within)
 
 
 def summarize_xy30(local_base):
