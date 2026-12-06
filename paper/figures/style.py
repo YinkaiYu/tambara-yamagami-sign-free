@@ -1,69 +1,91 @@
-"""Shared PRL publication Matplotlib styling and helper utilities."""
+"""Shared Nature/Science-style Matplotlib theme and helpers for PRL figures."""
 
 from pathlib import Path
-import matplotlib as mpl
 import matplotlib.pyplot as plt
+
 
 FIGURES_DIR = Path(__file__).resolve().parent
 REPO_ROOT = FIGURES_DIR.parent.parent
 
-# Okabe-Ito / colorblind-safe PRL palette
+# Clean, refined Nature/Science palette inspired by 2610.31541 & 2410.18854
 PALETTE = {
-    "blue": "#1F5A8A",
-    "light_blue": "#DCE8F2",
-    "teal": "#008066",
-    "light_teal": "#D8EFEA",
-    "crimson": "#C83E2B",
-    "light_crimson": "#FADBD8",
-    "amber": "#C97A00",
-    "light_amber": "#FDEBD0",
-    "purple": "#7D3C98",
-    "slate": "#334155",
+    "blue": "#0B6884",       # deep ocean teal-blue (SSE open circles / primary)
+    "royal": "#1D6FA5",      # crisp cerulean
+    "light_blue": "#DCEFF7",
+    "teal": "#157F6B",       # emerald teal (non-Abelian Z(TY))
+    "light_teal": "#D9EFE9",
+    "crimson": "#C43C24",    # vermilion red (ED lines / Type-III / critical marker)
+    "light_crimson": "#FBE3DC",
+    "amber": "#D97706",      # warm amber/ochre (clock / order)
+    "light_amber": "#FEF0D5",
+    "purple": "#7C3AED",     # violet (FSS intermediate L)
+    "coral": "#F97316",      # warm orange (smallest L)
+    "magenta": "#EC4899",    # rose pink
+    "slate": "#1E293B",      # ink charcoal
     "gray": "#64748B",
-    "light_gray": "#E2E8F0",
+    "light_gray": "#CBD5E1",
 }
+
+# Size progression palette matching fig_2410_1-1.png (warm -> violet -> cool blue)
+SIZE_COLORS = ["#F28E43", "#E366A5", "#8B43D6", "#2B6DE5", "#0B84A5", "#157F6B"]
+SIZE_MARKERS = ["o", "s", "D", "^", "v", "P"]
 
 
 def apply_prl_style():
-    """Apply clean APS Physical Review Letters publication figure defaults."""
+    """Configure crisp Nature/Science figure typography, boxed axes, and inward ticks."""
     plt.rcParams.update(
         {
             "font.family": "sans-serif",
-            "font.sans-serif": ["Arial", "DejaVu Sans", "Helvetica"],
-            "mathtext.fontset": "stixsans",
+            "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+            "mathtext.fontset": "dejavusans",
             "font.size": 8.0,
+            "axes.labelsize": 8.5,
             "axes.titlesize": 8.5,
-            "axes.labelsize": 8.2,
-            "xtick.labelsize": 7.4,
-            "ytick.labelsize": 7.4,
-            "legend.fontsize": 7.2,
-            "axes.linewidth": 0.75,
-            "xtick.major.width": 0.7,
-            "ytick.major.width": 0.7,
-            "xtick.minor.width": 0.5,
-            "ytick.minor.width": 0.5,
-            "xtick.major.size": 3.0,
-            "ytick.major.size": 3.0,
-            "xtick.minor.size": 1.8,
-            "ytick.minor.size": 1.8,
+            "xtick.labelsize": 7.5,
+            "ytick.labelsize": 7.5,
+            "legend.fontsize": 7.0,
+            "axes.linewidth": 0.8,
+            "axes.edgecolor": "#111827",
             "xtick.direction": "in",
             "ytick.direction": "in",
-            "lines.linewidth": 1.25,
-            "lines.markersize": 4.2,
-            "pdf.fonttype": 42,
-            "ps.fonttype": 42,
+            "xtick.major.width": 0.75,
+            "ytick.major.width": 0.75,
+            "xtick.major.size": 3.2,
+            "ytick.major.size": 3.2,
+            "xtick.minor.size": 1.8,
+            "ytick.minor.size": 1.8,
+            "xtick.top": False,
+            "ytick.right": False,
+            "axes.spines.top": True,
+            "axes.spines.right": True,
             "savefig.bbox": "tight",
             "savefig.pad_inches": 0.03,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
         }
     )
 
 
+def add_panel_label(ax, label, x=-0.16, y=1.02, fontsize=10.5):
+    """Place a single clean bold lowercase Nature/Science panel letter ('a', 'b', ...)."""
+    ax.text(
+        x,
+        y,
+        label,
+        transform=ax.transAxes,
+        fontsize=fontsize,
+        fontweight="bold",
+        va="bottom",
+        ha="left",
+        color="#111827",
+    )
+
+
 def save_figure(fig, stem):
-    """Save both vector PDF and 300-dpi PNG preview inside paper/figures/."""
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    """Save both vector PDF and high-DPI PNG under paper/figures/."""
     pdf_path = FIGURES_DIR / f"{stem}.pdf"
     png_path = FIGURES_DIR / f"{stem}.png"
-    fig.savefig(pdf_path, format="pdf")
-    fig.savefig(png_path, format="png", dpi=300)
+    fig.savefig(pdf_path)
+    fig.savefig(png_path, dpi=320)
     plt.close(fig)
     return pdf_path, png_path

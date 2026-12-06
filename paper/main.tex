@@ -1,39 +1,91 @@
-\documentclass[aps,prl,twocolumn,superscriptaddress,floatfix]{revtex4-2}
+\documentclass[twocolumn,aps,prl,amsmath,amssymb,superscriptaddress,longbibliography,floatfix]{revtex4-2}
 
-\usepackage{amsmath,amssymb,bm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+
 \usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{multirow}
 \usepackage{xcolor}
-\usepackage{hyperref}
-
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    citecolor=blue,
-    urlcolor=blue
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{PRLBlue}{RGB}{46,48,146}
+\definecolor{TRSHeader}{HTML}{273B52}
+\definecolor{TRSRowLight}{HTML}{F3F6FA}
+\definecolor{TRSRowShade}{HTML}{E5ECF4}
+\definecolor{TRSAccent}{HTML}{23588C}
+\newcounter{mainbookmark}
+\newcommand{\runinsection}[2][0.6\baselineskip]{%
+    \par\addvspace{#1}%
+    \stepcounter{mainbookmark}%
+    \pdfbookmark[1]{#2}{main.section.\arabic{mainbookmark}}%
+    \noindent\mbox{\color{PRLBlue}\itshape #2}\hspace{0.15em}---\hspace{0.3em}\ignorespaces
 }
+\usepackage{braket}
+\usepackage{CJK}
+\usepackage{indentfirst}
+\usepackage{cases}
+
+\usepackage{mathtools}
+
+\def\Eq#1{Eq.~(\ref{#1})}
+\def\Fig#1{Fig.~\ref{#1}}
+\def\avg#1{\left\langle#1\right\rangle}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\trans}{\mathsf{T}}
+\newcommand{\hc}{\dagger}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\bb}[1]{\bm{#1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\nnz}{\operatorname{nnz}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\usepackage[
+    colorlinks,
+    citecolor=PRLBlue,
+    linkcolor=PRLBlue,
+    urlcolor=PRLBlue,
+    bookmarksopen=true,
+    bookmarksopenlevel=1,
+    bookmarksdepth=2,
+]{hyperref}
+\newcommand{\subref}[1]{\textcolor{blue}{#1}}
+\newcommand{\ror}[2]{\href{https://ror.org/#1}{#2}}
+
+\usepackage{orcidlink}
+\usepackage{lipsum}
 
 % -------------------------------------------------------------------------
-% Pending HPC placeholders (replace cleanly in Round 2 once runs finish)
+% Pending HPC placeholders (synchronized with SM.tex; populated in Round 2)
 % -------------------------------------------------------------------------
 \newcommand{\pending}{\textnormal{\texttt{[HPC\_PENDING]}}}
-% Frustrated h < 0 transition for d = 2 (Doubled Ising)
 \newcommand{\hcmIsing}{\pending}
 \newcommand{\nuIsingNeg}{\pending}
 \newcommand{\betaNuIsingNeg}{\pending}
-% TY(Z_3, +1) (d = 3) transitions (h > 0 and h < 0)
 \newcommand{\hcpZthree}{\pending}
 \newcommand{\nuZthreePos}{\pending}
 \newcommand{\betaNuZthreePos}{\pending}
 \newcommand{\hcmZthree}{\pending}
 \newcommand{\nuZthreeNeg}{\pending}
 \newcommand{\betaNuZthreeNeg}{\pending}
-% Non-Abelian winding comparison (d = 2 vs d = 3 across h > 0 and h < 0)
 \newcommand{\pwIsingCrit}{\pending}
 \newcommand{\pwIsingNeg}{\pending}
 \newcommand{\pwZthreePos}{\pending}
 \newcommand{\pwZthreeCrit}{\pending}
 \newcommand{\pwZthreeNeg}{\pending}
-% L = 4 (3^48 states) full-space finite-Kv thermal proliferation
+\newcommand{\LfourParams}{\pending}
 \newcommand{\LfourPadmLow}{\pending}
 \newcommand{\LfourPadmHigh}{\pending}
 \newcommand{\LfourCrossT}{\pending}
@@ -41,123 +93,108 @@
 \newcommand{\LfourZedge}{\pending}
 \newcommand{\LfourBplaq}{\pending}
 \newcommand{\LfourCv}{\pending}
+\newcommand{\LfourPadm}{\pending}
+\newcommand{\LfourPallOdd}{\pending}
 
-% Clean framed placeholder when figures/fig2 or fig3 PDFs are not yet generated
+% Clean framed placeholder while Round 2 figures/fig2 and fig3 PDFs are generated
 \newcommand{\placeholderfig}[2]{%
-  \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.22cm}%
-  \textbf{#1}\\[2pt]\footnotesize #2\vspace{0.22cm}}}%
+  \fbox{\parbox{0.94\linewidth}{\centering\vspace{0.16cm}%
+  \textbf{#1}\\[2pt]\footnotesize #2\vspace{0.16cm}}}%
 }
 
-\DeclareMathOperator{\Tr}{Tr}
-\DeclareMathOperator{\sgn}{sgn}
-\DeclareMathOperator{\nnz}{nnz}
+\makeatletter
+\let\oldaddcontentsline\addcontentsline
+\renewcommand{\addcontentsline}[3]{}
+\makeatother
 
 \begin{document}
 
 \title{Tambara--Yamagami String-Nets Are Sign Problem-Free}
 
-\author{Shen-Hao Xu}
+\author{Shen-Hao Xu\,\orcidlink{0009-0009-7186-9321}}
 \affiliation{Tianjin University of Technology, Tianjin 300384, China}
 
-\author{Yin-Kai Yu}
+\author{Yin-Kai Yu\,\orcidlink{0009-0006-2589-2772}}
 \email{yuyinkai@iphy.ac.cn}
-\affiliation{Beijing National Laboratory for Condensed Matter Physics and Institute of Physics, Chinese Academy of Sciences, Beijing 100190, China}
+\affiliation{Beijing National Laboratory for Condensed Matter Physics\\ \& \ror{05cvf7v30}{Institute of Physics, Chinese Academy of Sciences}, Beijing 100190, China}
+\affiliation{\ror{05qbk4x57}{University of Chinese Academy of Sciences}, Beijing 100049, China}
 
-\author{Zhong-Chao Wei}
+\author{Zhong-Chao Wei\,\orcidlink{0000-0002-1708-4306}}
 \email{zcwei@thp.uni-koeln.de}
 \affiliation{Qingdao Binhai University, Qingdao 266555, China}
 
 \date{\today}
 
 \begin{abstract}
-Perturbed non-Abelian topological phases defeat conventional quantum Monte Carlo because their recoupling amplitudes violate local stoquasticity under finite-depth local unitary circuits (FDLUs) and lie outside finite-group twisted quantum doubles (TQDs) whenever quasiparticles have irrational quantum dimensions. We prove that every Tambara--Yamagami string-net $\mathrm{TY}(A,\chi,\epsilon)$---including Doubled Ising ($d_\sigma=\sqrt{2}$), $\mathrm{SU}(2)_2$, and complex $\mathbb{Z}_3$ ($d_\sigma=\sqrt{3}$)---admits a strictly non-negative stochastic series expansion (SSE) on the full edge space at arbitrary temperature, finite vertex energy $K_v$, and arbitrary noninvertible string tension $V(x)$. Measuring only the binary grade $x_e\in\{0,1\}$ separating Abelian strings from $\sigma$ compresses Abelian labels into an $O(d^2 N)$ integer fiber rank while guaranteeing an exact all-faces torus trace $+d=+|A|$ across all winding sectors despite microscopic $-1$ eigenvalues. We verify full-space thermodynamics against $531{,}441$-state exact diagonalization ($\le 1.76\sigma$), resolve the $h>0$ ($h_{c,+}/J=0.10482(5)$) and frustrated $h<0$ transitions for $d=2,3$, and establish sharp boundaries via a global torus holonomy theorem across $167$ TQD classes and a $\Theta(\varphi^{2L})$ wall in Doubled Fibonacci.
+    The sign problem poses a fundamental obstacle to unbiased quantum Monte Carlo simulations of non-Abelian topological matter, especially when recoupling phases produce negative loops, violate finite-depth circuit stoquasticity, or yield irrational quantum dimensions outside finite-group twisted quantum doubles. Here we prove that every Tambara--Yamagami string-net $\mathrm{TY}(A,\chi,\epsilon)$---including Doubled Ising ($d_\sigma=\sqrt{2}$), doubled $\mathrm{SU}(2)_2$, and complex $\mathbb{Z}_3$ string-nets ($d_\sigma=\sqrt{3}$)---admits a strictly nonnegative stochastic series expansion on the full edge Hilbert space at arbitrary temperature, finite vertex penalty $K_v$, and arbitrary diagonal string tension $V(x)$. Resolving only the binary distinction between Abelian strings and the noninvertible $\sigma$ string while tracing out unseen Abelian labels compresses internal degrees of freedom into $O(d^2 N)$ integer fiber ranks, while an all-faces odd-flip torus trace locks universally to $+d=|A|$ across all winding sectors despite microscopic $-1$ eigenvalues. Benchmarking against $531{,}441$-state exact diagonalization confirms quantitative agreement within $1.76\sigma$ even where vertex defects carry $98.15\%$ of the partition function. Our construction resolves the $d=2$ condensation critical point at $h_{c,+}/J=0.10482(5)$, reveals exact bulk $d$-independence with testable $d=3$ winding shifts and frustrated $h<0$ clock benchmarks, and charts sharp structural boundaries across $167$ cohomology classes and Doubled Fibonacci.
 \end{abstract}
 
 \maketitle
+\pdfbookmark[0]{Main Text}{main}
 
-\emph{Introduction.}---Unbiased quantum Monte Carlo (QMC) simulations of correlated topological phases require worldline expansions with non-negative weights~\cite{Sandvik1999SSE,Hen2021GeometricPhases,Wei2024Semigroup}. For two-dimensional bosonic topological orders, no-go theorems reveal ``intrinsic sign problems''~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}: whenever a local Hamiltonian maps to a termwise stoquastic one under a finite-depth local unitary circuit (FDLU), its modular $S$ and $T$ matrices admit a non-negative permutation form, forcing topological spins into complete sets of roots of unity. Since unconstrained two-dimensional quantum cellular automata reduce to FDLUs times lattice shifts~\cite{FreedmanHastings2020QCA}, and local indistinguishability~\cite{BravyiHastingsMichalakis2010TQO} forbids bounded-spread full-space diagonalizers on a torus, curing non-stoquastic topological phases requires dualities beyond unconstrained FDLUs.
+\phantomsection\label{sec:introduction}
+\runinsection[0pt]{Introduction}
+Quantum Monte Carlo (QMC) methods provide an essential, unbiased bridge between microscopic quantum many-body Hamiltonians and emergent macroscopic phases in more than one spatial dimension~\cite{Sandvik1999SSE,Wei2024Semigroup}. By sampling imaginary-time worldlines directly, QMC delivers numerically exact thermodynamics and critical exponents where mean-field or perturbative approximations break down. This capability relies on the positivity of configuration weights. Whenever quantum interference turns statistical weights negative or complex, the resulting sign problem induces an exponential scaling wall with system size and inverse temperature~\cite{Hen2021GeometricPhases}. Throughout computational physics, major progress has repeatedly followed the discovery of hidden algebraic representations that recast seemingly sign-problematic phases into strictly nonnegative measures.
 
-Shackleton bypassed FDLUs for finite-group twisted quantum doubles (TQDs) $\mathcal{D}^\omega(G)$~\cite{HuWanWu2013TQD,Shackleton2026TQD} via Hen's closed-walk criterion~\cite{Hen2021GeometricPhases}, constructing a non-local diagonal phase unitary $\tilde{U}$ that stays local on the flux-free subalgebra and yields positive stochastic series expansion (SSE) weights at zero runtime cost. Yet two barriers separate TQDs from perturbed Levin--Wen string-nets~\cite{LevinWen2005StringNet,Vidal2022PartitionLW,BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising,SchulzBurnell2016Frustrated,SchulzDusuelSchmidtVidal2013Golden}. Every bulk quasiparticle in $\mathcal{D}^\omega(G)$ has integer quantum dimension $|[g]|\dim\pi\in\mathbb{Z}$, excluding irrational dimensions such as $\sqrt{2}$ or $\sqrt{3}$. Moreover, diagonal unitaries require frozen fluxes and fail when plaquette moves branch into superpositions with negative or complex closed loops.
+For two-dimensional bosonic topological orders, however, the sign problem has appeared unusually rigid~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}. Whenever a local Hamiltonian maps to a termwise stoquastic one under a finite-depth local unitary circuit (FDLU), its bulk modular $S$ and $T$ matrices admit a nonnegative permutation form, restricting topological spins to complete sets of roots of unity~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}. Combined with the structure of two-dimensional quantum cellular automata~\cite{FreedmanHastings2020QCA} and local indistinguishability on a torus~\cite{BravyiHastingsMichalakis2010TQO}, genuinely non-Abelian orders long appeared beyond local sign cures. While untwisted non-Abelian quantum doubles $\mathcal{D}(G)$ already admit a stoquastic group-element basis and Shackleton recently bypassed FDLUs for finite-group twisted quantum doubles (TQDs) $\mathcal{D}^\omega(G)$~\cite{HuWanWu2013TQD,Shackleton2026TQD} using a nonlocal diagonal phase unitary $\tilde{U}$, two fundamental physical gaps remained. Every bulk quasiparticle in $\mathcal{D}^\omega(G)$ carries an integer quantum dimension~\cite{Ostrik2003ModuleCategories}, excluding irrational dimensions such as $\sqrt{2}$ and $\sqrt{3}$, and diagonal phase unitaries require frozen plaquette fluxes and strict vertex constraints, failing as soon as thermal excitations or plaquette moves branch into negative closed loops.
+
+Here we overcome both obstructions across the entire Tambara--Yamagami family $\mathrm{TY}(A,\chi,\epsilon)$~\cite{TambaraYamagami1998SelfDual} through a shift in what the Monte Carlo worldline resolves. Instead of demanding local stoquasticity or reversible diagonalization across every microscopic label, we follow only the binary grade $x_e\in\{0,1\}$ separating Abelian strings from the noninvertible string $\sigma$, tracing out the unseen Abelian labels within conserved symmetry sectors (\Fig{fig:overview}). Retaining the full edge space at finite temperature and finite vertex energy $K_v$ is quantitatively decisive. At a $2\times 2$ Doubled Ising benchmark with $K_v=0.75J$ and $\beta J=0.7$, projecting onto defect-free states discards $98.15\%$ of the thermal partition function. Tracing internal labels compresses every history with an inactive face to an $O(d^2 N)$ integer fiber rank, while an all-faces odd-flip torus trace equals $+d=|A|$ across all four winding sectors despite microscopic $-1$ eigenvalues. In the projected sector, this enables bias-free cluster QMC across Abelian boson condensation ($h>0$)~\cite{BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising} and geometrically frustrated $\sqrt{3}\times\sqrt{3}$ clock criticality ($h<0$)~\cite{MoessnerSondhi2001Frustration,SchulzBurnell2016Frustrated} inside $\mathcal{D}(A)$ symmetry-enriched topological (SET) order~\cite{HeinrichBurnellFidkowskiLevin2016SET}, exposes exact bulk $d$-independence with predictable $d=3$ winding shifts, and maps exact boundaries in $167$ TQD cohomology classes and Doubled Fibonacci.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.70\textwidth]{figures/fig1_overview.pdf}
-    \caption{Sign-problem resolution and phase diagram of $\mathrm{TY}(A,\chi,\epsilon)$. (a) Edges carry $a\in A$ ($x_e=0$) or $\sigma$ ($x_e=1$), flipped around face $p$ by $T_p$. Tracing unseen $A$-labels turns native four-step loops into $O(d^2 N)$ ranks $m(x,\eta,q)\ge 0$ and all-faces trace $\Tr(W)=+d$. (b) Phase diagram for $V(x)=-h\sum_e (-1)^{x_e}$ across frustrated $\sqrt{3}\times\sqrt{3}$ clock $+\,\mathcal{D}(A)$ SET ($h<h_{c,-}$), $\mathcal{Z}(\mathrm{TY})$, and $\mathcal{D}(A)$ ($h>h_{c,+}$) for $d=2,3$.}
+    \includegraphics[width=\linewidth]{figures/fig1_schematic.pdf}
+    \caption{\textbf{Sign-free hierarchy and global phase diagram of $\mathrm{TY}(A,\chi,\epsilon)$.}
+    \textbf{a}, Nested hierarchy of sign-free representations showing finite-depth local unitary circuits (FDLUs, $d=1$) and integer-dimension twisted quantum doubles ($\sqrt{d}\in\mathbb{Z}$, trivial holonomy $\Phi_\omega\equiv +1$) inside the finite-$K_v$, finite-$T$ Tambara--Yamagami grade-trace regime ($d_\sigma=\sqrt{d}$), which traces out unseen Abelian labels $a\in A$ around $\sigma$-loops flipped by $T_p$ on the honeycomb lattice while generic non-Abelian orders such as Fibonacci lie outside.
+    \textbf{b}, Schematic projected $T=0$ phase diagram (valid at finite $K_v > |h|-J/2$) versus string tension $h/J$ for $V(x)=-h\sum_e(-1)^{x_e}$, contrasting the measured $h>0$ Ising condensation at $h_{c,+}/J=0.10482(5)$ into $\mathcal{D}(A)$ ($\mathbb{Z}_2$ toric code at $d=2$) and its ferromagnetic order parameter $\langle m_{\mathrm{FM}}^2\rangle$ with the anticipated frustrated $h<0$ $\sqrt{3}\times\sqrt{3}$ clock transition ($3\langle|m_K|^2\rangle$) inside $\mathcal{D}(A)$ symmetry-enriched topological (SET) order, alongside ground-state degeneracies for $d=2$ and $d=3$.}
     \label{fig:overview}
 \end{figure*}
 
-Here we cross both barriers by proving that every Tambara--Yamagami string-net $\mathrm{TY}(A,\chi,\epsilon)$~\cite{TambaraYamagami1998SelfDual} is strictly sign problem-free on the full edge space at arbitrary temperature and finite vertex energy $K_v$. Tracking only a binary grade $x_e\in\{0,1\}$ distinguishing Abelian strings from $\sigma$ leaves Abelian labels unobserved (Fig.~\ref{fig:overview}). Worldline weights collapse to non-negative integer fiber dimensions computable in $O(d^2 N)$ time for fixed $d=|A|$, except when every torus face flips oddly. There, microscopic $-1$ eigenvalues occur at trivial winding, yet their exact torus trace equals $+d$ across all four winding sectors for both Frobenius--Schur signs $\epsilon=\pm 1$ and arbitrary complex $\chi$. This enables bias-free cluster QMC across condensation ($h>0$) and frustrated ($h<0$) transitions outside TQDs, bounded by a torus holonomy theorem across $167$ TQD classes and a $\Theta(\varphi^{2L})$ wall in Doubled Fibonacci.
+\phantomsection\label{sec:model}
+\runinsection{Tambara--Yamagami models and native obstructions}
+A fusion category $\mathrm{TY}(A,\chi,\epsilon)$ joins a finite Abelian group $A$ of order $d=|A|$ (written additively with vacuum $0$) to a single noninvertible object $\sigma$~\cite{TambaraYamagami1998SelfDual,GelakiNaiduNikshych2009Centers} obeying $a\otimes b = a+b$, $a\otimes\sigma = \sigma\otimes a = \sigma$, and $\sigma\otimes\sigma = \bigoplus_{a\in A} a$, with $\bar{a}=-a$ and $\bar{\sigma}=\sigma$. Their quantum dimensions are $d_a=1$ and $d_\sigma=\sqrt{d}$, giving total squared dimension $\mathcal{D}^2=2d$. Representative microscopic inputs include the Ising fusion category ($A=\mathbb{Z}_2$, $d=2$, $\epsilon=+1$, yielding Doubled Ising bulk order), its $\epsilon=-1$ counterpart (yielding doubled $\mathrm{SU}(2)_2$ bulk order), and complex $\mathbb{Z}_3$ string-nets ($A=\mathbb{Z}_3$, $d=3$, $d_\sigma=\sqrt{3}$, $\epsilon=+1$). Nontrivial recoupling $F$-symbols arise from a symmetric nondegenerate pairing $\chi\colon A\times A\to U(1)$ and Frobenius--Schur sign $\epsilon=\pm 1$, specifically $\chi(a,b)=(-1)^{ab}$ for $\mathbb{Z}_2$ and $\omega^{ab}$ ($\omega=\ee^{2\pi\ii/3}$) for $\mathbb{Z}_3$, where reversing an edge's orientation maps label $1$ to $-1\equiv 2\pmod 3$~\cite{HahnWolf2020GeneralizedSN} (full $F$-symbols are given in Supplemental Material, Sec.~\ref{sec:S1}). The bulk Drinfeld center $\mathcal{Z}(\mathrm{TY})$ hosts $2d$ quasiparticles of irrational dimension $\sqrt{d}$ whenever $d$ is nonsquare~\cite{GelakiNaiduNikshych2009Centers,Ostrik2003ModuleCategories}, and both doubled $\mathrm{SU}(2)_2$ and $\mathcal{Z}(\mathrm{TY}(\mathbb{Z}_3,+1))$ violate FDLU root-of-unity spin tests~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}.
 
-\emph{Tambara--Yamagami models and native obstructions.}---A model $\mathrm{TY}(A,\chi,\epsilon)$ joins an Abelian group $A$ of order $d=|A|$ (written additively with vacuum $0$) to one noninvertible string $\sigma$~\cite{TambaraYamagami1998SelfDual,GelakiNaiduNikshych2009Centers} obeying $a\otimes b = a+b$, $a\otimes\sigma = \sigma\otimes a = \sigma$, and $\sigma\otimes\sigma = \bigoplus_{a\in A} a$, with duals $\bar{a}=-a$ and $\bar{\sigma}=\sigma$. Dimensions are $d_a=1$ and $d_\sigma=\sqrt{d}$, giving $\mathcal{D}^2=2d$. Examples include Doubled Ising ($A=\mathbb{Z}_2$, $d=2$, $d_\sigma=\sqrt{2}$, $\epsilon=+1$), $\mathrm{SU}(2)_2$ ($A=\mathbb{Z}_2$, $\epsilon=-1$), and complex $\mathbb{Z}_3$ string-nets ($A=\mathbb{Z}_3$, $d=3$, $d_\sigma=\sqrt{3}$, $\epsilon=+1$).
-
-Corner recoupling amplitudes $F(a,b,c;t,e,f)$ taking $((ab)_e c)_t$ to $(a(bc)_f)_t$ equal $+1$ on allowed channels except three families fixed by a symmetric nondegenerate pairing $\chi:A\times A\to U(1)$ ($\chi(a+b,c)=\chi(a,c)\chi(b,c)$, $\chi(a,\cdot)=1\iff a=0$) and Frobenius--Schur sign $\epsilon=\pm 1$~\cite{GelakiNaiduNikshych2009Centers}:
-\begin{align}
-F(a,\sigma,b;\sigma,\sigma,\sigma) &= \chi(a,b), \quad
-F(\sigma,b,\sigma;a,\sigma,\sigma) = \chi(b,a), \nonumber\\
-F(\sigma,\sigma,\sigma;\sigma,a,b) &= \frac{\epsilon}{\sqrt{d}}\,\overline{\chi(a,b)}.
-\label{eq:Fsymbols}
-\end{align}
-Specifically, $\chi(a,b)=(-1)^{ab}$ for $\mathbb{Z}_2$ and $\omega^{ab}$ ($\omega=e^{2\pi i/3}$) for $\mathbb{Z}_3$, distinguishing $1$ from $-1$~\cite{HahnWolf2020GeneralizedSN}. As shown below, the bulk topological order $\mathcal{Z}(\mathrm{TY})$ (its Drinfeld center) contains $2d$ quasiparticles of dimension $\sqrt{d}$~\cite{GelakiNaiduNikshych2009Centers}. For any non-square $d$ ($2,3,5,6,\dots$), $\sqrt{d}\notin\mathbb{Z}$ excludes all finite-group TQDs~\cite{Ostrik2003ModuleCategories}, while $\mathrm{SU}(2)_2$ and $\mathrm{TY}(\mathbb{Z}_3,+1)$ also violate FDLU root-of-unity spin tests~\cite{SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}.
-
-On a connected periodic honeycomb torus of $N$ unit cells ($N_p=N$ faces, $N_v=2N$ vertices, $E=3N$ oriented edges) with full $(d+1)^E$-dimensional Hilbert space~\footnote{See Supplemental Material for oriented plaquette kernels, rotation no-go proofs, binary-input Smith counting, defect updates, torus holonomy and Morita proofs, and Fibonacci scaling.}, $Q_v$ tests vertex fusion admissibility ($1$ if allowed, $0$ otherwise) and $B_p^s$ inserts an $s$-loop inside face $p$ via Eq.~\eqref{eq:Fsymbols} in positive vertex normalization, acting as zero unless all six incident vertices satisfy $Q_v=1$ before and after the move~\cite{HahnWolf2020GeneralizedSN,Note1}. With $x_e=1$ on $\sigma$ edges and $x_e=0$ on Abelian edges, the Hamiltonian is
+On a connected periodic honeycomb torus of $N$ unit cells ($N_p=N$ faces, $N_v=2N$ vertices, $E=3N$ oriented edges) carrying the full $(d+1)^E$-dimensional Levin--Wen string-net Hilbert space~\cite{LevinWen2005StringNet,HahnWolf2020GeneralizedSN}, $Q_v$ tests vertex fusion admissibility ($1$ if allowed, $0$ otherwise) and $B_p^s$ inserts an $s$-loop inside face $p$ in positive vertex normalization, vanishing unless all six incident vertices satisfy $Q_v=1$ before and after the move~\cite{HahnWolf2020GeneralizedSN}. Assigning binary grade $x_e=0$ to $a\in A$ and $x_e=1$ to $\sigma$, the Hamiltonian reads
 \begin{equation}
-H = -\sum_v K_v Q_v - \sum_p J_p B_p + V(x),
-\label{eq:H}
+    H = -\sum_v K_v Q_v - \sum_p J_p B_p + V(x),
+    \label{eq:H}
 \end{equation}
-with $B_p = (2d)^{-1}(\sum_{a\in A} B_p^a + \sqrt{d}\, B_p^\sigma)$, $\beta\ge 0$, $J_p\ge 0$, $K_v\in\mathbb{R}$, and real grade potential $V(x)$ such as $V(x)=-h\sum_e(-1)^{x_e}$. Everywhere on the full space, $[B_p^s,B_{p'}^t]=0$ ($p\neq p'$) and $[Q_v,H]=0$.
+with $B_p=(2d)^{-1}(\sum_{a\in A}B_p^a + \sqrt{d}\,B_p^\sigma)$, $\beta\ge 0$, $J_p\ge 0$, $K_v\in\mathbb{R}$, and arbitrary real diagonal tension $V(x)$ such as $V(x)=-h\sum_e(-1)^{x_e}$. Everywhere on the full edge space, $[B_p^s,B_{p'}^t]=0$ ($p\neq p'$) and $[Q_v,H]=0$.
 
-In the native edge basis, Eq.~\eqref{eq:H} fails positivity for all $d>1$. Fix all six external legs of hexagon $p$ to $\sigma$, put $u=(u_1,u_2,u_3)\in A^3$ on odd rim edges with $\sigma$ on even ones, and flip via $B_p^\sigma$ to $v=(v_1,v_2,v_3)\in A^3$ on even rim edges to find~\cite{Note1}
+In the native edge basis, \Eq{eq:H} suffers unconditional sign obstructions for every $d>1$ (Supplemental Material, Sec.~\ref{sec:S2}). Fixing $\sigma$ on all six external legs of an ordinary hexagon $p$ and alternating Abelian labels around its rim generates an exact $d^3\times d^3$ transition block under $B_p^\sigma$ governed by three products of $\chi$~\cite{GelakiNaiduNikshych2009Centers}. Picking $a,b\in A$ with $\chi(b,a)\neq 1$ yields a four-step closed walk in $-H$ of amplitude $J_p^4\chi(b,a)/(2d^2)^4 \notin \mathbb{R}_{\ge 0}$ on any face with $J_p>0$ ($-2^{-12}J_p^4$ at $d=2$ and $\omega J_p^4/104976$ at $d=3$). On the compact $2\times 2$ torus, distinct four-step walks in $B_0$ with transition magnitudes $1/(4\sqrt{2})$ and $1/(6\sqrt{3})$ already reach $-2^{-10}$ in Doubled Ising and $\omega/11664$ in $\mathrm{TY}(\mathbb{Z}_3,+1)$ [\Fig{fig:overview}\subref{a}]. Because grade flips uniquely identify the active face, Hen's closed-walk criterion~\cite{Hen2021GeometricPhases} excludes all diagonal phase unitaries, while single-edge rotations supported on uniquely fixed witness edges and $Q_v$-preserving product rotations likewise fail to remove these signs (Supplemental Material, Sec.~\ref{sec:S2}).
+
+\phantomsection\label{sec:theorem}
+\runinsection{Positive worldline expansion and \texorpdfstring{$+d$}{+d} torus trace}
+To bypass local basis obstructions, we resolve only $x_e\in\{0,1\}$ and exploit commuting internal symmetries. Fix binary vertex outcomes $q=(q_v)\in\{0,1\}^{N_v}$ and let $G$ denote the good faces whose six vertices satisfy $q_v=1$. On every $p\in G$, the Abelian loop operators obey $B_p^a B_p^b = B_p^{a+b}$ and $(B_p^a)^\dagger = B_p^{-a}$, forming a unitary representation of $A$ labeled by characters $\eta=(\eta_p)_{p\in G}\in \widehat{A}^{|G|}$. Because $B_p^a$ preserves $x_e$, all projectors onto $q$, $\eta$, and $x$ commute simultaneously, decomposing the full edge space into orthogonal fibers $\mathcal{H}_{x,\eta,q}$ of integer dimension $m(x,\eta,q)=\dim\mathcal{H}_{x,\eta,q}$.
+
+Splitting $B_p=(P_p+T_p)/2$ with $P_p=d^{-1}\sum_{a\in A}B_p^a$ and $T_p=B_p^\sigma/\sqrt{d}$ yields $T_p^2=P_p$ and $T_p^\dagger=T_p$. Both vanish off $G$, whereas on $G$, $P_p$ projects onto trivial character $\eta_p=1$ and forces $T_p=0$ whenever $\eta_p\neq 1$ since $\|T_p u\|^2=\langle u|P_p|u\rangle=0$. On the active faces $D=\{p\in G:\eta_p=1\}$, each $T_p$ acts as a commuting Hermitian involution flipping the six rim grades, $x\mapsto x+\partial p\pmod 2$, transporting $\mathcal{H}_{x,\eta,q}$ unitarily onto $\mathcal{H}_{x+\partial p,\eta,q}$. With $\Gamma_p=J_p/2\ge 0$ and $C=\sum_v K_v q_v + \sum_{p\in D}\Gamma_p$, expanding the full-space partition function $Z=\Tr(\ee^{-\beta H})$ in continuous imaginary time~\cite{Sandvik1999SSE} over ordered active-face sequences $(p_1,\dots,p_n)\in D^n$ and simplex times $0<t_1<\dots<t_n<\beta$ starting from $x_0$ gives
 \begin{equation}
-\frac{\langle v|B_p^\sigma|u\rangle}{2\sqrt{d}} = \frac{\chi(v_1,u_2-u_1)\,\chi(v_2,u_2+u_3)\,\overline{\chi(v_3,u_1+u_3)}}{2d^2}.
+\begin{aligned}
+    Z &= \sum_{q,\eta,x_0} \sum_{n\ge 0} \sum_{(p_1,\dots,p_n)\in D^n}
+    \int_{0<t_1<\dots<t_n<\beta}\!\!\! \dd^n t \\
+    &\quad \times \ee^{\beta C-\int_0^\beta V(x(t))\dd t}
+    \left(\prod_{j=1}^n \Gamma_{p_j}\right)\delta_{x(\beta),x_0}\,\mathcal{M},
+\end{aligned}
+\label{eq:Z_worldline}
 \end{equation}
-Taking $a,b\in A$ with $\chi(b,a)\neq 1$ and restricting $u\in\{0,(0,a,0)\}$, $v\in\{0,(b,0,0)\}$ gives a four-step closed walk of weight $\chi(b,a)/(2d^2)^4 \notin\mathbb{R}_{\ge 0}$, explicitly $-2^{-10}$ in Doubled Ising and $\omega/11664$ in $\mathrm{TY}(\mathbb{Z}_3,+1)$. Since grade flips identify the active face, no diagonal phase unitary~\cite{Hen2021GeometricPhases}, single-edge rotation, or vertex-preserving product rotation cures this obstruction~\cite{Note1}.
+where $\mathcal{M}=\Tr_{\mathcal{H}_{x_0,\eta,q}}(\prod_{j=1}^n T_{p_j})$.
 
-\emph{Positive fiber-trace expansion and $+d$ torus trace.}---We resolve only $x_e\in\{0,1\}$ and trace out unseen Abelian labels via commuting symmetries. Fix binary vertex outcomes $q=(q_v)\in\{0,1\}^{N_v}$ and let $G$ be the good faces whose six vertices satisfy $q_v=1$. On each $p\in G$, the Abelian loops obey $B_p^a B_p^b = B_p^{a+b}$ and $(B_p^a)^\dagger = B_p^{-a}$, forming a unitary representation of $A$ with characters $\eta_p:A\to U(1)$ projected by $\Pi_{p,\eta_p}=d^{-1}\sum_{a\in A}\overline{\eta_p(a)}B_p^a$. Because Abelian loops preserve $x_e$, all projectors onto $q$, $\eta=(\eta_p)_{p\in G}$, and $x$ commute, splitting the Hilbert space into orthogonal fibers $\mathcal{H}_{x,\eta,q}$ of dimension $m(x,\eta,q)=\dim\mathcal{H}_{x,\eta,q}$.
-
-Write $B_p=(P_p+T_p)/2$ with $P_p=d^{-1}\sum_{a\in A}B_p^a$ and $T_p=B_p^\sigma/\sqrt{d}$. Fusion gives $T_p^2=P_p$ and $T_p^\dagger=T_p$. Both vanish off $G$, while on $G$, $P_p$ projects onto $\eta_p=1$ and kills $T_p$ for $\eta_p\neq 1$ since $\|T_p u\|^2=\langle u|P_p|u\rangle=0$. Define active faces $D=\{p\in G:\eta_p=1\}$. Every $T_p$ ($p\in D$) acts as a commuting Hermitian involution flipping the six rim bits of $p$, $x\mapsto x+\partial p\pmod 2$, transporting $\mathcal{H}_{x,\eta,q}$ unitarily onto $\mathcal{H}_{x+\partial p,\eta,q}$.
-
-With $\Gamma_p=J_p/2\ge 0$ and $C=\sum_v K_v q_v + \sum_{p\in D}\Gamma_p$, expanding $\Tr(e^{-\beta H})$ in continuous imaginary time~\cite{Sandvik1999SSE} over ordered active flips $0<t_1<\dots<t_n<\beta$ from $x_0$ gives $Z=\sum_{q,\eta,x_0}\sum_{n\ge 0}\int d^n t\, e^{\beta C-\int_0^\beta V(x(t))dt}\mathcal{M}\prod_{j=1}^n \Gamma_{p_j}$, where $\mathcal{M}=\Tr_{\mathcal{H}_{x_0,\eta,q}}(\prod_{j=1}^n T_{p_j})$ vanishes unless $x(\beta)=x_0$. Letting $k_p\in\{0,1\}$ be the flip-count parity on face $p$ ($k_p=0$ off $D$), closure requires $\sum_p k_p\partial p=0\pmod 2$. Since every honeycomb edge joins two faces, connectivity locks all $k_p$ equal, leaving two trace branches:
+An edge returns to its initial grade $x_0$ if and only if its two adjacent faces share the same flip-count parity $k_p\in\{0,1\}$ (with $k_p=0$ off $D$). On a connected honeycomb torus, equal parity propagates across every edge and locks all $k_p$ identical, collapsing $\mathcal{M}$ into two branches:
 \begin{equation}
-\mathcal{M} = \begin{cases}
-m(x_0,\eta,q), & k_p = 0 \;\forall p, \\
-\Tr_{\mathcal{H}_{x_0,1,1}}(W), \quad W = \prod_p T_p, & k_p = 1 \;\forall p.
-\end{cases}
-\label{eq:M}
+    \mathcal{M} = \begin{cases}
+        m(x_0,\eta,q), & k_p = 0 \;\forall p, \\
+        \Tr_{\mathcal{H}_{x_0,1,1}}(W), \quad W = \prod_p T_p, & k_p = 1 \;\forall p.
+    \end{cases}
+    \label{eq:M_branches}
 \end{equation}
-The first branch is a non-negative integer. The second occurs only when every face is active ($q_v=1$, $\eta_p=1$ everywhere) and flips oddly.
 
-Since flips intertwine $W$, $\Tr_{\mathcal{H}_{x_0,1,1}}(W)=2g_w-m_w$ depends only on the $\mathbb{Z}_2$ spatial homology class $w\in H_1(T^2,\mathbb{Z}_2)$ of the closed $\sigma$-loops in $x_0$, where $m_w=\dim\mathcal{H}_{x_0,1,1}$ and $g_w$ counts $+1$ eigenvalues of $W$. At $w=0$ ($x_0=0$), admissible Abelian labelings are divergence-free $A$-currents modulo face boundaries, leaving two torus $A$-fluxes so $m_0=|H_1(T^2,A)|=d^2$. For $w\neq 0$, choosing one simple essential $\sigma$-loop of length $\ell$ fixes all $N_v-\ell$ off-loop tree divergences uniquely from leaves inward, leaving $d^{N_p}$ labelings; modding out $d^{N_p-1}$ non-constant face shifts bounds $m_w\le d$~\cite{Note1}. At $V=0$ ($K_v,J_p>0$), transport across flip paths is single-valued iff $W=+1$, equating $g_w$ with the fixed-point torus ground-state degeneracy ($\mathrm{GSD}$) of $\mathcal{Z}(\mathrm{TY})$ in class $w$.
+\begin{theorem}[Positive fiber-trace SSE]
+\label{thm:ty_sse}
+For every $\mathrm{TY}(A,\chi,\epsilon)$ string-net on a connected honeycomb torus, every worldline weight in Eqs.~\eqref{eq:Z_worldline}--\eqref{eq:M_branches} is real and nonnegative at arbitrary $\beta\ge 0$, $K_v\in\mathbb{R}$, $J_p\ge 0$, and real diagonal tension $V(x)$. Specifically, the even branch equals the integer fiber rank $m(x_0,\eta,q)\ge 0$, computable in $O(d^2 N)$ operations, and the all-faces odd-flip branch ($q_v=\eta_p=1$ everywhere) satisfies $\Tr_{\mathcal{H}_{x_0,1,1}}(W)=+d$ identically across all four $\mathbb{Z}_2$ spatial winding sectors.
+\end{theorem}
 
-In $\mathcal{Z}(\mathrm{TY})$~\cite{GelakiNaiduNikshych2009Centers}, bulk anyons comprise $2d$ Abelian excitations $X$ ($d_X=1$), $c=d(d-1)/2$ paired excitations $Y$ ($d_Y=2$), and $2d$ odd excitations $Z$ ($d_Z=\sqrt{d}$), giving $\mathrm{GSD}=4d+c$. An order-two grading boson $b$ measures $(-1)^{x_e}$ along core and meridian dual cuts, fixing winding signs $(s_1,s_2)\in\{\pm 1\}^2$. Fusing with $b$ swaps the two lifts of $X$ and $Z$ while fixing $Y$, whereas encircling the core yields $-1$ on $Z$ and $+1$ on $X,Y$~\cite{GelakiNaiduNikshych2009Centers}. Projecting by $\frac{1}{4}(1+s_1 b_{\mathrm{core}})(1+s_2 b_{\mathrm{mer}})$ yields $g_0=d(d+1)/2$ ($w=0$) and $g_w=d$ ($w\neq 0$). Together with $d=g_w\le m_w\le d$, this fixes $m_w=d$ for $w\neq 0$ and proves the universal torus trace $\Tr_{\mathcal{H}_{x_0,1,1}}(W) = 2g_w - m_w = +d$ across all four winding sectors ($d(d+1)-d^2=+d$ at $w=0$ and $2d-d=+d$ at $w\neq 0$). Although $W$ carries $d(d-1)/2$ negative eigenvalues at $w=0$, tracing over Abelian fibers ensures strictly non-negative weights for every $A$, $\chi$, and $\epsilon=\pm 1$.
+The origin of the universal $+d$ torus trace is transparent physically (Supplemental Material, Sec.~\ref{sec:S3_traceW}). Since $W=\prod_p T_p$ is a Hermitian involution ($W^2=1$) intertwined by flips, its trace depends only on the $\mathbb{Z}_2$ spatial homology class $w\in H_1(T^2,\mathbb{Z}_2)$ of the closed $\sigma$-loops in $x_0$, and reads $\Tr_{\mathcal{H}_{x_0,1,1}}(W)=g_w-(m_w-g_w)=2g_w-m_w$, where $m_w=\dim\mathcal{H}_{x_0,1,1}$ and $g_w$ counts $+1$ eigenvalues. At $V=0$ ($K_v,J_p>0$), single-valued transport around closed flip cycles holds iff $W=+1$, equating $g_w$ with the torus ground-state degeneracy of the Drinfeld center $\mathcal{Z}(\mathrm{TY})$ in sector $w$. In $\mathcal{Z}(\mathrm{TY})$~\cite{GelakiNaiduNikshych2009Centers}, bulk anyons consist of $2d$ Abelian excitations $X$ ($d_X=1$), $c=d(d-1)/2$ paired excitations $Y$ ($d_Y=2$), and $2d$ odd excitations $Z$ ($d_Z=\sqrt{d}$). Projecting by the order-two grading boson $b$ that measures $(-1)^{x_e}$ around core and meridian cycles yields $g_0=d(d+1)/2$ and $g_{w\neq 0}=d$. Meanwhile, divergence-free $A$-currents modulo face boundaries give $m_0=|H_1(T^2,A)|=d^2$, and choosing an essential $\sigma$-loop with tree divergence fixing on $w\neq 0$ forces $d=g_w\le m_w\le d$. Together, $2g_w-m_w=+d$ holds in all four sectors ($d(d+1)-d^2=+d$ at $w=0$, $2d-d=+d$ at $w\neq 0$) even though $W$ hosts $d(d-1)/2$ microscopic $-1$ eigenvalues at $w=0$.
 
-\emph{Polynomial fiber counting and cluster algorithm.}---To compute $m(x,\eta,q)$ at finite $K_v$ and arbitrary $\eta$, inspect the $E_0$ even edges ($x_e=0$) carrying $z_e\in A$. Two-$\sigma$ vertices pass automatically, odd-$\sigma$ vertices force $m=0$ if $q_v=1$, and all-even vertices $V_0$ test divergence $\delta_v(z)$ via $d^{-1}\sum_{u\in A} w_v(u)\chi(u,\delta_v(z))$, with $w_v(u)=1$ ($q_v=1$) and $w_v(u)=d\,\mathbf{1}_{u=0}-1$ ($q_v=0$). On each $p\in G$, the Abelian loop acts on $\mathbb{C}[A^{E_0}]$ as a shift times clock, $U_p(a)|z\rangle = L_p(a;z)|z+t_p(a)\rangle$~\cite{Note1}. Multiplying all $U_p(a_p)$ and vertex clocks $\prod_{v\in V_0}\chi(u_v,\delta_v(z))$ leaves only their simultaneous kernel $R_0$, where the product restricts to a character $c(a,u)$:
-\begin{align}
-m(x,\eta,q) &= d^{E_0-|G|-|V_0|}\sum_{(a,u)\in R_0} c(a,u) \nonumber\\
-&\quad \times \prod_{p\in G}\overline{\eta_p(a_p)} \prod_{v\in V_0} w_v(u_v).
-\label{eq:m_rank}
-\end{align}
-Adjacent faces shift shared even edges oppositely, and zero total clock locks endpoint parameters across even edges. Spanning-tree propagation from one root vertex fixes $(a_p,u_v)$ from two initial $A$-parameters, proving $|R_0|\le d^2$ independently of $N$ in $O(d^2 N)$ time~\cite{Note1}. On the reference fiber $x=0$ ($q=\eta=1$), shift invariance forces $|\langle U\rangle|<1$ on one of two crossing $A$-shift and $\lambda$-flux cycles, creating non-decaying connected correlations $1-|\langle U\rangle|^2>0$ between separated loops. No FDLU with ancillas can realize this basis on the full product space. Working in conserved sectors preserves $O(1)$ access to $V(x)$, $Q_v$, $B_p^a$, and grade correlations.
-
-\begin{table*}[t]
-\caption{Full-space $2\times 2$ Doubled Ising ($3^{12}=531{,}441$ states) ED vs positive SSE ($4{,}718{,}592$ histories per point, $\langle\mathrm{sign}\rangle\equiv 1$), plus $L=4$ ($3^{48}\approx 7.98\times 10^{22}$ states) finite-$K_v$ SSE at $J=1$.}
-\label{tab:ed_sse}
-\begin{ruledtabular}
-\begin{tabular}{lccccc}
-$(\beta,h,K_v)$ & Method & $\langle H\rangle$ & $\langle(-1)^{x_e}\rangle$ & $\langle B_p\rangle$ & $C_V$ \\
-\colrule
-$(0.7,0.21,0.75)$ & ED  & $-4.059248$    & $0.426191$    & $0.0106773$    & $0.885055$ \\
-                  & SSE & $-4.05814(63)$ & $0.42602(14)$ & $0.010724(36)$ & $0.88528(87)$ \\
-$(1.4,0.11,1.4)$  & ED  & $-13.236174$   & $0.253133$    & $0.540919$     & $9.753534$ \\
-                  & SSE & $-13.2357(10)$ & $0.25314(17)$ & $0.54091(18)$  & $9.7561(84)$ \\
-$(2.1,0.12,1.4)$  & ED  & $-14.817490$   & $0.306323$    & $0.797153$     & $3.903909$ \\
-                  & SSE & $-14.81703(58)$& $0.30626(18)$ & $0.79708(16)$  & $3.9049(57)$ \\
-\colrule
-$L=4$ ($3^{48}$)  & SSE & \LfourEnergy   & \LfourZedge    & \LfourBplaq    & \LfourCv \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-On the active sector ($q=\eta=1$) with $V(x)=-\sum_e h_e(-1)^{x_e}$, picking one reference grade $x^*(w)$ with $\xi_e(w)=(-1)^{x_e^*(w)}$ per spatial winding $w$ maps edges between dual triangular faces $p,p'$ to Ising spins $s_p=\pm 1$ via $(-1)^{x_e}=\xi_e(w)s_p s_{p'}$. Active flips reverse $s_p$, and worldlines obey periodic ($t=0$) or antiperiodic ($t=1$) time seams $s_p(\beta)=(-1)^t s_p(0)$. Removing global spin-reversal redundancy using $\Tr(W)=+d$ weights the eight spacetime twists $(w,t)$ by $\frac{1}{2}m_w$ ($t=0$) and $\frac{1}{2}d$ ($t=1$) (weights $2$ for $(0,0)$ and $1$ otherwise in Ising, or $9/2$ and $3/2$ in $\mathrm{TY}(\mathbb{Z}_3)$). Placing cuts at rate $\Gamma_p$ and bridges at rate $2|h_e|$ when $\xi_e(w)s_p s_{p'}=\sgn(h_e)$~\cite{BloteDeng2002TFIM} flips clusters and switches all eight $(w,t)$ twists cleanly for both $h_e>0$ and frustrated $h_e<0$~\cite{Note1}.
+For general $q$ and $\eta$, Fourier expansion of failed vertex checks $1-Q_v$ and Abelian shifts $B_p^a$ on the $E_0$ even edges collapses the trace over $A$-labels into a simultaneous shift-clock kernel $R_0$. Spanning-tree propagation across even edges proves $|R_0|\le d^2$ independently of $N$ (Supplemental Material, Sec.~\ref{sec:S3_counting}), yielding $m(x,\eta,q)$ in $O(d^2 N)$ operations alongside the evaluation cost of $V(x)$ ($O(1)$ per flip for local potentials). Moreover, on the reference fiber $x=0$ ($q=\eta=1$), noncommuting crossing $A$-shift and $\lambda$-flux loops produce a distance-independent connected two-loop correlation $1-|\langle U\rangle|^2>0$ between separated homologous copies, proving that no FDLU with local product ancillas can realize this permutation basis on the full edge space (Supplemental Material, Sec.~\ref{sec:S3}).
 
 \begin{figure}[t]
     \centering
@@ -168,12 +205,27 @@ On the active sector ($q=\eta=1$) with $V(x)=-\sum_e h_e(-1)^{x_e}$, picking one
             \includegraphics[width=\linewidth]{figures/fig2_fullspace.pdf}%
         }{%
             \placeholderfig{Figure 2 Placeholder [HPC Data Pending]}{%
-            (a) $2\times 2$ ($531{,}441$-state) ED vs SSE pulls ($\le 1.76\sigma$). (b) $L=4$ ($3^{48}$-state) finite-$K_v$ defect proliferation $p_{\mathrm{adm}}(T)$.}%
+            \textbf{a}, Verified $2\times 2$ ($531{,}441$-state) ED vs positive SSE observables ($\le 1.76\sigma$, $p_{\mathrm{adm}}=0.01855(6)$ at $\beta J=0.7$). \textbf{b}, Prospective $L=4$ ($3^{48}$-state) finite-$K_v$ thermal defect crossover $p_{\mathrm{adm}}(T)$.}%
         }%
     }
-    \caption{Full-space finite-$K_v$ benchmark ($J=1$). (a) All 12 observables in Table~\ref{tab:ed_sse} match within $1.76\sigma$ ($\langle\mathrm{sign}\rangle\equiv 1$). At $(0.7,0.21,0.75)$, $p_{\mathrm{adm}}=1.855\%$. (b) $L=4$ ($3^{48}$ states) SSE tracks defect proliferation at $T_{\mathrm{def}}/J=\LfourCrossT$ from $p_{\mathrm{adm}}=\LfourPadmLow$ to $\LfourPadmHigh$.}
-    \label{fig:fullspace}
+    \caption{\textbf{Full-space finite-$K_v$ verification against exact diagonalization ($J=1$).}
+    \textbf{a}, Verified comparison between positive SSE (open symbols) and $531{,}441$-state ED (solid points/lines) on the $2\times 2$ Doubled Ising torus across thermal defect regimes (numerical values in SM Table~\ref{tab:S4_ed}). All $12$ observables match within $1.76\sigma$ at $\langle\mathrm{sign}\rangle\equiv 1$, including $(\beta,h,K_v)=(0.7,0.21,0.75)$ where $p_{\mathrm{adm}}=0.01855(6)$ matches ED ($0.01849$).
+    \textbf{b}, Prospective $L=4$ ($3^{48}$-state) finite-$K_v$ defect crossover at $(h,K_v)=\LfourParams$, targeting $p_{\mathrm{adm}}(T_{\mathrm{def}})=1/2$ ($T_{\mathrm{def}}/J=\LfourCrossT$, spanning $\LfourPadmLow$ to $\LfourPadmHigh$).}
+    \label{fig:benchmark}
 \end{figure}
+
+\phantomsection\label{sec:benchmarks}
+\runinsection{Full-space benchmarks and phase transitions}
+We first verify our exact algebraic and finite-temperature formulation (complete numerical tables appear in Supplemental Material, Secs.~\ref{sec:S1} and~\ref{sec:S4}). Direct construction on $1\times 2$ and $2\times 2$ tori verifies $B_p$ Hermiticity, idempotency, and commutativity to $10^{-16}\text{--}10^{-15}$, reproducing $\mathrm{GSD}=6+3+3+3=15$ for $\mathrm{TY}(\mathbb{Z}_3,+1)$ and $\mathrm{GSD}=3+2+2+2=9$ for doubled $\mathrm{SU}(2)_2$. At $(\beta,h,K_v)=(0.45,0.14,0.38)$, $1\times 2$ full-space partition functions agree with ED within $10^{-12}$ ($Z\simeq 6149.769$ for $\mathrm{TY}(\mathbb{Z}_3,+1)$ and $1115.547$ for doubled $\mathrm{SU}(2)_2$), while $2\times 2$ doubled $\mathrm{SU}(2)_2$ ($531{,}441$ states) matches within $5.08\times 10^{-24}$ via $44$th-order moments. On the $2\times 2$ Doubled Ising torus [\Fig{fig:benchmark}\subref{a}], full-space SSE with $4{,}718{,}592$ histories per point ($\langle\mathrm{sign}\rangle\equiv 1$) reproduces all $12$ ED observables within $1.76\sigma$, including the defect-dominated point $(0.7,0.21,0.75)$ where $p_{\mathrm{adm}}=0.01855(6)$ agrees with the exact ED fraction $0.01849$ and $p_{\mathrm{all\text{-}odd}}=4.56(30)\times 10^{-5}$. Beyond ED, a prospective $L=4$ ($3^{48}\approx 7.98\times 10^{22}$ states) finite-$K_v$ simulation will map the defect-proliferation crossover defined operationally by $p_{\mathrm{adm}}(T_{\mathrm{def}})=1/2$ at fixed $(h,K_v)=\LfourParams$ [\Fig{fig:benchmark}\subref{b}].
+
+In the active sector ($q=\eta=1$) with $V(x)=-\sum_e h_e(-1)^{x_e}$, we generalize the constrained $d=2$ dual spin representation of Schulz and Burnell~\cite{SchulzBurnell2016Frustrated} to general $A$ and all eight spacetime twists (Supplemental Material, Sec.~\ref{sec:S4_cluster}). Choosing one valid reference grade $x^*(w)$ with $\xi_e(w)=(-1)^{x_e^*(w)}$ per homology class maps edges between dual triangular faces $p,p'$ to Ising spins $s_p=\pm 1$ via $(-1)^{x_e}=\xi_e(w)s_p s_{p'}$, with active flips reversing $s_p$ and boundary seams $s_p(\beta)=(-1)^t s_p(0)$ ($t\in\{0,1\}$). Quotienting global spin reversal and applying $\Tr(W)=+d$ assigns eight-twist weights $\frac{1}{2}m_w$ ($t=0$) and $\frac{1}{2}d$ ($t=1$). Removing a common factor $d/2$ leaves relative weights $(d,1)$ at $w=0$ and $(1,1)$ at $w\neq 0$. Thus, for arbitrary $d$, the projected partition function differs from $d=2$ solely by reweighting the $(w,t)=(0,0)$ sector by $d/2$. Every bulk free-energy density, critical coupling $h_{c,\pm}/J$, and bulk critical exponent is therefore identical across all $d$, while finite-size winding probabilities obey the exact reweighting identity
+\begin{equation}
+    P_3(w\neq 0) = \frac{P_2(w\neq 0)}{1 + \frac{1}{2}P_2(0,0,0)},
+    \label{eq:P3_reweight}
+\end{equation}
+saturating deep in the non-Abelian phase where all eight twist traces equalize at $P_d(w\neq 0)=6/(d+7)$ and $P_d(t=1)=4/(d+7)$ ($2/3$ and $4/9$ for $d=2$, versus $3/5$ and $2/5$ for $d=3$).
+
+At $h_e>0$, placing cuts at rate $\Gamma_p$ and bond bridges at rate $2|h_e|$ whenever $\xi_e(w)s_p s_{p'}=+1$~\cite{BloteDeng2002TFIM} samples all eight twists without freezing. At frustrated $h_e=-|h|<0$, vertex admissibility enforces $\prod_{e\in\triangle}\xi_e(w)=+1$ on every dual triangle across all winding sectors. Partitioning bonds into $N$ edge-disjoint up-triangles and placing at most one auxiliary edge variable per ground triangle per cut-free time interval~\cite{KandelBenAvDomany1990Cluster,BiswasRakalaDamle2016Cluster} keeps the third corner unpinned on every ground interval while maintaining detailed balance across all twists (Supplemental Material, Sec.~\ref{sec:S4_cluster}). At finite $K_v=K>0$, vertex-valid states allow at most two $\sigma$ strings per vertex ($\le 2N$ occupied edges) and obey $E_{\mathrm{adm}}\ge -N(2K+J+|h|)$, whereas the all-$\sigma$ product defect state sits at $-3N|h|$ and undercuts them for $|h|>K+J/2$. The projected antiferromagnetic phase diagram therefore describes the physical ground state whenever $K>|h|-J/2$. On commensurate $3\mid L$ tori ($w=0$, retaining both $t=0,1$), $\sqrt{3}\times\sqrt{3}$ clock order is probed by the trajectory-averaged complex magnetization $m_K = N_p^{-1}\sum_{x,y}s_{x,y}\ee^{2\pi\ii(x-y)/3}$ of dual unit-cell spins $s_{x,y}$ and its Binder ratio $U_K = 1-\langle|m_K|^4\rangle/(2\langle|m_K|^2\rangle^2)$.
 
 \begin{figure}[t]
     \centering
@@ -181,34 +233,45 @@ On the active sector ($q=\eta=1$) with $V(x)=-\sum_e h_e(-1)^{x_e}$, picking one
         \includegraphics[width=\linewidth]{figures/fig3_transitions.pdf}%
     }{%
         \placeholderfig{Figure 3 Placeholder [HPC Data Pending]}{%
-        (a) $h>0$ condensation ($L=6..16$, $\beta J=2L$): Ising $h_{c,+}/J=0.10482(5)$, $\mathrm{TY}(\mathbb{Z}_3)$ $\hcpZthree$. (b) Frustrated $h<0$ XY / $\sqrt{3}\times\sqrt{3}$ clock + $\mathcal{D}(A)$ SET ($d=2,3$). (c) Winding $P(w\neq 0)$.}%
+        \textbf{a}, Verified $h>0$ condensation ($L=6\text{--}16$, $\beta J=2L$): $h_{c,+}/J=0.10482(5)$. \textbf{b}, Prospective frustrated $h<0$ clock + $\mathcal{D}(A)$ SET transition ($3\mid L$). \textbf{c}, Winding $P_d(w\neq 0)$ across $d=2,3$.}%
     }
-    \caption{Cluster SSE transitions ($\langle\mathrm{sign}\rangle\equiv 1$). (a) Zero-winding Binder crossing ($L=6..16$, $\beta J=2L$) gives $h_{c,+}/J=0.10482(5)$, $\nu=0.651(14)$, $\beta_{\mathrm{mag}}/\nu=0.516(6)$ for Ising, and $\hcpZthree$ for $\mathrm{TY}(\mathbb{Z}_3)$. (b) Frustrated $h<0$ XY / $\sqrt{3}\times\sqrt{3}$ clock transition inside $\mathcal{D}(A)$ SET at $h_{c,-}/J=\hcmIsing$ ($d=2$) and $\hcmZthree$ ($d=3$). (c) Winding $P(w\neq 0)$ across $h>0$ and $h<0$.}
+    \caption{\textbf{Condensation, frustrated criticality, and non-Abelian winding ($\langle\mathrm{sign}\rangle\equiv 1$).}
+    \textbf{a}, Verified zero-winding Binder crossings ($L=6\text{--}16$, $\beta J=2L$) for Doubled Ising give $h_{c,+}/J=0.10482(5)$, $\nu=0.651(14)$, and $\beta_{\mathrm{mag}}/\nu=0.516(6)$, alongside rare-winding stepping down to $P_2(w\neq 0)=1.41(17)\times 10^{-11}$ at $L=16, h/J=0.12$.
+    \textbf{b}, Prospective $h<0$ $\sqrt{3}\times\sqrt{3}$ clock transition inside $\mathcal{D}(A)$ SET order via $U_K$ ($3\mid L$) at $h_{c,-}/J=\hcmIsing$ ($d=2$) and $\hcmZthree$ ($d=3$).
+    \textbf{c}, Non-Abelian winding fractions $P_d(w\neq 0)$ testing \Eq{eq:P3_reweight} for $d=2$ and $d=3$.}
     \label{fig:transitions}
 \end{figure}
 
-\emph{Verification and phase transitions for $d=2,3$.}---Exact diagonalization on $1\times 2$ and $2\times 2$ tori verifies $B_p$ Hermiticity, idempotency, and commutativity to $10^{-16}$--$10^{-15}$, reproducing $\mathrm{GSD}=6+3+3+3=15$ for $\mathrm{TY}(\mathbb{Z}_3,+1)$ ($m_0=9$, $m_{w\neq 0}=3$, $\Tr W=+3$) and $\mathrm{GSD}=3+2+2+2=9$ for $\mathrm{SU}(2)_2$ ($m_0=4$, $m_{w\neq 0}=2$, $\Tr W=+2$). At $(\beta,h,K_v)=(0.45,0.14,0.38)$, $1\times 2$ full-space partition functions match ED within $10^{-12}$ for both $\mathrm{TY}(\mathbb{Z}_3,+1)$ ($Z\simeq 6149.769$) and $\mathrm{SU}(2)_2$ ($Z\simeq 1115.547$), while $2\times 2$ $\mathrm{SU}(2)_2$ ($531{,}441$ states) matches to $<5.08\times 10^{-24}$ via 44th-order integer moments. For $2\times 2$ Doubled Ising (Table~\ref{tab:ed_sse}, Fig.~\ref{fig:fullspace}), all 12 SSE observables match ED within $1.76\sigma$ at $\langle\mathrm{sign}\rangle\equiv 1$, even where $p_{\mathrm{adm}}=0.01855(6)$ leaves $98\%$ of $Z$ in defect sectors, and $L=4$ ($3^{48}$ states) extends full-space finite-$K_v$ simulation beyond ED.
-
-At $h>0$, cluster SSE captures Abelian boson condensation $\mathcal{Z}(\mathrm{Ising})\to\mathcal{D}(\mathbb{Z}_2)$~\cite{BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising} [Fig.~\ref{fig:transitions}(a)]. Zero-winding Binder cumulants $U_4=1-\langle M^4\rangle/(3\langle M^2\rangle^2)$ ($M=N_p^{-1}\sum_p s_p$) on $L=6,8,12,16$ ($\beta J=2L$) cross from $0.10569(9)$ to $0.10499(5)$. Fitting with an $L^{-0.83}$ correction gives $h_{c,+}/J=0.10482(5)$, $\nu=0.651(14)$, and $\beta_{\mathrm{mag}}/\nu=0.516(6)$, matching $(2+1)$D Ising universality, while free-energy stepping resolves $P(w\neq 0)=1.41(17)\times 10^{-11}$ at $L=16, h/J=0.12$. For $d=3$ $\mathrm{TY}(\mathbb{Z}_3,+1)$, larger $(m_0/2, d/2)$ seam weights shift condensation into $\mathcal{D}(\mathbb{Z}_3)$ to $h_{c,+}/J=\hcpZthree$ ($\nu=\nuZthreePos$, $\beta_{\mathrm{mag}}/\nu=\betaNuZthreePos$). At $h<0$, dual triangular bonds turn frustrated yet remain sign-free, capturing the $(2+1)$D XY / $\sqrt{3}\times\sqrt{3}$ clock transition~\cite{MoessnerSondhi2001Frustration} inside $\mathcal{D}(A)$ SET order at $h_{c,-}/J=\hcmIsing$ ($\nu=\nuIsingNeg$, $\beta_{\mathrm{clock}}/\nu=\betaNuIsingNeg$) for $d=2$ and $h_{c,-}/J=\hcmZthree$ ($\nu=\nuZthreeNeg$, $\beta_{\mathrm{clock}}/\nu=\betaNuZthreeNeg$) for $d=3$, alongside the $d=2,3$ winding contrast [Fig.~\ref{fig:transitions}(b,c)].
+At $L=2$, ten projected eight-twist cluster observables agree with ED within $1.7\sigma$ (SM Table~\ref{tab:S4_cluster_ed}). At $h>0$, cluster SSE resolves the Abelian condensation $\mathcal{Z}(\mathrm{Ising})\to\mathcal{D}(\mathbb{Z}_2)$ [\Fig{fig:transitions}\subref{a}]~\cite{BurnellSimonSlingerland2011Condensation,SchulzDusuelMisguichSchmidtVidal2014Ising}. On $L=6,8,12,16$ ($\beta J=2L$), zero-winding Binder cumulants $U_4=1-\langle M^4\rangle/(3\langle M^2\rangle^2)$ ($M=N_p^{-1}\sum_p s_p$) exhibit adjacent crossings drifting from $0.10569(9)$ at $(6,8)$ through $0.10520(6)$ at $(8,12)$ to $0.10499(5)$ at $(12,16)$. Including an $L^{-0.83}$ correction yields $h_{c,+}/J=0.10482(5)$ and $\nu=0.651(14)$, while a separate fit of $\langle M^2\rangle$ at $h_{c,+}$ gives $\beta_{\mathrm{mag}}/\nu=0.516(6)$, matching $(2+1)$D Ising universality~\cite{Hasenbusch2010Ising3D} (finite-size fit systematics exceed statistical errors by $\sim 10^{-4}$ in $h_{c,+}/J$). Free-energy stepping anchored at $h/J=0.106$ measures rare winding into the toric code down to $P_2(w\neq 0)=1.29(10)\times 10^{-6}$ at $L=12$ and $1.41(17)\times 10^{-11}$ at $L=16$ ($h/J=0.12$). Ongoing large-scale runs target the frustrated $h<0$ $(2+1)$D XY / $\sqrt{3}\times\sqrt{3}$ clock transition inside $\mathcal{D}(A)$ SET order on $3\mid L$ lattices [\Fig{fig:transitions}\subref{b}, $h_{c,-}/J=\hcmIsing$, $\nu=\nuIsingNeg$, $\beta_{\mathrm{clock}}/\nu=\betaNuIsingNeg$] and a sector-resolved $d=3$ test of \Eq{eq:P3_reweight} [\Fig{fig:transitions}\subref{c}].
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.70\textwidth]{figures/fig4_landscape.pdf}
-    \caption{Structural boundaries around Tambara--Yamagami sign cures. (a) Torus holonomy audit across $167$ classes in $H^3(G,U(1))$: all $39$ rank-$\le 2$ classes and $64$ Type-I/II $\mathbb{Z}_2^3$ classes give $\Phi_\omega\equiv +1$, while all $64$ Type-III $\mathbb{Z}_2^3$ classes fail on $168/512$ triples across $42/64$ sectors at $E_0+1$ (inset). (b) Sequential $F$-moves along $L$ Fibonacci $\tau$-lines generate $\Theta(\varphi^{2L})$ dense non-Clifford entries ($19{,}833$ at $L=14$, $47.6\%$ negative), unlike Ising's $2^{L/2}$ Clifford tree (inset: $2\times 2$ syndrome blocks $\dim\mathcal{H}_{\mathbf{b}}(k)$).}
+    \includegraphics[width=\linewidth]{figures/fig4_boundaries.pdf}
+    \caption{\textbf{Structural boundaries inside twisted quantum doubles and beyond Tambara--Yamagami.}
+    \textbf{a}, Exhaustive torus holonomy audit across $167$ classes in $H^3(G,U(1))$, where all $39$ rank-$\le 2$ classes and $64$ Type-I/II $\mathbb{Z}_2^3$ classes satisfy $\Phi_\omega\equiv +1$, whereas all $64$ Type-III $\mathbb{Z}_2^3$ classes fail on $168/512$ commuting triples across $42/64$ spatial sectors at an $O(1)$ gap $E_0+1$ (inset).
+    \textbf{b}, Conjugating a bond projector $P_0$ by sequential $F$-moves along $L$ Fibonacci $\tau$-lines generates $O((1+\sqrt{2})^L)=o(\varphi^{2L})$ nonzeros ($19{,}833$ entries exceeding $10^{-12}$ at $L=14$, $47.6\%$ negative), whereas Ising compresses to a $2^{L/2}$ Clifford tree (inset: $2\times 2$ syndrome blocks $\dim\mathcal{H}_{\mathbf{b}}(k)$).}
     \label{fig:boundaries}
 \end{figure*}
 
-\emph{Boundaries: Torus holonomy and Fibonacci cost wall.}---We delimit the boundaries inside TQDs and beyond TY [Fig.~\ref{fig:boundaries}]. In Hu--Wan--Wu TQDs $\mathcal{D}^\omega(G)$ on $T^2$~\cite{HuWanWu2013TQD,Shackleton2026TQD}, any closed vertex walk $\prod_v A_v^{c_v}$ at flat spatial holonomies $(a,b)\in G^2$ and temporal holonomy $c\in C_G(a,b)$ glues into a flat $G$-bundle on $T^3$ with amplitude $\Phi_\omega(a,b,c) = \frac{\omega(a,b,c)\omega(b,c,a)\omega(c,a,b)}{\omega(b,a,c)\omega(a,c,b)\omega(c,b,a)}$. Evaluating $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2) = |G|^{-1}\sum_{a,b,c\text{ commuting}}\Phi_\omega(a,b,c)$ proves the Global Torus Holonomy Theorem~\cite{Note1}: $\Phi_\omega \equiv +1$ on all commuting triples iff $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2) = \mathrm{GSD}(\mathcal{D}(G),T^2)$, with $<$ strictly otherwise. Auditing $167$ classes across seven groups [Fig.~\ref{fig:boundaries}(a)] confirms $\Phi_\omega\equiv +1$ whenever all Abelian subgroups have rank $\le 2$ (including all classes in Ref.~\cite{Shackleton2026TQD} and $\mathrm{Rep}(H_8)\sim_{\mathrm{Morita}}\mathcal{D}^{\omega_{(2,0,0)}}(D_4)$). Conversely, all $64$ Type-III classes of $\mathbb{Z}_2^3$ give $\Phi_\omega=(-1)^{\det(a,b,c)}$, triggering $-1$ walks on $168/512$ triples across $42$ sectors ($\mathrm{GSD}:64\to 22$) and breaking unprojected finite-$T$ vertex positivity at $E_0+1$ unless holonomy regularity is projected (positivity holds on $S^2$, at $(a,b)=(1,1)$, and at $T=0$). Along flux-preserving electric-condensation lines, composing Lootens \emph{et al.}'s depth-3 Morita FDLU~\cite{LootensVancraeynestSchuchVerstraete2022Morita,BuerschaperAguado2009QD} with $\tilde{U}$ cures non-Abelian group-theoretical models like $\mathrm{Rep}(S_3)$ and twisted $\mathcal{C}(S_3,\omega_{(0,1)},\mathbb{Z}_2,1)$ at $O(1)$ cost~\cite{Note1}.
+\phantomsection\label{sec:boundaries}
+\runinsection{Torus holonomy and Fibonacci boundaries}
+Finally, we establish sharp boundaries within TQDs and beyond Tambara--Yamagami [\Fig{fig:boundaries}]. In Hu--Wan--Wu TQDs $\mathcal{D}^\omega(G)$ on $T^2$~\cite{HuWanWu2013TQD,Shackleton2026TQD}, any closed vertex walk $\prod_v A_v^{c_v}$ at flat spatial holonomies $(a,b)\in G^2$ and temporal holonomy $c\in C_G(a,b)$ glues into a flat $G$-bundle on $T^3$ of Dijkgraaf--Witten amplitude $\Phi_\omega(a,b,c)$ (Supplemental Material, Sec.~\ref{sec:S5}). Evaluating $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2)=|G|^{-1}\sum_{a,b,c\text{ commuting}}\Phi_\omega(a,b,c)$ proves the Global Torus Holonomy Theorem: $\Phi_\omega\equiv +1$ on all commuting triples if and only if $\mathrm{GSD}(\mathcal{D}^\omega(G),T^2)=\mathrm{GSD}(\mathcal{D}(G),T^2)$, with strict inequality otherwise. Auditing $167$ classes across seven groups [\Fig{fig:boundaries}\subref{a}] establishes $\Phi_\omega\equiv +1$ whenever every Abelian subgroup has rank $\le 2$ (covering all eight classes in Ref.~\cite{Shackleton2026TQD} and $\mathrm{Rep}(H_8)\sim_{\mathrm{Morita}}\mathcal{D}^{\omega_{(2,0,0)}}(D_4)$). Conversely, all $64$ Type-III classes of $\mathbb{Z}_2^3$ obey $\Phi_\omega=(-1)^{\det(a,b,c)}$, triggering $-1$ walks on $168/512$ triples across $42$ sectors ($\mathrm{GSD}$ drops from $64$ to $22$) and violating unprojected finite-temperature vertex positivity at $E_0+1$ without holonomy projection (positivity survives on $S^2$, at trivial holonomy, and at $T=0$). Along flux-preserving electric-condensation lines, composing Lootens \emph{et al.}'s depth-3 Morita FDLU~\cite{LootensVancraeynestSchuchVerstraete2022Morita,BuerschaperAguado2009QD} with $\tilde{U}$ cures non-Abelian group-theoretical models such as $\mathrm{Rep}(S_3)$ and twisted $\mathcal{C}(S_3,\omega_{(0,1)},\mathbb{Z}_2,1)$ at $O(1)$ cost (Supplemental Material, Sec.~\ref{sec:S5}).
 
-Beyond group-theoretical and TY models, Doubled Fibonacci ($\tau\otimes\tau=1\oplus\tau$, $d_\tau=\varphi=(1+\sqrt{5})/2$, $\mathcal{D}^2=2+\varphi$) hits both a native sign wall and a cost wall [Fig.~\ref{fig:boundaries}(b)]. Fixing six $\tau$ exterior legs on one hexagon gives a closed three-step walk $111111\to 010111\to 101011\to 111111$ with summed-Hamiltonian weight $-\varphi^{-6}/\mathcal{D}^6 < 0$ ($-\varphi^{-4}/\mathcal{D}^6$ on $2\times 2$), ruling out diagonal phase unitaries, continuous single-edge rotations, and vertex-preserving product rotations~\cite{Note1}. Excited-plaquette blocks scale as squared Lucas numbers $L_k^2\sim\varphi^{2k}$, and conjugating a bond projector $P_0$ by sequential $F$-moves along $L$ $\tau$-lines~\cite{ChenDuaHermeleStephenTantivasadakarnVanhoveZhao2024SQC,KoenigReichardtVidal2009ER} produces $\Theta(\varphi^{2L})$ dense non-Clifford entries ($19{,}833$ at $L=14$, $47.6\%$ negative, 3-cycles for $L\ge 6$), unlike Ising's $2^{L/2}$ Clifford compression. Whether any compressed classical reduction exists for perturbed Fibonacci~\cite{JordanAlagic2011TuraevViro} remains open.
+Beyond group-theoretical and Tambara--Yamagami models, Doubled Fibonacci ($\tau\otimes\tau=1\oplus\tau$, $d_\tau=\varphi=(1+\sqrt{5})/2$, $\mathcal{D}^2=2+\varphi$) faces both closed-walk sign obstructions and non-Clifford operator spreading [\Fig{fig:boundaries}\subref{b}] (Supplemental Material, Sec.~\ref{sec:S6}). Fixing $\tau$ on all six external legs of an isolated hexagon gives a three-step closed cycle $111111\to 010111\to 101011\to 111111$ in $-H$ of weight $-J_p^3\varphi^{-6}/\mathcal{D}^6<0$ ($-\varphi^{-4}/\mathcal{D}^6$ on $2\times 2$), ruling out diagonal phase unitaries, single-edge rotations on uniquely fixed witness edges, and $Q_v$-preserving product rotations. Excited-plaquette blocks grow as squared Lucas numbers $L_k^2\sim\varphi^{2k}$, and conjugating a bond projector $P_0=|0\rangle\langle 0|$ by sequential $F$-moves along $L$ $\tau$-lines~\cite{ChenDuaHermeleStephenTantivasadakarnVanhoveZhao2024SQC,KoenigReichardtVidal2009ER} produces $\nnz(\tilde{P}_0)=O((1+\sqrt{2})^L)=o(\varphi^{2L})$ nonzeros via shared zero-step suffixes ($19{,}833$ entries exceeding $10^{-12}$ at $L=14$, with $233$ diagonal entries and $9{,}436$ negative off-diagonal entries, or $47.58\%$, plus $3$-cycles for all $L\ge 6$), whereas Ising compresses to $2^{L/2}$ nonnegative Clifford entries. Whether any hidden classical compression bypasses this obstruction remains open alongside the DQC1-completeness of mapping-torus Turaev--Viro approximation~\cite{JordanAlagic2011TuraevViro}.
 
-\emph{Conclusion.}---Every Tambara--Yamagami string-net $\mathrm{TY}(A,\chi,\epsilon)$ admits an exact, positive, polynomial-cost SSE on the full edge space at finite temperature and finite vertex energy, breaking past the integer-dimension wall of twisted quantum doubles and enabling bias-free simulations of non-Abelian condensation and frustrated topological transitions. All core analytical theorems---the positive Tambara--Yamagami thermal expansion, the global torus holonomy equivalence, and the Doubled Fibonacci negative-cycle obstructions---have been independently machine-checked in Lean 4.
+\phantomsection\label{sec:concluding}
+\runinsection{Concluding remarks}
+In summary, we have proved that every Tambara--Yamagami string-net $\mathrm{TY}(A,\chi,\epsilon)$ admits an exact, nonnegative, $O(d^2 N)$-computable stochastic series expansion on the full edge space at arbitrary temperature and finite vertex energy. By tracking only the binary distinction between Abelian labels and the noninvertible $\sigma$ string and tracing out unseen Abelian degrees of freedom, this construction extends unbiased QMC beyond finite-group twisted quantum doubles to reach irrational bulk quantum dimensions $\sqrt{d}\notin\mathbb{Z}$, thermal vertex excitations, and frustrated non-Abelian criticality. In addition, sixty-nine core algebraic and combinatorial statements---covering the parity dichotomy, universal $+d$ torus trace, nonsquare dimension exclusion, closed-walk rephasing, diagonalization no-go, Hen's criterion, and the torus holonomy equivalence with exhaustive $\mathbb{Z}_2^3$ Type-III enumeration from their physical inputs---have been independently machine-checked in Lean~4 with zero custom axioms (Supplemental Material, Sec.~\ref{sec:S7}). This partial-trace perspective suggests a broader principle for solving non-Abelian sign problems wherever invisible Abelian symmetries factor through topological defects.
 
-\begin{acknowledgments}
-We thank collaborators at IOP CAS for discussions and acknowledge the IOP CAS HPC cluster.
-\end{acknowledgments}
+\runinsection{Acknowledgments}
+We thank collaborators at IOP CAS for helpful discussions and acknowledge the IOP CAS HPC cluster.
 
-\bibliographystyle{apsrev4-2}
+\runinsection{Data and code availability}
+Exact diagonalization benchmarks, cluster SSE scripts, $167$-class holonomy audits, Fibonacci scaling tests, and standalone Lean~4 proofs are available in the repository accompanying this manuscript.
+
+\pdfbookmark[1]{References}{main.references}
 \bibliography{references}
+
+\IfFileExists{SM.tex}{\input{SM.tex}}{}
 
 \end{document}
