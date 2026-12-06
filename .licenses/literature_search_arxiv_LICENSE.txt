@@ -1,0 +1,7 @@
+arXiv API Terms of Use & Paper License Notice
+Recorded: 2026-12-26 (local system clock: 2026-12-06)
+
+This workspace uses the `literature-search-arxiv` skill to query metadata and retrieve papers from arXiv.
+Users must review the arXiv API Terms of Use at:
+https://info.arxiv.org/help/api/index.html
+and always verify the individual license of each retrieved paper for any redistribution or reuse restrictions.

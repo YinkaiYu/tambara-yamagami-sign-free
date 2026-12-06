@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Literature third-party PDF cache & raw API dumps (kept locally, not committed)
+literature/cache/
+
+# Heavy numerical data & temporary scratch outputs
+experiments/*/raw_data/
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.pkl
+*.tmp
+
+# LaTeX / Typst build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
