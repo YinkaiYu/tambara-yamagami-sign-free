@@ -35,7 +35,19 @@ Discover and rigorously construct **efficiently computable QCAs or locality-pres
 
 ---
 
-## 4. File Map
+## 4. Remote HPC Compute Resources
+
+- **Access**: `ssh iopcas` (Slurm scheduler)
+- **Available Partitions**: `node6348`, `fat6348`
+- **Remote Workspace**: `/home/zxli_1/yyk2026/2612_Levin-Wen` (keep clean and self-contained; configure environment there)
+- **Strict Job Rules**:
+  - Every Slurm job name **must** start with `yyk_` (e.g., `yyk_ty_afm`).
+  - **Only** inspect, modify, or cancel jobs starting with `yyk_`; never touch any other jobs running under this shared account.
+  - Always check idle nodes/cores (`sinfo`, `squeue`) and plan resource allocation before submitting jobs.
+
+---
+
+## 5. File Map
 
 - [`archive/`](archive/) — Original Xu–Wei PDF, ChatGPT legacy PDF, [`2026-12-06_Wei_update.md`](archive/2026-12-06_Wei_update.md), [`AUDIT_ChatGPT_note.md`](archive/AUDIT_ChatGPT_note.md).
 - [`literature/`](literature/) — Verified [`bibliography.bib`](literature/bibliography.bib), [`Shackleton_2026_TQD_SPF.md`](literature/Shackleton_2026_TQD_SPF.md), [`SmithGolanRingel_2020_IntrinsicSign.md`](literature/SmithGolanRingel_2020_IntrinsicSign.md) *(PDFs in gitignored `literature/cache/`)*.
