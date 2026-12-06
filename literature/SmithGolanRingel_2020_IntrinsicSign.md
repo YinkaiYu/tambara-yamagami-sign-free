@@ -1,7 +1,7 @@
 # Reading Note: Smith, Golan & Ringel (2020) — *Intrinsic Sign Problems in TQFTs*
 
 - **Citation**: A. Smith, O. Golan, and Z. Ringel, *Phys. Rev. Research* **2**, 033515 (2020); [arXiv:2005.05343v3](https://arxiv.org/abs/2005.05343). (Companion chiral/fermionic paper: PRR **2**, 043032, arXiv:2005.05566.)
-- **Epistemic Status**: `[PROVEN]` (Abelian non-chiral case); `[CONJECTURE]` (non-Abelian & chiral extensions via universal wavefunction overlap).
+- **Status**: Proven for Abelian non-chiral TQFTs; conjectured/evidenced for non-Abelian & chiral extensions via universal wavefunction overlap.
 - **Relevance**: Establishes the **FDLU + local stoquasticity** baseline for "intrinsic sign problems" that Shackleton (2026) and our QCA/duality program seek to transcend.
 
 ---
@@ -33,4 +33,4 @@ Smith–Golan–Ringel define an **intrinsic sign problem** under **two specific
 - **Non-Abelian theories (Ising, Doubled Fibonacci, $\mathrm{SU}(2)_k$)**: All tested non-Abelian TQFTs fail the simultaneous non-negativity criterion (Sec. VII.B & VIII), motivating the conjecture that *no* non-Abelian topological order admits a locally stoquastic realization.
   - **Wait — crucial subtlety!** Kitaev's **untwisted non-Abelian Quantum Double $\mathcal{D}(S_3)$** IS **stoquastic** in the standard group-element basis (since $A_v = \frac{1}{|G|}\sum_g A_v^g$ has all positive coefficients $\to -A_v$ is stoquastic, and $B_p$ is diagonal!)!!
   - *Check this carefully!* Why did Smith–Golan–Ringel's conjecture say "all non-Abelian theories we checked"? Because they checked rank $\le 4$ UMTCs, Kitaev's 16-fold way, and $\mathrm{SU}(2)_k$ — none of which is $\mathcal{D}(S_3)$ (which has rank 8, and its topological spins $\{1,1,1,1,1,-1,\omega,\omega^2\}$ *DO* form complete sets of roots of unity: $\{1\}^3 \cup \{1,-1\} \cup \{1,\omega,\omega^2\}$!!).
-  - **HUGE INSIGHT FOR TRACK T3**: Untwisted $\mathcal{D}(G)$ for ANY finite non-Abelian group $G$ (e.g., $S_3$) IS **strictly stoquastic** — AND $\mathrm{Rep}(S_3)$ Levin-Wen is in the **exact same topological phase** ($\mathcal{Z}(\mathrm{Rep}(S_3)) \cong \mathcal{D}(S_3)$)!! Even better, Shackleton (2026) proves **ALL twisted non-Abelian $\mathcal{D}^\omega(G)$** are SSE-SPF!
+  - **Key Insight for Non-Abelian String-Nets**: Untwisted $\mathcal{D}(G)$ for ANY finite non-Abelian group $G$ (e.g., $S_3$) IS **strictly stoquastic** — AND $\mathrm{Rep}(S_3)$ Levin-Wen is in the **exact same topological phase** ($\mathcal{Z}(\mathrm{Rep}(S_3)) \cong \mathcal{D}(S_3)$)! Even better, Shackleton (2026) proves **ALL twisted non-Abelian $\mathcal{D}^\omega(G)$** are SSE-SPF.

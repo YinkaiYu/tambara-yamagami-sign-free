@@ -1,7 +1,7 @@
 # Reading Note: Shackleton (2026) — *Twisted Quantum Doubles Are Sign Problem-Free*
 
 - **Citation**: L. Shackleton, *Phys. Rev. Lett.* **136**, 186503 (2026); [arXiv:2509.03708v2](https://arxiv.org/abs/2509.03708).
-- **Epistemic Status**: `[PROVEN]` (primary peer-reviewed source, directly audited from local PDF).
+- **Status**: Primary peer-reviewed source, directly audited from local PDF (`literature/cache/Shackleton_2509.03708.pdf`).
 - **Relevance**: The **foundational breakthrough** that directly inspired Xu–Wei (2026-10-16) and anchors our search for computable transformations beyond FDLU.
 
 ---
@@ -49,7 +49,7 @@ Shackleton leverages **Hen's refined SSE criterion** (Hen 2019–2021):
 3. **Limitation 2 — Monomial / Group-Like Structure Only**:
    - The diagonal-unitary / Hen mechanism requires each off-diagonal $H_b$ to be a **weighted permutation** (or at least for all closed walks to have phase $+1$).
    - As Shackleton notes in Sec. VI: *"string-net models give a platform to study the sign problem in TQFTs beyond group-like fusion categories."*
-   - In non-Abelian Levin-Wen models (e.g., Fibonacci), $B_p^\tau$ **branches** a basis state into superpositions with negative $F$-matrix entries, producing **negative closed 3-step walks** (ChatGPT Appendix A; to be verified in Track T2) that NO diagonal unitary can cancel!
+   - In non-Abelian Levin-Wen models (e.g., Fibonacci), $B_p^\tau$ **branches** a basis state into superpositions with negative $F$-matrix entries, producing **negative closed 3-step walks** (ChatGPT Appendix A; to be independently verified by code) that NO diagonal unitary can cancel!
 
 ---
 
