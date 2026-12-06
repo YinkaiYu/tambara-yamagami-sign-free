@@ -38,6 +38,7 @@ FORBIDDEN_ALL: list[tuple[str, str]] = [
 
 FORBIDDEN_MAIN_ONLY: list[tuple[str, str]] = [
     (r"K\s*>\s*\|h\|\s*-\s*J/2", "refuted converse threshold K > |h|-J/2 in main text"),
+    (r"\|h\|\s*>\s*K\s*\+\s*J/2", "symmetric |h| > K + J/2 preemption bound (must be strictly negative h < -(K + J/2))"),
 ]
 
 
@@ -203,12 +204,12 @@ def estimate_aps_word_equivalents(tex: str, fig_dims: list[tuple[str, float, flo
     except Exception:
         pass
 
-    # APS figure word equivalents:
-    # single-column: [150 / aspect_ratio] + 20, aspect_ratio = width / height
-    # two-column:    [300 / (0.5 * aspect_ratio)] + 40 = [600 * height / width] + 40
+    # Only count figures included in paper/main.tex via \includegraphics
+    included_stems = set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{(?:figures/)?([^}./]+)(?:\.[^}]+)?\}", body))
     fig_words = 0
     for fname, w, h in fig_dims:
-        if h <= 0 or w <= 0:
+        stem = Path(fname).stem
+        if stem not in included_stems or h <= 0 or w <= 0:
             continue
         aspect = w / h
         if w > 300.0:  # two-column
@@ -216,11 +217,23 @@ def estimate_aps_word_equivalents(tex: str, fig_dims: list[tuple[str, float, flo
         else:
             fig_words += int(round(150.0 / aspect + 20.0))
 
+    # APS PRL Abstract character count check (<= 600 characters plain text)
+    m_abs = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", _strip_tex_comments(tex), flags=re.S)
+    abs_chars = 0
+    if m_abs:
+        abs_clean = m_abs.group(1)
+        abs_clean = re.sub(r"\\(mathrm|mathcal|mathbb|text)\{([^}]*)\}", r"\2", abs_clean)
+        abs_clean = re.sub(r"\\[a-zA-Z]+", "", abs_clean)
+        abs_clean = re.sub(r"[${}]", "", abs_clean)
+        abs_clean = re.sub(r"\s+", " ", abs_clean).strip()
+        abs_chars = len(abs_clean)
+
     return {
         "prose_words": prose_words,
         "equation_words": eq_words,
         "figure_words": fig_words,
         "total_words": prose_words + eq_words + fig_words,
+        "abstract_chars": abs_chars,
     }
 
 
@@ -287,6 +300,8 @@ def check_tex_and_logs(fig_dims: list[tuple[str, float, float]]) -> tuple[list[s
             f"[FAIL] Estimated APS PRL word equivalents = {wc['total_words']} > 3750 "
             f"(prose={wc['prose_words']}, eq={wc['equation_words']}, fig={wc['figure_words']})"
         )
+    if wc["abstract_chars"] > 600:
+        errors.append(f"[FAIL] Abstract length = {wc['abstract_chars']} chars > 600 PRL limit")
 
     return errors, warnings, wc
 
@@ -312,7 +327,8 @@ def main() -> int:
     if wc:
         print(
             f"  APS PRL word estimate: {wc['total_words']} / 3750 "
-            f"(prose={wc['prose_words']}, eq={wc['equation_words']}, fig={wc['figure_words']})"
+            f"(prose={wc['prose_words']}, eq={wc['equation_words']}, fig={wc['figure_words']}, "
+            f"abstract_chars={wc['abstract_chars']} / 600)"
         )
     for w in tex_warnings:
         print(w)

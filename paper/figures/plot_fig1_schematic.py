@@ -253,9 +253,9 @@ def draw_panel_b(ax):
         (0.74, 4.02), 4.32, 1.18, boxstyle="round,pad=0.04,rounding_size=0.22",
         facecolor="#E0F7EE", edgecolor="#0F766E", linewidth=0.80, linestyle="--", alpha=0.92, zorder=4,
     ))
-    ax.text(2.90, 4.78, r"$\mathrm{TY}\cap\mathrm{TQD}$ ($\sqrt{d}\in\mathbb{Z}$)", fontsize=5.8,
+    ax.text(2.90, 4.78, r"$\mathrm{TY}\cap\mathrm{TQD}$ ($\chi$-Lagrangian)", fontsize=5.6,
             color="#0F5132", ha="center", va="center", fontweight="bold", zorder=5)
-    ax.text(2.90, 4.28, r"$\mathrm{Rep}(D_4),\ \mathcal{D}(\mathbb{Z}_2^2)$", fontsize=5.5,
+    ax.text(2.90, 4.28, r"$\mathrm{Rep}(D_4),\ \mathrm{Rep}(H_8)$", fontsize=5.5,
             color="#115E46", ha="center", va="center", zorder=5)
 
     # Non-TY Twisted QDs & FDLU / D(G) tier strictly below intersection
