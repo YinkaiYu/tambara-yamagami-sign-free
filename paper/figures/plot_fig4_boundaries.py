@@ -110,25 +110,25 @@ def draw_panel_a(ax):
     ax.set_xlabel(r"Classes in $H^3(G,U(1))$")
     ax.legend(loc="center right", bbox_to_anchor=(0.98, 0.42), frameon=False, fontsize=6.9, handlelength=1.1)
 
-    # Compact clean inset for Z2^3 Type-III triples & spatial sectors
-    ins = ax.inset_axes([0.42, 0.57, 0.54, 0.37])
-    ins.barh([1], [344], height=0.45, color=PALETTE["blue"])
-    ins.barh([1], [168], left=[344], height=0.45, color=PALETTE["crimson"])
-    ins.barh([0], [22 * 8], height=0.45, color=PALETTE["blue"])
-    ins.barh([0], [42 * 8], left=[22 * 8], height=0.45, color=PALETTE["crimson"])
+    # Compact clean inset for Z2^3 Type-III triples & spatial sectors shifted slightly lower for top air
+    ins = ax.inset_axes([0.42, 0.54, 0.54, 0.37])
+    ins.barh([0.92], [344], height=0.42, color=PALETTE["blue"])
+    ins.barh([0.92], [168], left=[344], height=0.42, color=PALETTE["crimson"])
+    ins.barh([0.0], [22 * 8], height=0.42, color=PALETTE["blue"])
+    ins.barh([0.0], [42 * 8], left=[22 * 8], height=0.42, color=PALETTE["crimson"])
 
-    ins.text(172, 1, "344 (+1)", ha="center", va="center", color="white", fontsize=6.0, fontweight="bold")
-    ins.text(344 + 84, 1, "168 (-1)", ha="center", va="center", color="white", fontsize=5.8, fontweight="bold")
-    ins.text(88, 0, r"22 ($E_0$)", ha="center", va="center", color="white", fontsize=6.0, fontweight="bold")
-    ins.text(176 + 168, 0, r"42 ($E_0+1$)", ha="center", va="center", color="white", fontsize=5.8, fontweight="bold")
+    ins.text(172, 0.92, "344 (+1)", ha="center", va="center", color="white", fontsize=6.0, fontweight="bold")
+    ins.text(344 + 84, 0.92, "168 (-1)", ha="center", va="center", color="white", fontsize=5.8, fontweight="bold")
+    ins.text(88, 0.0, r"22 ($E_0$)", ha="center", va="center", color="white", fontsize=6.0, fontweight="bold")
+    ins.text(176 + 168, 0.0, r"42 ($E_0+1$)", ha="center", va="center", color="white", fontsize=5.8, fontweight="bold")
 
-    ins.set_yticks([0, 1])
+    ins.set_yticks([0.0, 0.92])
     ins.set_yticklabels(["Sectors", "Triples"], fontsize=6.5)
     ins.set_xlim(0, 512)
     ins.set_ylim(-0.42, 1.50)
     ins.set_xticks([])
     ins.tick_params(length=0)
-    ins.set_title(r"$\mathbb{Z}_2^3$ Type-III", fontsize=7.0, pad=2.5)
+    ins.set_title(r"$\mathbb{Z}_2^3$ Type-III", fontsize=7.0, pad=3.5)
     for sp in ("top", "right", "bottom", "left"):
         ins.spines[sp].set_visible(False)
 
@@ -158,30 +158,30 @@ def draw_panel_b(ax):
 
     ax.set_yscale("log")
     ax.set_xlim(3.5, 14.6)
-    ax.set_ylim(0.75, 1.4e5)
+    ax.set_ylim(0.8, 6.0e5)
     ax.set_xticks([4, 6, 8, 10, 12, 14])
     ax.set_xlabel(r"Fusion-tree anyon count $L$")
     ax.set_ylabel(r"Operator nonzeros $\mathrm{nnz}(\tilde{P}_0)$")
     ax.legend(loc="lower right", bbox_to_anchor=(0.99, 0.01), frameon=False, fontsize=6.1, handlelength=1.35, labelspacing=0.22)
 
-    # Compact clean syndrome block inset nudged right so ylabel clears 10^4 tick cleanly
-    ins = ax.inset_axes([0.16, 0.56, 0.41, 0.39])
+    # Compact clean syndrome block inset well clear of main curves and 10^4 tick
+    ins = ax.inset_axes([0.14, 0.62, 0.34, 0.31])
     ks = np.array([0, 1, 2, 3, 4], dtype=float)
     dim_tqd = np.array([4, 1, 4, np.nan, 4], dtype=float)
     dim_fib = np.array([4, 1, 9, 16, 49], dtype=float)
     dim_ising = np.array([9, 1, 25, 49, 169], dtype=float)
 
-    ins.plot(ks[~np.isnan(dim_tqd)], dim_tqd[~np.isnan(dim_tqd)], "--D", ms=2.8, lw=0.9, color=PALETTE["teal"], label=r"$\mathcal{D}^\omega(G)$")
-    ins.plot(ks, dim_fib, "-s", ms=2.8, lw=0.95, color=PALETTE["crimson"], label=r"Fib $L_k^2$")
-    ins.plot(ks, dim_ising, "-o", ms=2.8, lw=0.95, color=PALETTE["blue"], label=r"Ising $2\cdot 3^k$")
+    ins.plot(ks[~np.isnan(dim_tqd)], dim_tqd[~np.isnan(dim_tqd)], "--D", ms=2.6, lw=0.9, color=PALETTE["teal"], label=r"$\mathcal{D}^\omega(G)$")
+    ins.plot(ks, dim_fib, "-s", ms=2.6, lw=0.95, color=PALETTE["crimson"], label=r"Fib $L_k^2$")
+    ins.plot(ks, dim_ising, "-o", ms=2.6, lw=0.95, color=PALETTE["blue"], label=r"Ising $2\cdot 3^k$")
     ins.set_yscale("log")
     ins.set_xlim(-0.3, 4.3)
-    ins.set_ylim(0.7, 450)
+    ins.set_ylim(0.6, 2600)
     ins.set_xticks([0, 1, 2, 3, 4])
-    ins.set_xlabel(r"Excited $k$ ($2\times 2$)", fontsize=6.0, labelpad=1.5)
-    ins.set_ylabel(r"$\dim\mathcal{H}_{\mathbf{b}}$", fontsize=6.2, labelpad=1.5)
-    ins.tick_params(labelsize=5.8, length=2.4, pad=1.8)
-    ins.legend(loc="upper left", frameon=False, fontsize=5.4, handlelength=1.2, borderpad=0.15)
+    ins.set_xlabel(r"Excited $k$", fontsize=5.8, labelpad=1.5)
+    ins.set_ylabel(r"$\dim\mathcal{H}_{\mathbf{b}}$", fontsize=6.0, labelpad=1.2)
+    ins.tick_params(labelsize=5.5, length=2.2, pad=1.5)
+    ins.legend(loc="upper left", frameon=False, fontsize=4.8, handlelength=1.0, borderpad=0.08, labelspacing=0.14)
     for sp in ("top", "right"):
         ins.spines[sp].set_visible(False)
 

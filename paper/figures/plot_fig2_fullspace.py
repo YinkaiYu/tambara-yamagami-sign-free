@@ -75,11 +75,12 @@ def draw_l2_stack(fig, spec, label, ed_data, sse_d2, sse_d3, obs_top, ylab_top, 
 
 def draw_l4_panels(ax_c, ax_d, l4_rows):
     """Panels c, d: L=4 (3^48) finite-Kv thermal defect proliferation and specific heat C_V/N_p."""
+    from matplotlib.lines import Line2D
+
     Kvs = [0.6, 1.0, 1.6, 3.0]
     cols = [SIZE_COLORS[0], SIZE_COLORS[1], SIZE_COLORS[3], SIZE_COLORS[4]]
     mks = ["o", "s", "^", "D"]
 
-    # Prefer random-init series (full 10-point T scan) cleanly sorted by T
     for Kv, col, mk in zip(Kvs, cols, mks):
         pts = sorted(
             [r for r in l4_rows if r["d"] == 2 and round(r["Kv"], 2) == Kv and round(r["h"], 2) == 0.12 and r.get("init") == "random"],
@@ -97,7 +98,7 @@ def draw_l4_panels(ax_c, ax_d, l4_rows):
 
         ax_c.errorbar(
             Ts, defects, yerr=def_se, fmt=f"-{mk}", ms=3.4, lw=1.1, elinewidth=0.7,
-            color=col, mfc="white", mec=col, mew=1.0, label=rf"$K_v={Kv:.1f}$", zorder=3,
+            color=col, mfc="white", mec=col, mew=1.0, zorder=3,
         )
         ax_c.errorbar(
             Ts, flux, yerr=flux_se, fmt=f":{mk}", ms=2.6, lw=0.85, elinewidth=0.5,
@@ -108,7 +109,7 @@ def draw_l4_panels(ax_c, ax_d, l4_rows):
             color=col, mfc="white", mec=col, mew=1.0, label=rf"$K_v={Kv:.1f}$", zorder=3,
         )
 
-    # Also overlay L=4 d=3 (4^48 states) Kv=1.0 check if present
+    # Overlay L=4 d=3 (4^48 states) Kv=1.0 check
     pts3 = sorted(
         [r for r in l4_rows if r["d"] == 3 and round(r["Kv"], 2) == 1.0 and round(r["h"], 2) == 0.12],
         key=lambda r: 1.0 / r["beta"],
@@ -117,22 +118,26 @@ def draw_l4_panels(ax_c, ax_d, l4_rows):
         Ts3 = np.array([1.0 / r["beta"] for r in pts3])
         def3 = 1.0 - np.array([r["Qv_mean"] for r in pts3])
         cv3 = np.array([r["Cv_per_face"] for r in pts3])
-        ax_c.plot(Ts3, def3, "--P", ms=3.5, lw=0.95, color="#111827", mfc="white", label=r"$d=3\ (K_v=1)$", zorder=4)
+        ax_c.plot(Ts3, def3, "--P", ms=3.5, lw=0.95, color="#111827", mfc="white", zorder=4)
         ax_d.plot(Ts3, cv3, "--P", ms=3.5, lw=0.95, color="#111827", mfc="white", label=r"$d=3\ (K_v=1)$", zorder=4)
 
     ax_c.set_xlim(0.22, 2.90)
-    ax_c.set_ylim(-0.04, 1.03)
+    ax_c.set_ylim(-0.04, 1.04)
     ax_c.set_xlabel(r"$T/J$")
     ax_c.set_ylabel(r"$1-\langle Q_v\rangle,\ 1-\langle B_p^{\mathrm{ab}}\rangle$")
-    handles, labels = ax_c.get_legend_handles_labels()
-    # Keep Kv curves first, d=3 last, in compact 2 columns clearing Kv=3.0 curve
-    ax_c.legend(handles, labels, loc="lower right", ncol=2, frameon=False, fontsize=5.7, handlelength=1.1, columnspacing=0.65, labelspacing=0.20, borderpad=0.15)
+    # Compact 2-row linestyle legend strictly in empty bottom-right below Kv=3.0
+    style_handles = [
+        Line2D([0], [0], color="#334155", lw=1.2, ls="-", label=r"$1-\langle Q_v\rangle$"),
+        Line2D([0], [0], color="#64748B", lw=1.1, ls=":", label=r"$1-\langle B_p^{\mathrm{ab}}\rangle$"),
+    ]
+    ax_c.legend(handles=style_handles, loc="lower right", bbox_to_anchor=(0.98, 0.02),
+                frameon=False, fontsize=6.4, handlelength=1.4, labelspacing=0.22, borderpad=0.1)
     add_panel_label(ax_c, "c", x=-0.18, y=1.03)
 
     ax_d.set_xlim(0.22, 2.90)
     ax_d.set_xlabel(r"$T/J$")
     ax_d.set_ylabel(r"$C_V / N_p$")
-    ax_d.legend(loc="upper right", frameon=False, fontsize=6.0, handlelength=1.2, labelspacing=0.25)
+    ax_d.legend(loc="upper right", frameon=False, fontsize=6.3, handlelength=1.2, labelspacing=0.25)
     add_panel_label(ax_d, "d", x=-0.18, y=1.03)
 
 
@@ -143,8 +148,8 @@ def main():
     sse_d3 = sorted([load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_c" / "L2_d3_*.json"))], key=lambda r: 1.0 / r["beta"])
     l4_rows = [load_json(p) for p in glob.glob(str(RESULTS_DIR / "pillar_c" / "L4_*.json"))]
 
-    fig = plt.figure(figsize=(7.05, 5.25))
-    gs = fig.add_gridspec(2, 2, wspace=0.28, hspace=0.30, height_ratios=[1.15, 0.95])
+    fig = plt.figure(figsize=(7.05, 5.45))
+    gs = fig.add_gridspec(2, 2, wspace=0.28, hspace=0.38, height_ratios=[1.15, 0.95])
     draw_l2_stack(
         fig, gs[0, 0], "a", ed_data, sse_d2, sse_d3,
         "E_per_face", r"$-E/N_p$", "Cv_per_face", r"$C_V/N_p$", show_legend=True,

@@ -73,7 +73,7 @@ def draw_panel_a(ax, xy_data, fit):
         )
 
     ax.set_xlim(-0.3215, -0.2905)
-    ax.set_ylim(0.14, 0.45)
+    ax.set_ylim(0.14, 0.465)
     ax.set_xlabel(r"$h/J$")
     ax.set_ylabel(r"$U_K$")
     ax.legend(loc="lower left", ncol=2, frameon=False, fontsize=6.6, handlelength=1.2, columnspacing=0.8)
@@ -112,16 +112,17 @@ def draw_panel_b(ax, xy_data, fit):
 
     ax.set_xlabel(r"$(h-h_{c,-})L^{1/\nu_{\mathrm{XY}}}$")
     ax.set_ylabel(r"$U_K - b_0 (L/12)^{-\omega}$" if b_corr else r"$U_K$")
-    ax.set_ylim(0.11, 0.43)
+    ax.set_xlim(-1.20, 1.05)
+    ax.set_ylim(0.11, 0.48)
     ax.legend(loc="lower left", frameon=False, fontsize=6.4, handlelength=1.0)
 
-    # Smooth dual inset top-right showing U(1) ring at hc,- vs clock modulation at h=-0.50 (both L=15, n=393,216)
+    # Dual clock insets strictly right of x=0 dashed line with generous top margin
     x_c, y_c = load_clock_xy("clock_L15_hc_*.csv", preferred=("pillar_a_clock_ms",))
     x_o, y_o = load_clock_xy("clock_L15_hm050_*.csv", preferred=("pillar_a_clock_ms",))
     lbl_o = r"$-0.50$"
     for pos, xs, ys, lbl, cmap, rmax, gam in [
-        ([0.52, 0.56, 0.21, 0.37], x_c, y_c, r"$h_{c,-}$", "Blues", 0.44, 1.4),
-        ([0.75, 0.56, 0.21, 0.37], x_o, y_o, lbl_o, "YlOrBr", 0.58, 2.2),
+        ([0.57, 0.56, 0.19, 0.28], x_c, y_c, r"$h_{c,-}$", "Blues", 0.44, 1.4),
+        ([0.79, 0.56, 0.19, 0.28], x_o, y_o, lbl_o, "YlOrBr", 0.58, 2.2),
     ]:
         ins = ax.inset_axes(pos)
         if len(xs) > 0:
@@ -177,13 +178,13 @@ def draw_panel_c(ax, pb_summary):
             )
 
     ax.set_xlim(0.1029, 0.1066)
-    ax.set_ylim(0.12, 0.68)
+    ax.set_ylim(0.13, 0.70)
     ax.set_xlabel(r"$h/J$")
     ax.set_ylabel(r"$U_{\mathrm{FM}}$")
     ax.legend(loc="lower right", ncol=2, frameon=False, fontsize=6.5, handlelength=1.1, columnspacing=0.6)
 
-    # Compact d=2 & d=3 collapse inset well above L=6 line
-    ins = ax.inset_axes([0.11, 0.65, 0.40, 0.31])
+    # Compact d=2 & d=3 collapse inset strictly clear of L=6 line
+    ins = ax.inset_axes([0.14, 0.58, 0.43, 0.36])
     for d, mfc_solid in [(2, True), (3, False)]:
         for L, col, mk in zip(Ls, SIZE_COLORS, SIZE_MARKERS):
             pts = [r for r in rows if r["d"] == d and r["L"] == L and 0.1038 <= r["h"] <= 0.1062]
@@ -194,6 +195,7 @@ def draw_panel_c(ax, pb_summary):
             u4 = np.array([r["U4_FM_w0"] for r in pts])
             ins.plot(x, u4, mk, ms=2.2, color=col, mfc=col if mfc_solid else "white", mec=col, mew=0.7)
     ins.axvline(0.0, color="#64748B", lw=0.6, ls=":")
+    ins.set_ylim(0.21, 0.54)
     ins.set_xlabel(r"$10^2(h-h_{c,+})L^{1/\nu}$", fontsize=5.6, labelpad=0.6)
     ins.tick_params(labelsize=5.6, length=2.2, pad=1.5)
     add_panel_label(ax, "c")
@@ -227,8 +229,8 @@ def draw_panel_d(ax, pt_summary, pb_summary, xy_fit):
     ax.axvline(hc_plus, color="#94A3B8", lw=0.8, ls="--", zorder=1)
     ax.axhline(2.0 / 3.0, color=PALETTE["blue"], lw=0.75, ls=":", alpha=0.8)
     ax.axhline(3.0 / 5.0, color=PALETTE["crimson"], lw=0.75, ls=":", alpha=0.8)
-    ax.text(-0.02, 2.0 / 3.0 + 0.018, r"$2/3$", fontsize=6.4, color=PALETTE["blue"], ha="center")
-    ax.text(-0.02, 3.0 / 5.0 - 0.052, r"$3/5$", fontsize=6.4, color=PALETTE["crimson"], ha="center")
+    ax.text(0.0, 0.695, r"$2/3$", fontsize=6.5, color=PALETTE["blue"], ha="center", va="bottom")
+    ax.text(0.0, 0.545, r"$3/5$", fontsize=6.5, color=PALETTE["crimson"], ha="center", va="top")
 
     ax.errorbar(hs2, p2_w, yerr=p2_w_se, fmt="o", ms=3.6, elinewidth=0.7, color=PALETTE["blue"],
                 label=r"$d=2$ ($P_2$)", zorder=3)
@@ -238,10 +240,11 @@ def draw_panel_d(ax, pt_summary, pb_summary, xy_fit):
                 mfc="white", mew=1.05, label=r"$d=3$ ($P_3$)", zorder=5)
 
     ax.set_xlim(-0.45, 0.17)
-    ax.set_ylim(-0.04, 0.76)
+    ax.set_ylim(-0.04, 0.77)
     ax.set_xlabel(r"$h/J$")
     ax.set_ylabel(r"$P(w\neq 0)$")
-    ax.legend(loc="center left", frameon=False, fontsize=6.4, handlelength=1.2)
+    # Legend strictly in wide-open center whitespace h in [-0.24, +0.06], y in [0.04, 0.48]
+    ax.legend(loc="center", bbox_to_anchor=(0.48, 0.30), frameon=False, fontsize=6.4, handlelength=1.2, labelspacing=0.35)
     add_panel_label(ax, "d")
 
 
