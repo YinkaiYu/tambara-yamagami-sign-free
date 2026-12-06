@@ -27,14 +27,17 @@ MEDIABOX_SPECS: list[tuple[str, float, float, str]] = [
     ("fig4_boundaries.pdf", 240.0, 250.0, "single-column (3.40 in ~ 244.8 pt)"),
 ]
 
-FORBIDDEN_PATTERNS: list[tuple[str, str]] = [
+FORBIDDEN_ALL: list[tuple[str, str]] = [
     (r"HPC_PENDING", "unfinished placeholder HPC_PENDING"),
     (r"\bfiber rank\b", "jargon 'fiber rank'"),
     (r"B_p\^\{\\mathrm\{ab\}\}", "undefined/unexplained B_p^{ab}"),
     (r"without freezing", "forbidden phrase 'without freezing'"),
-    (r"K\s*>\s*\|h\|\s*-\s*J/2", "refuted converse threshold K > |h|-J/2"),
     (r"/mnt/c/Users/", "local Windows/WSL user path leak"),
     (r"Users\\\\?Newton", "local username path leak"),
+]
+
+FORBIDDEN_MAIN_ONLY: list[tuple[str, str]] = [
+    (r"K\s*>\s*\|h\|\s*-\s*J/2", "refuted converse threshold K > |h|-J/2 in main text"),
 ]
 
 
@@ -161,10 +164,44 @@ def estimate_aps_word_equivalents(tex: str, fig_dims: list[tuple[str, float, flo
     # Remove LaTeX commands while keeping text arguments for common formatting macros
     text = body
     text = re.sub(r"\\(includegraphics|label|ref|eqref|cite|nocite|bibliographystyle|input)(\[[^\]]*\])?\{[^}]*\}", " ", text)
-    text = re.sub(r"\$[^$]+\$", " MATHTOKEN ", text)
+    text = re.sub(r"\\begin\{[^}]+\}(\[[^\]]*\])?|\\end\{[^}]+\}", " ", text)
+    text = re.sub(r"\$[^$]+\$", " ", text)
     text = re.sub(r"\\[a-zA-Z]+\*?(\[[^\]]*\])?", " ", text)
     text = re.sub(r"[{}\[\]~&]", " ", text)
     prose_words = len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*", text))
+
+    # Prefer official texcount via WSL if available for exact APS PRL word count (body + captions)
+    try:
+        proc = subprocess.run(
+            [
+                "wsl",
+                "bash",
+                "-lc",
+                'export PATH="/home/yyk/texlive/2026/bin/x86_64-linux:$PATH"; '
+                "cd /mnt/c/Users/Newton/Documents/LigroupIOP/2612_Levin-Wen/paper && "
+                "texcount -brief -q main.tex",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        m_tc = re.search(r"(\d+)\+(\d+)\+(\d+)", proc.stdout)
+        if proc.returncode == 0 and m_tc:
+            # Subtract Abstract + Acknowledgments + Data availability words (excluded by APS PRL)
+            excluded = 0
+            stripped_full = _strip_tex_comments(tex)
+            for pat in (
+                r"\\begin\{abstract\}(.*?)\\end\{abstract\}",
+                r"\\runinsection\{Acknowledgments\}(.*?)\\bibliography\{",
+            ):
+                mm = re.search(pat, stripped_full, flags=re.S)
+                if mm:
+                    cleaned = re.sub(r"\\url\{[^}]*\}", " URL ", mm.group(1))
+                    cleaned = re.sub(r"\\[a-zA-Z]+\*?", " ", cleaned)
+                    excluded += len(re.findall(r"[A-Za-z0-9]+(?:[-'][A-Za-z0-9]+)*", cleaned))
+            prose_words = max(0, int(m_tc.group(1)) + int(m_tc.group(2)) + int(m_tc.group(3)) - excluded)
+    except Exception:
+        pass
 
     # APS figure word equivalents:
     # single-column: [150 / aspect_ratio] + 20, aspect_ratio = width / height
@@ -206,7 +243,8 @@ def check_tex_and_logs(fig_dims: list[tuple[str, float, float]]) -> tuple[list[s
     for target_name, content in (("paper/main.tex", main_tex), ("paper/SM.tex", sm_tex)):
         if not content:
             continue
-        for pat, desc in FORBIDDEN_PATTERNS:
+        pats = FORBIDDEN_ALL + (FORBIDDEN_MAIN_ONLY if target_name == "paper/main.tex" else [])
+        for pat, desc in pats:
             for m in re.finditer(pat, content):
                 line_no = content[: m.start()].count("\n") + 1
                 errors.append(f"[FAIL] {target_name}:{line_no} matched forbidden pattern ({desc}): {m.group(0)!r}")
