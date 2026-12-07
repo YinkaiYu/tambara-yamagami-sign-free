@@ -59,4 +59,4 @@ Discover and rigorously construct **efficiently computable QCAs or locality-pres
 - [`code/`](code/) — Python/C++17 implementations, summary & overnight datasets, figures, and `pytest` suite (`uv run pytest`: 92 passed across `code/ising_ty/`, `code/qca3d/`, `code/tqd_holonomy/`, `code/ty_hpc/`, and `code/tests/`).
 - [`paper/`](paper/) — PRL manuscript (`main.tex`), 39-pp compiled PDF (`main.pdf`), Chinese source (`main_zh.tex`, `SM_zh_part{1,2}.tex`), minimalist bilingual interactive HTML/MD reader (`main.html`, `main.md`), and publication figures (`paper/figures/`).
 - [`lean/`](lean/) & [`verification/`](verification/) — Standalone Lean 4 formalization (`TYSignFree`), indexed theorem list (`paper-theorems.json`), and kernel axiom whitelist (`axioms.txt`).
-- [`TODO.md`](TODO.md) — Local standing user principles & audit-gated issue checklist (excluded from `public-release`).
+- [`TODO.md`](TODO.md) — Standing user principles & audit-gated issue checklist (open-sourced directly on `main`).

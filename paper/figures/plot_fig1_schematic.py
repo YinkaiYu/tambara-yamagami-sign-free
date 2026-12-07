@@ -214,13 +214,13 @@ def draw_panel_b(ax):
     ax.set_aspect("equal")
     ax.axis("off")
 
-    # Outer slate frame: Generic non-Abelian (Fibonacci, Z2^3 Type-III)
+    # Outer slate frame: 2D string-nets & TQDs
     ax.add_patch(FancyBboxPatch(
         (0.16, 0.08), 5.48, 9.78, boxstyle="round,pad=0.08,rounding_size=0.34",
         facecolor="#F1F5F9", edgecolor="#CBD5E1", linewidth=0.90, zorder=0,
     ))
-    ax.text(2.90, 9.42, "Generic non-Abelian", fontsize=6.9, color="#475569", ha="center", va="center", fontweight="bold", zorder=1)
-    ax.text(2.90, 8.80, r"Fibonacci, $\mathbb{Z}_2^3$ Type-III", fontsize=5.8, color="#64748B", ha="center", va="center", zorder=1)
+    ax.text(2.90, 9.42, "2D string-nets & TQDs", fontsize=6.6, color="#475569", ha="center", va="center", fontweight="bold", zorder=1)
+    ax.text(2.90, 8.80, r"Fibonacci; finite-$T$ $\mathbb{Z}_2^3$ Type-III gauge", fontsize=5.15, color="#64748B", ha="center", va="center", zorder=1)
 
     # Upper intersecting sapphire card: Sign-free TY partial trace (extends to irrational d=2,3 and finite Kv, T)
     ax.add_patch(FancyBboxPatch(
@@ -250,25 +250,25 @@ def draw_panel_b(ax):
 
     # Clear intersection lens band (y in [3.85, 5.36])
     ax.add_patch(FancyBboxPatch(
-        (0.74, 4.02), 4.32, 1.18, boxstyle="round,pad=0.04,rounding_size=0.22",
+        (0.62, 4.02), 4.56, 1.18, boxstyle="round,pad=0.04,rounding_size=0.22",
         facecolor="#E0F7EE", edgecolor="#0F766E", linewidth=0.80, linestyle="--", alpha=0.92, zorder=4,
     ))
-    ax.text(2.90, 4.78, r"$\mathrm{TY}\cap\mathrm{TQD}$ ($\chi$-Lagrangian)", fontsize=5.6,
+    ax.text(2.90, 4.78, r"$\mathrm{TY}\cap\mathrm{TQD}$ (square $d$)", fontsize=5.6,
             color="#0F5132", ha="center", va="center", fontweight="bold", zorder=5)
     ax.text(2.90, 4.28, r"$\mathrm{Rep}(D_4),\ \mathrm{Rep}(H_8)$", fontsize=5.5,
             color="#115E46", ha="center", va="center", zorder=5)
 
     # Non-TY Twisted QDs & FDLU / D(G) tier strictly below intersection
-    ax.text(2.90, 3.30, r"Twisted QDs ($\Phi_\omega \equiv +1$)", fontsize=6.5, color="#0F5132",
+    ax.text(2.90, 3.30, r"Anomaly-free gauge TQDs", fontsize=6.25, color="#0F5132",
             ha="center", va="center", fontweight="bold", zorder=4)
-    ax.text(2.90, 2.72, r"$Q_v=1$, gauge $\mathcal{D}^\omega(G)$", fontsize=5.6, color="#115E46",
+    ax.text(2.90, 2.72, r"Static flux, integer $d_\alpha$", fontsize=5.6, color="#115E46",
             ha="center", va="center", zorder=4)
 
     ax.add_patch(FancyBboxPatch(
         (0.84, 0.72), 4.12, 1.56, boxstyle="round,pad=0.06,rounding_size=0.24",
         facecolor="#FDE5B4", edgecolor="#E69F38", linewidth=1.00, zorder=4,
     ))
-    ax.text(2.90, 1.72, r"FDLU, $\mathcal{D}(G)$ ($d_{\alpha}\in\mathbb{Z}$)", fontsize=6.1,
+    ax.text(2.90, 1.72, r"Local FDLU, $\mathcal{D}(G)$ ($d_{\alpha}\in\mathbb{Z}$)", fontsize=5.9,
             color="#8A4B08", ha="center", va="center", fontweight="bold", zorder=5)
     ax.text(2.90, 1.12, r"$\mathcal{D}(\mathbb{Z}_3),\ \mathcal{D}(S_3) \notin \mathrm{TY}$", fontsize=5.6,
             color="#92400E", ha="center", va="center", zorder=5)

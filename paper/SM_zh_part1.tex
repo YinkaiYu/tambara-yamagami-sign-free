@@ -4,6 +4,60 @@
 \section{微观 \texorpdfstring{$\mathrm{TY}(A,\chi,\epsilon)$}{TY(A,chi,epsilon)} 弦网哈密顿量与有向格面核}
 \label{sec:S1}
 
+\subsection{物理导引：为何引入弦网、融合范畴与 Tambara--Yamagami 模型}
+\label{sec:S1_primer}
+
+在写下形式化的融合数据与六角格面核矩阵元之前，先退后一步从熟悉的凝聚态与格点规范物理出发，看清这些数学概念为何必不可少会大有帮助。下文中的每一项结构，归根结底都源于在二维自旋晶格上推广 Kitaev 环面码（$\mathbb{Z}_2$ 格点规范理论）以实现非阿贝尔任意子的物理需求。
+
+\paragraph{从熟悉的 Kitaev 环面码出发。}
+考虑边上分布着自旋-$1/2$ 自由度的蜂窝晶格，其中 $|0\rangle$ 表示空边，$|1\rangle$ 表示一条电通量弦。在每个三配位顶点 $v$ 处，高斯定律投影算符 $Q_v$ 在共有偶数条弦交汇于 $v$（即 $0$ 条或 $2$ 条弦，强制环路闭合）时取值为 $1$，否则为 $0$。绕每个六边形格面 $p$，格面翻转算符 $B_p = \frac{1}{2}(I + \prod_{e \in \partial p} \sigma_e^x)$ 沿六边形边界插入一条 $\mathbb{Z}_2$ 环路，按模~$2$ 规则产生、湮灭或形变闭合环路。由于 $[Q_v, B_p] = 0$，模型 $H_{\mathrm{TC}} = -\sum_v Q_v - \sum_p B_p$ 的基态是全部闭合环路构型的等权重叠加，在环面上拥有四重简并度以及四个阿贝尔任意子 $\{1, e, m, \psi\}$。对量子蒙特卡洛尤为关键的是，$-B_p$ 的所有非零非对角矩阵元（对应翻转单个六边形）均为 $-1/2 < 0$，因此环面码及其对角弦张力微扰天生没有符号问题。
+
+\paragraph{为何需要将闭合环路推广为 Levin--Wen 弦网。}
+单纯的 $\mathbb{Z}_2$ 闭合环路只能承载交换仅给出标量相位的阿贝尔激发。为了在晶格模型中实现非阿贝尔任意子（其交换在受保护拓扑子空间内旋转量子态，且每增加一个激发会使渐近态数按量子维数 $d_s > 1$ 增长，在双伊辛与斐波那契等典型非阿贝尔模型中为无理数），Levin 与 Wen~\cite{LevinWen2005StringNet} 让每条有向蜂窝边携带有限多种离散弦类型 $s \in I$（包含真空空边 $0$ 以及逆转箭头后的对偶弦 $\bar{s}$）。不同于只能让两条弦直穿顶点的环路约束，汇集于顶点 $v$ 的三条边如今可以依照局域融合规则 $a \otimes b = \bigoplus_c N_{ab}^c c$ 发生\emph{分岔与汇聚}，并由顶点投影算符 $Q_v$ 检验。绕每个六角格面 $p$，格面算符 $B_p = \mathcal{D}^{-2} \sum_{s \in I} d_s B_p^s$ 按环权重 $d_s$ 涨落全部类型的弦环，从而构造出双重拓扑自旋液体，其体激发构成手征中心荷为零的二维双重拓扑相（Drinfeld 中心 $\mathcal{Z}$）。
+
+\paragraph{为何必须引入“融合范畴”与“$F$-符号”（以及负号的物理根源）。}
+一旦弦路允许在顶点处分岔，同一平面区域内的四条外连弦便拥有两种等价的内部接线方式，这与量子力学中耦合三个角动量时采取 $((j_1 \otimes j_2) \otimes j_3)$ 还是 $(j_1 \otimes (j_2 \otimes j_3))$ 完全类似。要求拓扑基态不依赖于平面弦网的局域重绘方式，就必须由一个酉 $2 \to 2$ 重连矩阵（即 $F$-符号，直接推广了角动量重耦合中的 Wigner $6j$-符号）把两种内部接线相互变换，并满足四弦重耦合自洽恒等式（五边形方程）。自洽的弦标签、融合规则与酉重耦合矩阵共同定义了一套\emph{酉融合范畴}，对于下文指定的对偶扩充融合规则，Tambara 与 Yamagami 分类了全部自洽解~\cite{TambaraYamagami1998SelfDual}。正是这套 $F$-符号结构直接导致了 QMC 符号问题：向六边形内部插入一条弦环并与六条外边融合时，需要连续乘上六个局域 $F$-矩阵，所产生的负矩阵元与复相位在闭合虚时世界线上无法局部消去。
+
+\paragraph{为何 Tambara--Yamagami 是一整类普适物理家族，而非孤立玩具模型。}
+假设我们从任意熟悉的有限阿贝尔格点规范环路模型出发（标签 $a \in A$，群阶 $d = |A|$，每个 $a$ 的量子维数 $d_a = 1$ 且仅按群加法融合，恰是环面码 $\{0,1\}$ 的直接推广），再额外耦合一种对应 Kramers--Wannier 对偶壁的非阿贝尔缺陷弦 $\sigma$。物理上，穿越对偶壁会互换电荷与磁通扇区，因此 $\sigma$ 能吸收任意阿贝尔弦（$a \otimes \sigma = \sigma$），而两条 $\sigma$ 相遇则湮灭进全部 $d$ 个阿贝尔融合通道（$\sigma \otimes \sigma = \bigoplus_{a \in A} a$，各通道的权重取决于周围量子态），从而给出量子维数 $d_\sigma = \sqrt{d}$。Tambara 与 Yamagami~\cite{TambaraYamagami1998SelfDual} 证明，每一类自洽的此类延伸都唯一取为 $\mathrm{TY}(A,\chi,\epsilon)$ 的形式，仅由两组物理数据决定，即对称非退化相位矩阵 $\chi(a,b) \in U(1)$ 与世界线弯曲符号 $\epsilon = \pm 1$。以下两个具体例子浓缩了全文用到的全部核心物理：
+\begin{itemize}
+\item \emph{$d = 2$ 双伊辛模型（$\mathbb{Z}_2$，$+1$）：} 取 $A = \mathbb{Z}_2 = \{0, \psi\}$ 相当于为环面码加入 Majorana 或伊辛扭转缺陷 $\sigma$（$d_\sigma = \sqrt{2}$，$\sigma \otimes \sigma = 0 \oplus \psi$）。~\Eq{eq:S1_F}~中非平庸的 $2 \times 2$ 重连矩阵恰为实 Hadamard 矩阵 $\frac{1}{\sqrt{2}}\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr)$，其在 $a = b = \psi$ 处的唯一负号正是原生 QMC 符号问题的微观起源，并涌现出 $9$ 种体任意子。
+\item \emph{$d = 3$ 类仲费米子相（$\mathbb{Z}_3$，$+1$）：} 取 $A = \mathbb{Z}_3 = \{0, 1, 2\}$ 给出带方向箭头的 $\mathbb{Z}_3$ 弦（$1$ 与 $\bar{1}=2$ 对应反向箭头），与 $\sigma$ 耦合后产生无理量子维数 $d_\sigma = \sqrt{3}$，从而落在一切有限群规范理论之外，其 $3 \times 3$ 重连矩阵为离散傅里叶变换矩阵 $\frac{1}{\sqrt{3}}\ee^{-2\pi\ii ab/3}$。
+\end{itemize}
+为方便读者顺畅阅读后文形式化推导，表~\ref{tab:S1_glossary} 将弦网文献中的标准术语一一译为熟悉的晶格规范与量子力学物理语言。
+
+\begin{table}[htbp]
+\caption{面向凝聚态与量子蒙特卡洛读者的术语物理词典，将融合范畴标准名词对应到熟悉的格点规范与角动量概念。}
+\label{tab:S1_glossary}
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{ruledtabular}
+\begin{tabular}{lll}
+\parbox[t]{3.6cm}{\raggedright 文献术语} &
+\parbox[t]{4.5cm}{\raggedright 常见物理类比} &
+\parbox[t]{7.5cm}{\raggedright 在 Levin--Wen $\mathrm{TY}(A,\chi,\epsilon)$ 模型中的角色} \\[3pt]
+\colrule
+\parbox[t]{3.6cm}{\raggedright 酉融合范畴 $\mathcal{C}$} &
+\parbox[t]{4.5cm}{\raggedright 自洽的晶格弦运动规则手册} &
+\parbox[t]{7.5cm}{\raggedright 完整规则组 $(I, \otimes, F)$，保证平面图重绘一致及晶格哈密顿量厄米性} \\[6pt]
+\parbox[t]{3.6cm}{\raggedright 简单对象 $s \in I$} &
+\parbox[t]{4.5cm}{\raggedright 边上的离散自旋或通量态} &
+\parbox[t]{7.5cm}{\raggedright 每条有向蜂窝边上的局域基矢 $\{|a\rangle\}_{a \in A} \sqcup \{|\sigma\rangle\}$（$0$ 为空边真空）} \\[6pt]
+\parbox[t]{3.6cm}{\raggedright 融合规则 $a \otimes b = \bigoplus_c N_{ab}^c c$} &
+\parbox[t]{4.5cm}{\raggedright 广义高斯定律分岔表} &
+\parbox[t]{7.5cm}{\raggedright 由 $Q_v$ 在顶点检验；$\sigma \otimes \sigma = \bigoplus_{a \in A} a$ 在闭合环路中产生多重内部通道} \\[6pt]
+\parbox[t]{3.6cm}{\raggedright 量子维数 $d_s$} &
+\parbox[t]{4.5cm}{\raggedright 单个缺陷对应的渐近态简并增长率} &
+\parbox[t]{7.5cm}{\raggedright 控制 $B_p$ 中各弦环权重；阿贝尔弦 $d_a = 1$，非阿贝尔缺陷 $d_\sigma = \sqrt{d}$} \\[6pt]
+\parbox[t]{3.6cm}{\raggedright $F$-符号（结合子）} &
+\parbox[t]{4.5cm}{\raggedright 广义 Wigner $6j$-符号} &
+\parbox[t]{7.5cm}{\raggedright 局域 $2 \to 2$ 重连酉矩阵，分别给出 Hadamard（$\mathbb{Z}_2$）或傅里叶（$\mathbb{Z}_3$）正负号与复相位} \\[6pt]
+\parbox[t]{3.6cm}{\raggedright Drinfeld 中心 $\mathcal{Z}(\mathcal{C})$} &
+\parbox[t]{4.5cm}{\raggedright 二维晶格涌现的体双拓扑任意子相} &
+\parbox[t]{7.5cm}{\raggedright 晶格哈密顿量的体激发谱：$\mathbb{Z}_2$ 环路对应 $4$ 种环面码任意子，双伊辛对应 $9$ 种任意子} \\
+\end{tabular}
+\end{ruledtabular}}
+\end{table}
+
 \subsection{Tambara--Yamagami 融合数据与 \texorpdfstring{$F$}{F}-符号}
 
 设 $A$ 为任意阶为 $d = |A|$ 的有限阿贝尔群，采用加法记号，单位元（真空）记为 $0$。Tambara--Yamagami 酉融合范畴 $\mathrm{TY}(A,\chi,\epsilon)$~\cite{TambaraYamagami1998SelfDual,GelakiNaiduNikshych2009Centers} 具有简单弦标签集合 $I = A \sqcup \{\sigma\}$，其中每个群元素 $a \in A$ 对应一条可逆阿贝尔弦，$\sigma$ 则是唯一的非可逆弦。它们的融合规则为
@@ -90,7 +144,7 @@ B_p = \frac{1}{2d}\left(\sum_{a \in A} B_p^a + \sqrt{d}\, B_p^\sigma\right),
   \draw[->, thick] (B0m) -- node[below left=-1pt]{$i_5$} (A1m);
   \draw[->, thick] (A1m) -- node[below]{$i_4$} (B1m);
 
-  % External legs (arrows per Sec. S1.B)
+  % External legs (arrows per Sec. S1.C)
   \draw[<-, dashed, black!70] (A00) -- ++(120:0.75) node[above left=-2pt]{$e_1$};
   \draw[<-, dashed, black!70] (B00) -- ++(60:0.75)  node[above right=-2pt]{$e_2$};
   \draw[->, dashed, black!70] (A10) -- ++(0:0.82)   node[right]{$e_3$};
@@ -125,7 +179,7 @@ e_6 i_6 \to i_5,
 
 \subsubsection*{正顶点归一化下的 Lin--Levin--Burnell 核}
 
-在正顶点归一化 $Y(a,b;c) = \sqrt{d_a d_b / d_c}$ 下~\cite{LinLevinBurnell2021GeneralizedSN}，求值 $\langle i' | B_p^s | i \rangle$ 可按以下三步图形演算法精确完成：
+在正交归一融合基下（按~\cite{LinLevinBurnell2021GeneralizedSN} 选取正顶点归一化 $Y(a,b;c) = \sqrt{d_a d_b / d_c}$，以保持气泡分裂与融合步骤的等距性，从而确保 $(B_p^s)^\dagger = B_p^{\bar{s}}$ 且加权环路和 $B_p = \mathcal{D}^{-2}\sum_{s \in I} d_s B_p^s$（$\mathcal{D}^2 = \sum_{s \in I} d_s^2$）在顶点容许子空间中保持厄米），求值 $\langle i' | B_p^s | i \rangle$ 可按以下三步图形演算法精确完成：
 \begin{enumerate}
 \item \emph{气泡展开。} 在格面 $p$ 内引入一个 $s\bar{s} \to 0$ 环路，贡献因子 $Y(s,\bar{s};0) = d_s$。因为 $i_6,i_5,i_4$ 逆时针行进而 $i_1,i_2,i_3$ 顺时针行进，同一条定向内环在 $(i_6, i_5, i_4)$ 一侧以 $s$ 伴随通过，而在 $(i_3, i_2, i_1)$ 一侧以 $\bar{s}$ 伴随通过（在两段定向路径交汇的边 $6$ 与边 $4$ 处通过真空弯折相连和分离）。将内线融合到六条边界边上时引入的分裂/融合归一化因子 $Y$ 在角点 $2,4,6$ 处与环路融合后的共轭因子彼此抵消，只留下角点 $1,3,5$ 处（$i_6 i_1 \to e_1$、$i_3 e_3 \to i_2$ 与 $e_5 i_4 \to i_5$）的交替比值：
 \begin{equation}
@@ -187,7 +241,7 @@ d_s \sqrt{\frac{d_g d_h d_{i'} d_j d_k d_{l'}}{d_{g'} d_{h'} d_i d_{j'} d_{k'} d
 \end{equation}
 在整个 $(d+1)^E$ 维边希尔伯特空间上严格成立。
 
-\emph{窄环面精细化。} 在狭窄的 $1\times 1$ 与 $1\times 2$ 周期性条带上，折叠六边形会首尾相接或与同一个邻居共享两条对边，因此翻转一个格面会按模 $2$ 两次命中同一条共享边，从而改变第~\ref{sec:S2}--\ref{sec:S3}~节中边界闭合的宇称性质。即使在这些窄几何上，微观算符仍可通过真空连线精细化从普通 $2\times 2$ 环面严格恢复：在局域顶点容许的粗粒化块上定义嵌入映射 $I_0$，即在劈裂边两侧插入一条真空连线 $0$，并用 $B_r$ 对辅助格面 $r$ 作投影。在 $r$ 周围的局域容许块上，只有 $0$-环路项能够将该劈裂边恢复为真空，从而得到 $I_0^\dagger B_r I_0 = I/\mathcal{D}^2$（于是 $\mathcal{D} B_r I_0$ 是局域容许子空间上的等距嵌入，而零延拓后的 $B_r$ 会湮灭违背顶点约束的局域块）。通过 $\mathcal{D}^2 I_0^\dagger B_p^s B_r I_0$ 压缩保留下来的细格面环路，可以保持全部代数关系；在完整的窄环面希尔伯特空间上，粗粒化顶点测量结果 $q_{\mathrm{thin}}$ 确定了保留下来的粗粒化顶点投影算符，而绕每个粗粒化折叠格面作零延拓则恒等恢复所有其余顶点缺陷扇区。
+\emph{窄环面精细化。} 在狭窄的 $1\times 1$ 与 $1\times 2$ 周期性条带上，折叠六边形会跨周期边界与自身相交，在 $1\times 1$ 上每条边被命中两次，而在 $1\times 2$ 上有一对对边自相重叠各命中两次、同时与唯一的邻接格面各共享一次其余四条互异边（在两条彼此独立的双边交界处各有两条）。翻转格面 $p$ 会使自重叠边按模 $2$ 翻转两次，使 $2k_p \equiv 0 \pmod 2$ 成为恒等式，而每条互异共享边依然迫使 $k_p + k_{p'} \equiv 0 \pmod 2$。因此，连通环面上的翻转宇称二分律（全部 $k_p$ 为偶或全部 $k_p$ 为奇）在 $1\times 2$ 上依然成立（在 $1\times 1$ 上退化为单个格面），而自重叠会改变相对于 $L_x, L_y \ge 2$ 时的单格面闭合回路结构。即使在这些窄几何上，微观算符仍可通过真空连线精细化从普通 $2\times 2$ 环面严格恢复：在局域顶点容许的粗粒化块上定义嵌入映射 $I_0$，即在劈裂边两侧插入一条真空连线 $0$，并用 $B_r$ 对辅助格面 $r$ 作投影。在 $r$ 周围的局域容许块上，只有 $0$-环路项能够将该劈裂边恢复为真空，从而得到 $I_0^\dagger B_r I_0 = I/\mathcal{D}^2$（于是 $\mathcal{D} B_r I_0$ 是局域容许子空间上的等距嵌入，而零延拓后的 $B_r$ 会湮灭违背顶点约束的局域块）。通过 $\mathcal{D}^2 I_0^\dagger B_p^s B_r I_0$ 压缩保留下来的细格面环路，可以保持全部代数关系；在完整的窄环面希尔伯特空间上，粗粒化顶点测量结果 $q_{\mathrm{thin}}$ 确定了保留下来的粗粒化顶点投影算符，而绕每个粗粒化折叠格面作零延拓则恒等恢复所有其余顶点缺陷扇区。
 
 \emph{素域 $\mathbb{F}_{1201}$ 精确迹验证。} 表~\ref{tab:S1_algebra} 与表~\ref{tab:S1_traces} 在素域 $\mathbb{F}_{1201}$ 上精确检验了微观算符代数、精确整数纤维维数与和乐迹（在 $\mathbb{F}_{1201}$ 中 $d \in \{2,3\}$ 同时存在四次方根与 $d$ 次单位根；又因每个环面纤维维数 $m_w$ 与带符号迹 $|\Tr W|$ 均以 $d^2 \le 9 < 1201/2$ 为上界，模余数唯一确定对应的整数值），并在 $(\beta,h,K_v) = (0.45, 0.14, 0.38)$ 处同时核验了 $\mathrm{TY}(\mathbb{Z}_3,+1)$ 与 $\mathrm{SU}(2)_2$ 的全空间配分函数。
 
@@ -231,6 +285,8 @@ $\mathrm{SU}(2)_2$ & $2\times 2$ & $(4,2)$ & $(2,2)$ & $(2,2)$ & $(2,2)$ & $9$ &
 \section{原生边基符号阻碍与局域旋转禁行定理}
 \label{sec:S2}
 
+当从事量子蒙特卡洛的研究者在晶格哈密顿量中遭遇负号时，最直接的第一反应往往是寻找一次简单的局域基变换，例如调整基矢相位、旋转单条边上的自旋，或者施加浅层局域量子线路来让全部非对角项变成负数。本节自下而上系统检验这些局域手段：我们先在微观边基矢中显式构造出四步负闭合回路，继而证明单边旋转与保持顶点投影的直积旋转均无法将其消除，随后循序渐进地讲清什么是量子元胞自动机（QCA），以及为何保持局域性的二维变换会撞上根本的拓扑壁垒，从而自然引出后文非局域偏迹与子空间对偶机制。
+
 \subsection{Hen 几何相位判据}
 
 将哈密顿量分解为 $H = \sum_b h_b$，并以实常数 $C_b$ 平移对角元，使 $K_b = C_b I - h_b$ 在固定计算基 $\{|z\rangle\}$ 下具有非负对角元。在顶点集 $\{|z\rangle\}$ 上构造按算符项标记的跃迁多重图 $\mathcal{G}$：对每个非零非对角矩阵元 $K_b(z', z) \neq 0$ 连接一条有向边 $z \xrightarrow{b} z'$，并保留具有不同项标签 $b$ 的平行边（以及厄米共轭的反向跃迁边）。
@@ -248,7 +304,7 @@ $\mathrm{SU}(2)_2$ & $2\times 2$ & $(4,2)$ & $(2,2)$ & $(2,2)$ & $(2,2)$ & $9$ &
 
 \subsubsection*{\texorpdfstring{$2\times 2$}{2x2} 环面上的显式四步闭合回路}
 
-为具体展示原生符号问题，考虑常规 $2\times 2$ 周期性蜂窝环面（$E = 12$ 条边），其中 $0$ 号格面的边界边为 $(i_1,\dots,i_6) = (0,4,5,9,10,2)$，六条彼此不同的外腿为 $(1,8,3,7,11,6)$。尽管这六条外腿在 $2\times 2$ 环面上互不相同，六边形的对边仍连接到共享的相邻格面（因此下文给出的普适六-$\sigma$ 见证~\eqref{eq:S2_block} 在 $2\times 2$ 上同样成立；表~\ref{tab:S2_walks} 则展示了一组仅使用更少 $\sigma$ 外腿的 $\epsilon = +1$ 四步闭合回路）。按边索引顺序将边构型记为 $12$ 位数字串（双伊辛中 $2 = \sigma$，$\mathrm{TY}(\mathbb{Z}_3,+1)$ 中 $3 = \sigma$，$\omega = \ee^{2\pi\ii/3}$）：可见第~$3$ 步将下标~$9$ 处的边界边 $i_4$ 从 $0$ 变为 $1$，而第~$4$ 步将下标~$10$ 处的边界边 $i_5$ 从 $0$ 变为 $1$。
+为具体展示原生符号问题，考虑常规 $2\times 2$ 周期性蜂窝环面（$E = 12$ 条边），其中 $0$ 号格面的边界边为 $(i_1,\dots,i_6) = (0,4,5,9,10,2)$，六条彼此不同的外腿为 $(1,8,3,7,11,6)$。尽管这六条外腿在 $2\times 2$ 环面上互不相同，六边形的对边仍连接到共享的相邻格面（因此下文给出的普适六-$\sigma$ 见证~\eqref{eq:S2_block} 在 $2\times 2$ 上同样成立；表~\ref{tab:S2_walks} 则展示了一组仅使用更少 $\sigma$ 外腿的 $\epsilon = +1$ 四步闭合回路）。按边索引顺序将边构型记为 $12$ 位数字串（双伊辛中 $2 = \sigma$，$\mathrm{TY}(\mathbb{Z}_3,+1)$ 中 $3 = \sigma$，$\omega = \ee^{2\pi\ii/3}$）。在表~\ref{tab:S2_walks} 的四步跃迁中，两个模型里位于下标~$9$（从~$0$ 起算）的边界边 $i_4$ 均依次经历 $0 \to \sigma \to 1 \to \sigma \to 0$，而边界边 $i_5$（下标~$10$）在双伊辛中依次经历 $\sigma \to 0 \to \sigma \to 1 \to \sigma$、在 $\mathrm{TY}(\mathbb{Z}_3,+1)$ 中依次经历 $\sigma \to 1 \to \sigma \to 0 \to \sigma$，其余四条边界边 $(0,4,5,2)$ 则在每一步中于 $(0,0,\sigma,0)$ 与 $(\sigma,\sigma,0,\sigma)$ 之间往复翻转。
 
 \begin{table}[htbp]
 \caption{$2\times 2$ 环面单个常规六边形上 $\epsilon = +1$ 时 $B_0$ 的显式四步闭合回路。因为全部四步都会改变 $0$ 号格面六条边界边的等级，即使在求和哈密顿量 $-H$ 中，也唯有 $B_0$ 能连接这些态。}
@@ -314,7 +370,7 @@ B_{v,u} \equiv \frac{\sqrt{d}}{2d} \langle v | B_p^\sigma | u \rangle
 
 \begin{proposition}[单边局域旋转无法消除符号问题]
 \label{prop:S2_single_edge}
-固定 $J_p > 0$。只要满足如下两个条件之一，就不存在作用于单条边 $e$ 上的幺正旋转 $U_e \in U(d+1)$ 能够消除~\Eq{eq:S1_H}~中的负实数或复数闭合回路：(i) 晶格中存在与边 $e$ 不相交且满足 $J_p > 0$ 的六边形 $p$（对于所有 $L \ge 3$ 的常规蜂窝环面均成立，此时 $U_e \otimes I_{\neq e}$ 直接与 $B_p$ 对易）；或者 (ii) 某个格面 $p$ 上的一条负见证回路所经诸态在其余边 $f \neq e$ 上的构型在格面算符的完整支集内唯一确定边 $e$ 上的标签（已在所测试的 $1\times 1$ 与 $1\times 2$ 双伊辛环面以及 $2\times 2$ 双斐波那契环面的每一条边上逐一穷举验证）。
+固定 $J_p > 0$。只要满足如下两个条件之一，就不存在作用于单条边 $e$ 上的幺正旋转 $U_e \in U(d+1)$ 能够消除~\Eq{eq:S1_H}~中的负实数或复数闭合回路：(i) 晶格中存在与边 $e$ 不相交且满足 $J_p > 0$ 的六边形 $p$（对于所有 $L \ge 3$ 且具有均匀活跃耦合 $J_{p'} > 0$ 的常规蜂窝环面均成立，此时 $U_e \otimes I_{\neq e}$ 直接与 $B_p$ 对易）；或者 (ii) 某个格面 $p$ 上的一条负见证回路所经诸态在其余边 $f \neq e$ 上的构型在格面算符的完整支集内唯一确定边 $e$ 上的标签（已在所测试的 $1\times 1$ 与 $1\times 2$ 双伊辛环面以及 $2\times 2$ 双斐波那契环面的每一条边上逐一穷举验证）。
 \end{proposition}
 
 \emph{证明。} 在情形~(i) 中，$[U_e \otimes I_{\neq e}, B_p] = 0$，因此只要 $J_p > 0$，格面 $p$ 上原有的交替-$\sigma$ 见证回路便保持不变，权重仍为 $J_p^4 \chi(b,a)/(2d^2)^4$。在情形~(ii) 中，将负闭合回路 $u_0 \to u_1 \to \dots \to u_\ell = u_0$ 中的任意状态记为 $|a_{u_j}, s_{u_j}\rangle$，其中 $s_{u_j}$ 为其余边 $f \neq e$ 上的构型，而 $a_{u_j}$ 为给定 $s_{u_j}$ 时处于格面算符支集内的边 $e$ 的唯一标签。在每一步 $u_j$ 处，从 $(a_{u_j}, s_{u_j})$ 出发确定性地选择一个使 $|(U_e)_{a_{u_j}, b_{u_j}}|$ 最大的输出标签 $b_{u_j} \in \{0,\dots,d\}$（从而保证旋转后的环路闭合）。由于顶点容许性的唯一性迫使 $B_p$ 湮灭 $a \neq a_{u_j}$ 与 $a' \neq a_{u_{j+1}}$，对 $(a, a')$ 的求和坍缩为单一物理跃迁：
@@ -339,14 +395,20 @@ B_{v,u} \equiv \frac{\sqrt{d}}{2d} \langle v | B_p^\sigma | u \rangle
 
 于是，对任意在顶点 $v$ 满足融合律的全阿贝尔输入三元组 $(a_1, a_2, a_3)$（不妨设 $a_1 + a_2 = a_3$，分裂顶点处按符号作相应调整），每个 $U_e |a_e\rangle$ 均完全落在 $\mathbb{C}[A]$ 内，从而旋转后的直积态 $\bigotimes_{e \ni v} (U_e |a_e\rangle)$ 支集包含于笛卡尔积 $S_1 \times S_2 \times S_3 \subseteq A^3$。由于保持 $Q_v = 1$ 要求 $S_1 \times S_2 \times S_3 \subseteq \{(x_1,x_2,x_3) : x_1 + x_2 = x_3\}$，固定任意两项 $(x_1, x_2) \in S_1 \times S_2$ 就唯一确定 $x_3 = x_1 + x_2$，即 $|S_3| = 1$；同理固定 $(x_1, x_3)$ 唯一确定 $x_2 = x_3 - x_1$（$|S_2|=1$），固定 $(x_2, x_3)$ 唯一确定 $x_1 = x_3 - x_2$（$|S_1|=1$）。因此每个 $U_e$ 都将单个基矢 $|a\rangle$ 映至单个重相位后的基矢 $\ee^{\ii\phi_e(a)} |\pi_e(a)\rangle$。由定理~\ref{thm:S2_hen}，局域置换与重相位保持每条闭合回路上的跃迁相位乘积不变，从而完全保留表~\ref{tab:S2_walks} 与~\Eq{eq:S2_block}~中的符号阻碍。$\square$
 
-\subsection{二维全空间量子元胞自动机为何失效以及超越 FDLU 方案的作用机制}
+\subsection{什么是 QCA、二维局域对角化为何失效以及超越 FDLU 方案的作用机制}
 \label{sec:S2_qca_nogo}
 
-既然单边旋转与保持 $Q_v$ 的直积旋转均无法消除原生负回路，一个自然的问题便是：能否构造多格点量子元胞自动机（QCA）——即全微观张量积边空间 $\mathcal{H}_{\mathrm{full}} = \bigotimes_e \mathcal{H}_e$ 上（可附加局域直积辅助比特）具有一致局域传播半径 $r = O(1)$ 的幺正算符 $U$——来对角化环面 $T^2$ 上的 Levin--Wen 哈密顿量~\cite{LevinWen2005StringNet}，或将受扰非阿贝尔模型变换为局部无负号随机哈密顿量？
+排除了单边旋转与保持顶点条件的直积旋转之后，从严格可解晶格模型出发自然会提出一个基础问题。在不动点（$V = 0$，$K_v, J_p > 0$）处，所有顶点与格面投影算符 $\{Q_v, B_p\}$ 彼此对易，因此一定存在某个幺正基变换 $U$ 将不动点哈密顿量完全对角化，使未受扰模型彻底没有符号问题。那么，为什么不能直接沿用这个思路来解决加上弦张力 $V(x)$ 等现实微扰后的符号问题呢？
 
-在引入结构性禁行定理之前，从物理上看清为何对易的不动点投影算符 $\{Q_v, B_p\}$ 不足以求解受扰弦网模型（即便处处有 $[Q_v, B_p] = 0$）大有裨益。首先，$\{Q_v, B_p\}$ 在环面 $T^2$ 上\emph{并非}完备的对易观测量组。在基态流形（处处 $Q_v = B_p = 1$）中，局域投影算符无法区分拓扑简并基态（$\mathrm{GSD} > 1$），因为它们只能通过绕环面的不可收缩 Wilson 环算符来分辨。这种不完备性在激发态的固定激发构型子块内部同样存在：即便固定了 $k$ 个激发格面（$B_p = 0$）的二值位置 $\mathbf{b}$，仍会留下内部融合树子空间 $\mathcal{H}_{\mathbf{b}}(k)$，其维数随 $k$ 指数增长——在双伊辛模型中按 $2\cdot 3^k + 1 + 6(-1)^k$ 标度，而在双斐波那契模型中按 Lucas 数的平方 $L_k^2 \sim \varphi^{2k}$ 标度（由第~\ref{sec:S6}~节带孔环面 Verlinde 公式导出）。其次，即便人为构造某种全局幺正算符或顺序线路将全部 $\{Q_v, B_p\}$ 化为某个计算基下的局域对角算符，一般局域微扰仍不与 $B_p$ 对易，依然会在这些指数级大子块内部及子块之间产生耦合。在 $2\times 2$ 双斐波那契环面上，经该对角化变换共轭后的单边弦张力 $P_e = |1\rangle_e\langle 1|_e$ 会直接耦合不同激发块（如 $k=0 \leftrightarrow k=2$，见第~\ref{sec:S6}~节）；而即便用顺序 $F$-变换对角化线路共轭一个真空键投影算符 $P_0 = |0\rangle\langle 0|_{b_0}$，也会使该投影算符沿着指数级融合树蔓延开来并产生稠密的负矩阵元——在双斐波那契模型中非零元数高达 $O((1+\sqrt{2})^L)$ 且近 $50\%$ 为负项（见第~\ref{sec:S6}~节与表~\ref{tab:S6_branching}）。
+要在完整微观张量积边空间 $\mathcal{H}_{\mathrm{full}} = \bigotimes_e \mathcal{H}_e$（允许附加局域直积辅助比特）上通过改变基底来求值无符号哈密顿量，会引发关于局域性与经典求值代价的两个独立问题。
+\begin{enumerate}
+\item \emph{保持局域性（即 QCA 的定义）。} 当一个幺正变换 $U$ 保持有界算符传播半径——即随着晶格尺寸增长，每个局域算符 $O$ 的共轭算符 $U O U^\dagger$ 的支集依然局限在原支集周围固定半径 $r = O(1)$ 的邻域内时——称其为\emph{量子元胞自动机（QCA）}。有界传播是令局域蒙特卡洛更新保持低廉开销的一种方式，而支集更大的算符仍可能允许高效计算其矩阵元（诸如后文保持追踪变量不被旋转的偏迹系综等方法，则彻底回避了算符共轭）。QCA 中最简单的一类是由有限层互不交叠的局域幺正门构成的\emph{有限深度局域幺正线路（FDLU）}，无法被任何 FDLU 消除的符号问题称为\emph{内禀符号问题}~\cite{SmithGolanRingel2020Intrinsic}。
+\item \emph{较低的经典计算开销。} 仅有算符局域性对 QMC 还远远不够，经典计算机上的每一步蒙特卡洛更新都必须能够高效求值跃迁权重并抽样更新。实际计算开销取决于算法如何求值权重与提议更新，而统计完整枚举算符矩阵中的非零元数目只度量显式制表该算符的代价。
+\end{enumerate}
 
-在完整微观边空间 $\mathcal{H}_{\mathrm{full}}$ 上施加二维局域性时，拓扑局域不可区分性~\cite{BravyiHastingsMichalakis2010TQO} 无条件排除了 $T^2$ 上有界传播半径的全空间对角化，而 QCA 坍缩与 FDLU 判据结合则在显式的局域基与对称性假设下制约了全空间局部无负号随机化。首先，拓扑局域不可区分性阻止任何有界传播半径的 $\mathcal{H}_{\mathrm{full}}$ 幺正算符把拓扑简并环面基态映为经典直积态：
+在环面 $T^2$ 上审视相互对易的不动点投影算符 $\{Q_v, B_p\}$，就能看清仅保留它们的本征值会遗漏哪些信息，以及直接对角化不动点为何面临困难。首先，不同于平庸的原子绝缘体，$\{Q_v, B_p\}$ 在环面 $T^2$ 上\emph{并非}完备的对易观测量组。在基态流形（处处 $Q_v = B_p = 1$）中，局域投影算符无法区分拓扑简并基态（$\mathrm{GSD} > 1$），因为它们仅在绕环面的不可收缩 Wilson 环算符上有差异。同样的不完备性延续到激发扇区：在顶点容许子空间 $\mathcal{H}_{Q_v=1}$ 内，即使固定了 $k$ 个激发格面（$B_p = 0$）的二值位置 $\mathbf{b}$，仍然残留内部融合树子空间 $\mathcal{H}_{\mathbf{b}}(k)$，其维数随 $k$ 指数增长，在双伊辛中按 $2\cdot 3^k + 1 + 6(-1)^k$ 标度，而在双斐波那契中按 Lucas 数平方 $L_k^2 \sim \varphi^{2k}$ 标度（由第~\ref{sec:S6}~节带孔环面 Verlinde 公式导出，诸如 $2\times 2$ 全-$\sigma$ 态之类的 $Q_v = 0$ 缺陷构型落在这些计数之外的独立缺陷扇区中）。其次，如果放弃严格的有界传播局域性，沿融合树构造顺序 $F$-变换线路 $U_{\mathrm{diag}}$ 将 $\{Q_v, B_p\}$ 对角化，一般局域微扰不与 $B_p$ 对易，仍会在这些指数级大块内部和各块之间诱发混合。在 $2\times 2$ 双斐波那契环面上，共轭单边弦张力 $P_e = |1\rangle_e\langle 1|_e$ 直接混合不同激发数扇区（$k=0 \leftrightarrow k=2$，见第~\ref{sec:S6}~节）。在另一组一维融合树扫描中，共轭真空键投影 $P_0 = |0\rangle\langle 0|_{b_0}$ 具有 $\nnz(\tilde{P}_0) = O((1+\sqrt{2})^L)$ 个非零元，在 $L = 16$ 时所计数的非零元中有 $48.78\%$ 为负值（见第~\ref{sec:S6}~节与表~\ref{tab:S6_branching}）。沿该链缩并单个矩阵元 $(\tilde{P}_0)_{cc'}$ 需花费 $O(L)$ 次运算，而总非零计数仅衡量显式算符表的大小（即便跨 $L$ 个量子比特对单格点 Pauli 算符 $X$ 取恒等直积，也同样包含 $2^L$ 个非零元）。
+
+反之，若严格坚守 $\mathcal{H}_{\mathrm{full}}$ 上的二维有界传播局域性，拓扑序本身便筑起一道无法逾越的墙。物理直觉十分明确：假如某个有界传播半径的 QCA 将环面上的两个简并拓扑基态分别映为两个不同的经典计算直积态 $|s\rangle \neq |t\rangle$，这两个直积构型必定至少在某一个格点 $i$ 上取值不同。将单点投影算符 $D_i = |s_i\rangle\langle s_i|_i \otimes I_{\neq i}$ 通过 $U^\dagger$ 拉回原表象，就会得到一个支集完全落在直径 $2r$ 小圆盘内的严格局域算符 $O = U^\dagger D_i U$，而它却能分辨两个拓扑基态，这与拓扑局域不可区分性~\cite{BravyiHastingsMichalakis2010TQO} 直接矛盾。把这一物理图像严格化，便得到全空间上无条件成立的禁行定理：
 
 \begin{proposition}[\texorpdfstring{$T^2$}{T\textasciicircum 2} 上不存在有界传播半径的全空间对角化酉算符]
 \label{prop:S2_no_diag}
@@ -355,13 +417,13 @@ B_{v,u} \equiv \frac{\sqrt{d}}{2d} \langle v | B_p^\sigma | u \rangle
 
 \emph{证明。} 反设 $U H U^\dagger$ 在 $\{|s\rangle\}$ 下对角。则 $P' = U P U^\dagger$ 亦在 $\{|s\rangle\}$ 下对角且秩 $> 1$，故至少有两个对角元等于 $1$，从而在 $P'$ 的支集中存在两个在某个格点 $i$ 处取不同值的直积态 $|s\rangle \neq |t\rangle$（$s_i \neq t_i$）。取 $D_i = |s_i\rangle\langle s_i|_i \otimes I_{\neq i}$ 并令 $|\psi_s\rangle = U^\dagger |s\rangle$、$|\psi_t\rangle = U^\dagger |t\rangle$（满足 $P|\psi_s\rangle = |\psi_s\rangle$ 与 $P|\psi_t\rangle = |\psi_t\rangle$）。由于 $U^\dagger$ 的传播半径为 $r$，$O \equiv U^\dagger D_i U$ 的支集落在以 $i$ 为中心、直径 $\le 2r < d_{\mathrm{code}}$ 的圆盘之内。应用 $P O P = c(O) P$ 即得 $1 = \langle s | D_i | s \rangle = \langle \psi_s | P O P | \psi_s \rangle = c(O)$ 且 $0 = \langle t | D_i | t \rangle = \langle \psi_t | P O P | \psi_t \rangle = c(O)$，产生矛盾。$\square$
 
-同样的矛盾可直接推广到当 $L \to \infty$ 时满足 $\|P O P - c(O) P\| = o(1)$ 的任何简并低能带，且命题~\ref{prop:S2_no_diag} 已在 Lean~4 中完成机器验证（\texttt{TY.diagonalization\_no\_go}，见表~\ref{tab:S7_lean}）。仅凭局域不可区分性本身，仍允许哈密顿量被化为\emph{局部无负号随机}（locally stoquastic）形式——其基态由直积弦的等权重叠加构成，例如无扭曲环面码。而要进一步排除局部无负号随机化，则须将 Freedman--Hastings QCA 坍缩定理与显式结构假设下的 FDLU 判据结合起来。第一步，Freedman 与 Hastings~\cite{FreedmanHastings2020QCA} 证明，在有界几何假设下（允许引入局域直积辅助比特），二维空间中 $\mathcal{H}_{\mathrm{full}}$ 上每一个严格保持局域性的玻色子 QCA 都稳定分解为一个有限深度局域幺正线路（FDLU）接一个晶格坐标平移，即 $U \simeq V_{\mathrm{FDLU}} \circ \Pi$。由于格点置换 $\Pi$ 仅重新标记经典直积态而不改变任何闭合回路权重，任何二维 QCA 方案都归约为 FDLU 方案。第二步，Smith、Golan 与 Ringel~\cite{SmithGolanRingel2020Intrinsic} 在局域基与对称性保持假设下证明，经 FDLU 将二维拓扑哈密顿量变为局部无负号随机形式会迫使拓扑自旋多重集 $\{\theta_a\}$ 构成完整单位根集合的并集（这一结论在阿贝尔非手性拓扑序中已获严格证明，并在文献~\cite{SmithGolanRingel2020Intrinsic} 第 VII.B 节借助普适波函数交叠猜想推广至双斐波那契等非阿贝尔序）；而 Seo、You、Kim 与 Cho~\cite{SeoYouKimCho2025GaussSum} 推导了 $(S,T)$ 模矩阵上的 Gauss 和判据，同时明确指出双伊辛与双斐波那契模型落在该 Gauss 和定理已证适用范围之外~\cite{SeoYouKimCho2025GaussSum}。因此，只要上述 FDLU 假设成立且该拓扑序违反相应的必要自旋集或 Gauss 和条件，局部无负号 QCA 方案在该框架内即告失效；独立地，由于 $\sqrt{d}\notin\mathbb{Z}$，非阿贝尔 $\mathrm{TY}(\mathbb{Z}_d,\chi,\epsilon)$ 落在有限群扭曲量子偶 $\mathcal{D}^\omega(G)$ 之外，而命题~\ref{prop:S2_no_diag} 则无条件排除了有界传播半径的对角化算符。
+同样的矛盾可直接推广到当 $L \to \infty$ 时满足 $\|P O P - c(O) P\| = o(1)$ 的任何简并低能带，且命题~\ref{prop:S2_no_diag} 已在 Lean~4 中完成机器验证（\texttt{TY.diagonalization\_no\_go}，见表~\ref{tab:S7_lean}）。退一步，即使放弃完全对角化，只要求将哈密顿量变为\emph{局部无负号随机}（locally stoquastic）形式（即非对角元均为非正数，如无扭曲环面码），依然绕不开二维 QCA 壁垒。第一步，Freedman 与 Hastings~\cite{FreedmanHastings2020QCA} 证明，在有界几何假设下（允许引入局域直积辅助比特），二维空间中 $\mathcal{H}_{\mathrm{full}}$ 上每一个严格保持局域性的玻色子 QCA 都稳定分解为一个有限深度局域幺正线路（FDLU）接一个晶格坐标平移，即 $U \simeq V_{\mathrm{FDLU}} \circ \Pi$。由于格点置换 $\Pi$ 仅重新标记经典直积态而不改变任何闭合回路权重，任何二维全空间 QCA 都不具备超越 FDLU 的额外能力。第二步，Smith、Golan 与 Ringel~\cite{SmithGolanRingel2020Intrinsic} 在局域基与对称性保持假设下证明，经 FDLU 将二维拓扑哈密顿量变为局部无负号随机形式会迫使拓扑自旋多重集 $\{\theta_a\}$（即涌现任意子自转 $2\pi$ 所获相位）构成完整单位根集合的并集（这一结论在阿贝尔非手性拓扑序中已获严格证明，并在文献~\cite{SmithGolanRingel2020Intrinsic} 第 VII.B 节借助普适波函数交叠猜想推广至双斐波那契等非阿贝尔序）；而 Seo、You、Kim 与 Cho~\cite{SeoYouKimCho2025GaussSum} 推导了编织与自旋模矩阵 $(S,T)$ 上的 Gauss 和判据，同时明确指出双伊辛与双斐波那契模型落在该 Gauss 和定理已证适用范围之外~\cite{SeoYouKimCho2025GaussSum}。因此，只要上述 FDLU 假设成立且该拓扑序违反相应的必要自旋集或 Gauss 和条件，局部无负号 QCA 方案在该框架内即告失效；独立地，由于 $\sqrt{d}\notin\mathbb{Z}$，非阿贝尔 $\mathrm{TY}(\mathbb{Z}_d,\chi,\epsilon)$ 落在有限群扭曲量子偶 $\mathcal{D}^\omega(G)$（即对具有响应 $\omega$ 的 $(2+1)$ 维对称保护拓扑相进行规范化所得的有限群规范理论，见第~\ref{sec:S5}~节）之外，而命题~\ref{prop:S2_no_diag} 则无条件排除了有界传播半径的对角化算符。
 
-因此，要想在保持经典蒙特卡洛求值低复杂度的同时绕开这一二维 QCA 壁垒，就必须放宽上述全空间定理中的至少一条前提（五类结构性方案总结于表~\ref{tab:S2_landscape}）：
+理解了不动点对角化与 FDLU 为何双双碰壁，突破方向也就水落石出。要想在绕开二维 QCA 壁垒的同时继续把经典蒙特卡洛每步求值控制在低代价，就必须放宽上述全空间定理中的至少一条前提（表~\ref{tab:S2_landscape} 总结了五类结构体制）：
 \begin{enumerate}
-\item \emph{子空间受限的非局域对角相位酉算符（$\tilde{U}$ 与 Morita 线路）。} Shackleton~\cite{Shackleton2026TQD} 在扭曲量子偶 $\mathcal{D}^\omega(G)$ 的顶点容许（$Q_v = 1$）、局域平庸磁通（$B_p = 1$）规范希尔伯特空间上构造了一个\emph{全局非局域}的对角规范 SPT 相位酉算符 $\tilde{U}$（第~\ref{sec:S5}~节进一步将其与 Lootens 等人针对群论弦网的深度-$3$ Morita FDLU~\cite{LootensVancraeynestSchuchVerstraete2022Morita} 复合）。尽管 $\tilde{U}$ 既不在 $\mathcal{H}_{\mathrm{full}}$ 上保持局域性，也不是无约束 QCA，它在平坦规范子代数内的经典计算开销仍为常数甚至为零：对角电算符与 $\tilde{U}$ 平庸对易（映射开销为零），而修饰局域顶点移动 $A_v^g$ 的上链相位借助三维配边不变性沿可收缩路径在局域相互抵消（每步 $O(1)$）。然而在闭环面上，该构造对 $\mathbb{Z}_2^3$ Type-III 扭曲会在 $E_0 + 1$ 处遭遇非平庸的三维环面和乐相位 $\Phi_\omega(a,b,c)$（第~\ref{sec:S5}~节），且无法包含有限 $K_v$ 顶点违背与磁通激发，同时局限于具有整数量子维数的有限群量子偶~\cite{Ostrik2003ModuleCategories}。
-\item \emph{守恒扇区偏迹 QMC（本文方案）。} 第~\ref{sec:S3}~节不在 $\mathcal{H}_{\mathrm{full}}$ 上构造显式的局域基变换 $U O U^\dagger$，而是只追踪粗粒化的二值等级 $x_e \in \{0,1\}$，并在完整 $(d+1)^E$ 边空间的守恒顶点缺陷与阿贝尔磁通对称扇区 $(q,\eta)$ 内将不可见的内部 $A$-标签解析求迹消去。由于所有二值等级势 $V(x)$ 与等级观测量仅依赖被追踪的 $x_e$，它们在世界线系综中直接保持 $O(1)$ 局域对角形式而无需任何算符共轭，同时每个扇区的迹都确定性地归约为可在 $O(d^2 N)$ 次操作内算出的纤维维数。尽管第~\ref{sec:S3_fdlu}~节利用不衰减环关联函数证明 $\mathcal{H}_{\mathrm{full}}$ 上不存在任何 FDLU 能实现底层的置换基底，该策略依然在任意 $T$ 与有限 $K_v$ 下解决了全部 $\mathrm{TY}(A,\chi,\epsilon)$ 模型及任意实 $A$-对称势 $V(x)$。显式破缺 $A$-荷守恒的微扰或在双斐波那契等非 TY 理论中动力学增殖 $\sigma$-涡旋的情形则落在此对称约化之外（第~\ref{sec:S6}~节）。
-\item \emph{更高的空间维度（三维）。} 由于 Freedman--Hastings 的 $\mathrm{FDLU}\times\text{平移}$ 坍缩仅限于二维空间，三维空间中 $\mathcal{H}_{\mathrm{full}}$ 上确实存在能够给出 $O(1)$ 局域算符映射的真正无约束非 FDLU Clifford QCA，相关结果将另文报道。
+\item \emph{子空间受限的非局域相位酉算符（$\tilde{U}$ 与 Morita 线路）。} 工作在扭曲量子偶 $\mathcal{D}^\omega(G)$ 的规范希尔伯特空间内部（允许保持局域冻结格面翻转的守恒静态磁通扇区，并在双半子基准算例中加入有限能量高斯定律项~\cite[第~V--VI 节、附录~D]{Shackleton2026TQD}）而不维持 $\mathcal{H}_{\mathrm{full}}$ 上的全空间局域性，Shackleton~\cite{Shackleton2026TQD} 构造了\emph{全局非局域}的对角规范相位酉算符 $\tilde{U}$（第~\ref{sec:S5}~节进一步检验了借助 Lootens 等人深度为 $3$ 的 Morita 线路~\cite{LootensVancraeynestSchuchVerstraete2022Morita} 进行拓展的可行性）。这一具体算例展示了超越 FDLU 的变换如何仍保持较低的经典 QMC 求值开销：在平坦规范子代数内，对角电算符与 $\tilde{U}$ 平庸对易（映射开销为零），而修饰局域顶点移动 $A_v^g$ 的拓扑相位因子借助三维时空路径无关性（配边不变性）沿可收缩路径相消（每步 $O(1)$）。然而在闭环面上，该构造对反常的三闭链 $\mathbb{Z}_2^3$ Type-III 扭曲会在 $E_0 + 1$ 处遭遇非平庸的三维环面类 Berry 相位（和乐不变量 $\Phi_\omega(a,b,c)$，见第~\ref{sec:S5}~节），在格面翻转更新下保持磁通静态，且局限于具有整数量子维数的有限群量子偶~\cite{Ostrik2003ModuleCategories}。
+\item \emph{守恒扇区偏迹 QMC（本文方案）。} 第~\ref{sec:S3}~节避免在 $\mathcal{H}_{\mathrm{full}}$ 上构造任何显式的局域基变换 $U O U^\dagger$，转而仅追踪粗粒化的二值等级 $x_e \in \{0,1\}$，并在完整 $(d+1)^E$ 边空间的守恒顶点缺陷与阿贝尔磁通对称分块 $(q,\eta)$ 内将隐藏的内部 $A$-标签解析求迹消去。由于局域（有界程长）的二值等级势 $V(x)$ 与局域等级观测量仅依赖被追踪的 $x_e$，每步蒙特卡洛更新无需任何算符共轭即可直接在世界线系综中以 $O(1)$ 代价完成局域能量求值，同时每个扇区的迹都确定性地归约为可在 $O(d^2 N)$ 次操作内算出的纤维维数。尽管第~\ref{sec:S3_fdlu}~节利用不衰减环关联函数证明 $\mathcal{H}_{\mathrm{full}}$ 上不存在任何 FDLU 或二维 QCA 能局域制备底层的置换基底，该策略依然在任意 $T$ 与有限 $K_v$ 下解决了整类无穷 $\mathrm{TY}(A,\chi,\epsilon)$ 模型及任意实 $A$-对称势 $V(x)$。显式破缺 $A$-荷守恒的微扰或在双斐波那契等非 TY 理论中动力学增殖 $\sigma$-涡旋的情形则落在此对称约化之外（第~\ref{sec:S6}~节）。
+\item \emph{更高的空间维度（三维）。} 由于 Freedman--Hastings 的 $\mathrm{FDLU}\times\text{平移}$ 坍缩严格仅限于二维空间，三维空间允许在 $\mathcal{H}_{\mathrm{full}}$ 上构造真正具有 $O(1)$ 局域算符映射的无约束非 FDLU Clifford QCA，从而在二维禁行壁垒适用范围之外开启另一类迥异的超越 FDLU 机制。
 \end{enumerate}
 
 \begin{table}[htbp]
@@ -379,23 +441,23 @@ B_{v,u} \equiv \frac{\sqrt{d}}{2d} \langle v | B_p^\sigma | u \rangle
 \parbox[t]{3.0cm}{\raggedright FDLU $\times$ 平移 / 无约束二维 QCA~\cite{FreedmanHastings2020QCA,SmithGolanRingel2020Intrinsic,SeoYouKimCho2025GaussSum}} &
 \parbox[t]{3.3cm}{\raggedright 具有 $O(1)$ 传播半径的完整局域空间 $\mathcal{H}_{\mathrm{full}}$} &
 \parbox[t]{2.3cm}{\raggedright $O(1)$ 局域映射} &
-\parbox[t]{3.6cm}{\raggedright 无扭曲 $\mathcal{D}(G)$ 中的任意局域算符} &
+\parbox[t]{3.6cm}{\raggedright 无扭曲 $\mathcal{D}(G)$ 中的阿贝尔环面或量子偶不动点，以及群基底下的无负号电性微扰} &
 \parbox[t]{4.0cm}{\raggedright 命题~\ref{prop:S2_no_diag} 无条件排除 $T^2$ 对角化；FDLU 自旋与 Gauss 和判据在局域基假设下排除诸多无负号方案（文献~\cite{SeoYouKimCho2025GaussSum} 尚未覆盖伊辛/斐波那契）；$\sqrt{d}\notin\mathbb{Z}$ 落在 $\mathcal{D}(G)$ 之外} \\[4pt]
-\parbox[t]{3.0cm}{\raggedright Shackleton TQD + 深度-$3$ Morita FDLU~\cite{Shackleton2026TQD,LootensVancraeynestSchuchVerstraete2022Morita}} &
-\parbox[t]{3.3cm}{\raggedright 投影平坦磁通规范子代数（$B_p = 1$）} &
+\parbox[t]{3.0cm}{\raggedright 规范 SSE 与拟议 Morita 拓展~\cite{Shackleton2026TQD,LootensVancraeynestSchuchVerstraete2022Morita}} &
+\parbox[t]{3.3cm}{\raggedright 静态磁通扇区，在双半子中含非平坦扇区} &
 \parbox[t]{2.3cm}{\raggedright $0$ 映射 / $O(1)$ 局域} &
 \parbox[t]{3.6cm}{\raggedright $\Phi_\omega \equiv +1$ 类上的对角电凝聚微扰（$\delta_{g\in H}$）} &
-\parbox[t]{4.0cm}{\raggedright $\mathbb{Z}_2^3$ Type-III 在 $T^2$ 的 $E_0+1$ 处失效（$\Phi_\omega \neq 1$，第~\ref{sec:S5}~节）；排除有限 $K_v$ 与 $\sqrt{d} \notin \mathbb{Z}$~\cite{Ostrik2003ModuleCategories}} \\[4pt]
+\parbox[t]{4.0cm}{\raggedright Type-III $\mathbb{Z}_2^3$ 在 $T^2$ 平坦扇区存在负权顶点闭合回路（第~\ref{sec:S5}~节）；双半子允许有限能量高斯缺陷；所有有限群量子偶均具整数量子维数~\cite{Ostrik2003ModuleCategories}} \\[4pt]
 \parbox[t]{3.0cm}{\raggedright 偏迹 QMC（全部 TY，本文工作）} &
 \parbox[t]{3.3cm}{\raggedright 跨越全部 $(q,\eta)$ 扇区的完整 $(d+1)^E$ 边空间} &
-\parbox[t]{2.3cm}{\raggedright $O(1)$ $V(x)$ / $O(d^2 N)$ 纤维} &
-\parbox[t]{3.6cm}{\raggedright 任意实数纯等级势 $V(x)$、有限 $K_v$ 与任意有限 $T$（覆盖全部 $\mathrm{TY}(A,\chi,\epsilon)$）} &
+\parbox[t]{2.3cm}{\raggedright $O(1)$ 局域 $V(x)$ / $O(d^2 N)$ 纤维} &
+\parbox[t]{3.6cm}{\raggedright 任意局域实数纯等级势 $V(x)$、有限 $K_v$ 与任意有限 $T$（覆盖全部 $\mathrm{TY}(A,\chi,\epsilon)$）} &
 \parbox[t]{4.0cm}{\raggedright 要求 $A$-荷守恒且 $V(x)$ 保 $A$-对称（仅依赖等级）；不覆盖混合 $A$-荷微扰与非 TY 缺陷} \\[4pt]
 \parbox[t]{3.0cm}{\raggedright 顺序 $F$-线路 / MERA（斐波那契）~\cite{ChenDuaHermeleStephenTantivasadakarnVanhoveZhao2024SQC,KoenigReichardtVidal2009ER}} &
-\parbox[t]{3.3cm}{\raggedright $\mathcal{H}_{Q_v=1}$ 的融合树 / 因果锥表示} &
-\parbox[t]{2.3cm}{\raggedright $O((1+\sqrt{2})^L)$ 至 $\exp(\sqrt{N})$} &
+\parbox[t]{3.3cm}{\raggedright $\mathcal{H}_{Q_v=1}$ 中的融合树；严格 MERA 消去需在每个被消去格面满足 $B_p = 1$} &
+\parbox[t]{2.3cm}{\raggedright $O(L)$ 单矩阵元缩并；$O((1+\sqrt{2})^L)$ 至 $\exp(\sqrt{N})$ 矩阵支集} &
 \parbox[t]{3.6cm}{\raggedright 固定激发构型零微扰 / 小团簇检验} &
-\parbox[t]{4.0cm}{\raggedright 非 Clifford 分支使 $P_0, P_e$ 蔓延出稠密负项（$L_k^2 \sim \varphi^{2k}$，第~\ref{sec:S6}~节）} \\[4pt]
+\parbox[t]{4.0cm}{\raggedright 非 Clifford 分支使 $P_e$ 耦合于 $k=0\leftrightarrow 2$（$2\times 2$），并使 $\tilde{P}_0$ 具 $O((1+\sqrt{2})^L)$ 个非零元（$L=16$ 时非零元中 $48.78\%$ 为负，$L_k^2 \sim \varphi^{2k}$，第~\ref{sec:S6}~节）} \\[4pt]
 \parbox[t]{3.0cm}{\raggedright 无约束三维 Clifford QCA} &
 \parbox[t]{3.3cm}{\raggedright 完整三维自旋空间 $\mathcal{H}_{\mathrm{full}}$（超越二维 Freedman--Hastings）} &
 \parbox[t]{2.3cm}{\raggedright $O(1)$ Pauli 串映射} &
@@ -411,9 +473,11 @@ B_{v,u} \equiv \frac{\sqrt{d}}{2d} \langle v | B_p^\sigma | u \rangle
 \section{有限 \texorpdfstring{$T$}{T}、有限 \texorpdfstring{$K_v$}{Kv} 下的非负 SSE、纤维计数、环面迹与 FDLU 不可行性}
 \label{sec:S3}
 
+本节详细展开偏迹 QMC 方法的解析核心。背后的物理图像与处理相互作用费米子的行列式 QMC 一脉相承：我们仅在蒙特卡洛抽样中追踪每条边携带阿贝尔弦还是非阿贝尔缺陷 $\sigma$ 的二值变量 $x_e \in \{0,1\}$，而在各守恒对称分块内部将不可见的阿贝尔自由度解析求和消去。首先，我们证明每条闭合虚时世界线历史必然落入两个全局分支之一，即等于整数分块维数 $m(x_0,\eta,q) \ge 0$ 的偶分支，以及由体拓扑基态简并度严格锁定为 $\Tr(W) = +d$ 的全奇环面迹分支。随后，我们说明对顶点与磁通投影作傅里叶展开如何将任意含缺陷晶格上的 $m(x_0,\eta,q)$ 化简为 $O(d^2 N)$ 步的生成树递推计算，并用不衰减环关联证明任何二维 FDLU 都无法局域构造出这一基底。
+
 \subsection{守恒特征标扇区与连续时间配分函数}
 
-下面逐步证明：仅测量二值等级 $x = (x_e)_{e=1}^E \in \mathbb{F}_2^E$ 并对不可见的阿贝尔自由度求迹，如何在任意有限实数 $K_v$、$J_p \ge 0$、两种指标 $\epsilon = \pm 1$ 以及任意实数纯等级势 $V(x)$ 下，在常规连通蜂窝环面的完整 $(d+1)^E$ 维边希尔伯特空间上给出严格非负的随机级数展开（其中 $B_p^s$ 在局域顶点有效支集 $D_p = 1$ 外零延拓，包括 $B_p^0 = D_p$）。须注意非负性与计算复杂度之间的明确区分：世界线测度的非负性对\emph{任意}实函数 $V(x)$ 皆成立，而高效模拟则额外要求 $V(x)$ 能够被高效给出且具有局域性（从而在固定 $d$ 与直接查询扇区标签时，$V(x)$ 与单步更新均只花费 $O(1)$ 代价）；此外，权重非负性与下文的纤维维数多项式上界均不自动蕴含对马尔可夫链自关联时间的一般上界。
+下面逐步证明：仅测量二值等级 $x = (x_e)_{e=1}^E \in \mathbb{F}_2^E$ 并对不可见的阿贝尔自由度求迹，如何在任意有限实数 $K_v$、$J_p \ge 0$、两种指标 $\epsilon = \pm 1$ 以及任意实数纯等级势 $V(x)$ 下，在常规连通蜂窝环面的完整 $(d+1)^E$ 维边希尔伯特空间上给出严格非负的随机级数展开（其中 $B_p^s$ 在局域顶点有效支集 $D_p = 1$ 外零延拓，包括 $B_p^0 = D_p$）。须注意世界线正性与计算复杂度之间的明确区分。世界线测度的非负性对\emph{任意}实函数 $V(x)$ 皆成立，而高效模拟则额外要求能够快速计算 $V(x)$ 沿历史轨迹的权重贡献。有界程长局域性提供了一种途径，某些集体势同样满足这一条件，例如无限程耦合 $V(x) = (\sum_e x_e)^2$ 只需实时维护总和 $\sum_e x_e$，仍能让六边翻转在 $O(1)$ 次算术运算内更新能量。同时，下文的秩上界并不构成对马尔可夫链自关联时间的一般约束。
 
 首先收集哈密顿量~\eqref{eq:S1_H}~的所有精确对易对称性。固定顶点投影算符 $\{Q_v\}$ 的一组二值取向 $q = (q_v) \in \{0,1\}^{N_v}$，并定义六个边界顶点全部通过检验的\emph{良性格面}集合：
 \begin{equation}
@@ -424,7 +488,7 @@ G = \{p : q_v = 1 \text{ 对所有 } v \in \partial p \text{ 成立}\}.
 \Pi_{p,\eta_p} = \frac{1}{d} \sum_{a \in A} \overline{\eta_p(a)}\, B_p^a \qquad (p \in G),
 \label{eq:S3_charproj}
 \end{equation}
-其中指标为群特征标 $\eta_p \in \widehat{A} \equiv \Hom(A, U(1))$。在携带特征标 $\lambda_p$ 的态上，$\Pi_{p,\eta_p}$ 取值为 $d^{-1}\sum_{a\in A}\overline{\eta_p(a)}\lambda_p(a) = \delta_{\eta_p,\lambda_p}$。而在非良性格面（$p \notin G$）上，对所有 $s \in I$ 均有 $B_p^s = 0$，无需指定特征标。于是全边希尔伯特空间正交分解为\emph{等级纤维}的直和：
+其中指标为群特征标 $\eta_p \in \widehat{A} \equiv \Hom(A, U(1))$（对循环群 $A = \mathbb{Z}_d$ 而言，它们正是离散傅里叶模式 $\eta_p(a) = \ee^{2\pi\ii k_p a / d}$，其中 $k_p \in \{0,\dots,d-1\}$，平庸特征标 $\eta_p = 1$ 对应零阿贝尔磁通）。在携带特征标 $\lambda_p$ 的态上，$\Pi_{p,\eta_p}$ 取值为 $d^{-1}\sum_{a\in A}\overline{\eta_p(a)}\lambda_p(a) = \delta_{\eta_p,\lambda_p}$。而在非良性格面（$p \notin G$）上，对所有 $s \in I$ 均有 $B_p^s = 0$，无需指定特征标。于是全边希尔伯特空间正交分解为\emph{等级纤维}的直和：
 \begin{equation}
 \mathcal{H}_{\mathrm{full}} = \bigoplus_{q \in \{0,1\}^{N_v}} \bigoplus_{\eta \in \widehat{A}^G} \bigoplus_{x \in \mathbb{F}_2^E} \mathcal{H}_{x,\eta,q}, \qquad
 m(x,\eta,q) \equiv \dim \mathcal{H}_{x,\eta,q} \in \mathbb{Z}_{\ge 0}.
@@ -502,7 +566,7 @@ m(x_0,\eta,q), & \text{对所有 } p \text{ 均有 } k_p = 0, \\
 
 \subsubsection*{作为有限群移位乘时钟算符的阿贝尔格面环}
 
-对每个良性格面 $p \in G$ 与 $a \in A$，将 $s = a$ 代入 LLB 核~\eqref{eq:S1_LLB}。由于 $d_a = 1$ 且平移 $a \in A$ 保持阿贝尔与 $\sigma$ 类型不变（每条边界边均满足 $d_{i'_j} = d_{i_j}$），\Eq{eq:S1_R}~立刻化简为 $R = 1$。同样，两个真空弯折 $F(i_6, a, -a; i_6, i'_6, 0)$ 与 $\overline{F(i_4, a, -a; i_4, i'_4, 0)}$ 均等于 $1$（即便在 $i_6 = \sigma$ 或 $i_4 = \sigma$ 时也是如此），因为~\Eq{eq:S1_F}~中不包含只含一个 $\sigma$ 与两条阿贝尔弦 $(a,-a)$ 的非平庸 $F$-符号。绕带分支条件~\eqref{eq:S1_branchings}~的边界边 $(i_1,\dots,i_6)$，$(1,2,3)$ 上的顺时针定向与 $(4,5,6)$ 上的逆时针定向分别迫使偶边界边满足 $i'_j = i_j - a$（$j \in \{1,2,3\}$）与 $i'_j = i_j + a$（$j \in \{4,5,6\}$），同时保持 $\sigma$ 边界边不变。在每个角点 $C_j$ 处，若两条相邻边界边一条为 $\sigma$ 而另一条为 $b \in A$，则外腿必为 $\sigma$，且 $\sigma$ 一侧的输出边界边融合为阿贝尔弦（例如在 $C_2$ 处 $(\bar{a}, \sigma, \sigma)$ 融合至 $i'_2 \in A$），这同样落在~\Eq{eq:S1_F}~的三类非平庸族之外（后者都要求两个 $\sigma$ 输入配一个 $\sigma$ 输出，或三个全为 $\sigma$）。因此，\Eq{eq:S1_F}~中出现非单位相位因子\emph{当且仅当}两条相邻边界边均为 $\sigma$，此时外腿 $e_j$ 必然是一条偶边（$x_{e_j} = 0$）。由~\Eq{eq:S1_F}~直接计算 $C_1,\dots,C_6$ 六个角点项得：
+对每个良性格面 $p \in G$ 与 $a \in A$，将 $s = a$ 代入 LLB 核~\eqref{eq:S1_LLB}。由于 $d_a = 1$ 且平移 $a \in A$ 保持阿贝尔与 $\sigma$ 类型不变（每条边界边均满足 $d_{i'_j} = d_{i_j}$），\Eq{eq:S1_R}~立刻化简为 $R = 1$。同样，两个真空弯折 $F(i_6, a, -a; i_6, i'_6, 0)$ 与 $\overline{F(i_4, a, -a; i_4, i'_4, 0)}$ 均等于 $1$（即便在 $i_6 = \sigma$ 或 $i_4 = \sigma$ 时也是如此），因为有序输入 $(i, a, -a)$ 在第~$2$、$3$ 槽位携带阿贝尔标签：全阿贝尔输入给出 $+1$，且 $(\sigma, a, -a)$ 在~\Eq{eq:S1_F}~的规范下同样具有单位振幅（而排列 $(a, \sigma, -a)$ 则可携带相位 $\chi(a, -a)$）。绕带分支条件~\eqref{eq:S1_branchings}~的边界边 $(i_1,\dots,i_6)$，$(1,2,3)$ 上的顺时针定向与 $(4,5,6)$ 上的逆时针定向分别迫使偶边界边满足 $i'_j = i_j - a$（$j \in \{1,2,3\}$）与 $i'_j = i_j + a$（$j \in \{4,5,6\}$），同时保持 $\sigma$ 边界边不变。在每个角点 $C_j$（$s = a \in A$）处，阿贝尔环路标签 $a$ 或 $\bar{a}$ 位于第~$1$ 槽位（$C_2, C_3$）、第~$2$ 槽位（$C_1, C_4$）或第~$3$ 槽位（$C_5, C_6$），而相邻的两条边界边 $(i_{j-1}, i_j)$ 及其平移后对应的 $(i'_{j-1}, i'_j)$ 保持各自的 $\sigma$-等级不变。将槽位逐一比对~\Eq{eq:S1_F}~中的三类非单位 $F$-符号族，可彻底排除第三类（$F(\sigma,\sigma,\sigma;\sigma,u,v)$），仅留下 $F(u,\sigma,v;\sigma,\sigma,\sigma) = \chi(u,v)$（对应第~$1$ 与第~$3$ 槽位）和 $F(\sigma,v,\sigma;u,\sigma,\sigma) = \chi(v,u)$（对应第~$2$ 槽位），这两类均要求角点其余非外腿槽位全部携带 $\sigma$。因此，每当两条相邻边界边一条为 $\sigma$ 而另一条为 $b \in A$ 时，外腿必为 $\sigma$，且所得 $F$-符号必等于 $+1$（例如在 $C_2$ 处取 $i_1 = \sigma$ 与 $i_2 = b \in A$，则有 $i'_1 = \sigma$、$i'_2 \in A$ 及 $e_2 = \sigma$，给出 $F(\bar{a}, \sigma, \sigma; i'_2, \sigma, b)$，落在~\Eq{eq:S1_F}~的全部三类之外）。由此可知，$C_j$ 仅在两条相邻边界边同时为 $\sigma$ 时才可能偏离 $+1$，此时外腿 $e_j$ 必为偶边（$x_{e_j} = 0$），且 $C_j = \chi(a, e_j)^{\pm 1}$（当 $a = 0$ 或 $e_j = 0$ 时仍等于 $+1$）。由~\Eq{eq:S1_F}~直接计算 $C_1,\dots,C_6$ 六个角点项得：
 \begin{equation}
 \overline{\chi(-a,e_1)},\quad
 \overline{\chi(-a,e_2)},\quad
@@ -540,14 +604,14 @@ K(a,u) = Z(u) \prod_{p \in G} U_p(a_p).
 m(x,\eta,q) = d^{|E_0| - |G| - |V_0|} \sum_{(a,u) \in R_0} c(a,u) \prod_{p \in G} \overline{\eta_p(a_p)} \prod_{v \in V_0} \kappa_v(u_v).
 \label{eq:S3_m_rank}
 \end{equation}
-为在 $R_0$ 上求取 $c(a,u)$，从基矢 $|z = 0\rangle$ 出发由右向左依次作用 $K(a,u)$：由于每个 $t_p(a_p)$ 都保持所有散度 $\delta_v$ 不变，沿从 $|0\rangle$ 回到 $|0\rangle$ 的每一步中 $\delta_v(z) = 0$ 始终保持不变（因此 $Z(u)$ 在每一步都平庸地取 $1$），只需在施加 $t_p(a_p)$ \emph{之前}于当前中间标签 $z$ 处乘上相应的格面时钟 $L_p(a_p; z)$ 即可。等价地，复合两个广义移位-时钟三元组 $(t, L, c)$ 与 $(t', L', c')$（带撇映射先作用）遵循 $(t, L, c) \circ (t', L', c') = (t+t',\, L L',\, c c' L(t'))$。因为所有 $U_p(a_p)$ 彼此对易且 $[Z(u), U_p(a_p)] = 0$，映射 $(a,u) \mapsto K(a,u)$ 是 $A^G \times A^{V_0}$ 的群表示，它在 $R_0$ 上限制为标量数乘 $c(a,u) I$；因此 $c : R_0 \to U(1)$ 是 $R_0$ 的一维特征标。
+为在 $R_0$ 上求取 $c(a,u)$，从基矢 $|z = 0\rangle$ 出发由右向左依次作用 $K(a,u)$：由于每个 $t_p(a_p)$ 都保持所有散度 $\delta_v$ 不变，沿从 $|0\rangle$ 回到 $|0\rangle$ 的每一步中 $\delta_v(z) = 0$ 始终保持不变（因此 $Z(u)$ 在每一步都平庸地取 $1$），只需在施加 $t_p(a_p)$ \emph{之前}于当前中间标签 $z$ 处乘上相应的格面时钟 $L_p(a_p; z)$ 即可。等价地，将 $(t, L, c) \circ (t', L', c')$ 作用在 $|z\rangle$ 上（带撇映射先作用）给出 $(t,L,c)\bigl(c' L'(z)|z+t'\rangle\bigr) = c c' L(z+t')L'(z)|z+t+t'\rangle = c c' L(t') L(z)L'(z)|z+t+t'\rangle$（因 $L$ 为乘法特征标，满足 $L(z+t')=L(z)L(t')$），从而确立复合规则 $(t, L, c) \circ (t', L', c') = (t+t',\, L L',\, c c' L(t'))$。因为所有 $U_p(a_p)$ 彼此对易且 $[Z(u), U_p(a_p)] = 0$，映射 $(a,u) \mapsto K(a,u)$ 是 $A^G \times A^{V_0}$ 的群表示，它在 $R_0$ 上限制为标量数乘 $c(a,u) I$；因此 $c : R_0 \to U(1)$ 是 $R_0$ 的一维特征标。
 
 \subsubsection*{\texorpdfstring{$|R_0| \le d^2$}{|R0| <= d\textasciicircum 2} 与 \texorpdfstring{$O(d^2 N)$}{O(d\textasciicircum 2 N)} 算法的生成树证明}
 
 为何核 $R_0$ 的阶具有独立于晶格体积 $N$ 的上界？对每个非良性格面 $p \notin G$ 约定 $a_p = 0$。在每个顶点 $v$ 处，用统一的双分量顶点态 $(t_v, \tilde{u}_v) \in A^2$ 来概括局域变量：
 \begin{enumerate}
 \item 在全偶边顶点 $v \in V_0$ 处，与之相邻的三个格面（由相邻偶边上零移位条件所迫）共享同一个参数 $t_v$，而该顶点的傅里叶参数提供 $\tilde{u}_v = u_v$，按 $\delta_v$ 决定的符号向三条相邻边各自贡献 $\pm u_v$ 的时钟指数。
-\item 在两条 $\sigma$ 边顶点处，夹着唯一偶边的两个格面共享一个参数 $t_v$，而夹在两条 $\sigma$ 边之间的第三个格面提供第二个参数 $\tilde{u}_v = r_v$，并通过~\Eq{eq:S3_Up}~向那条唯一偶边贡献对角角点时钟 $\pm r_v$。
+\item 在两条 $\sigma$ 边顶点处，夹着唯一偶边的两个格面共享一个参数 $t_v$，而夹在两条 $\sigma$ 边之间的第三个格面提供第二个参数 $\tilde{u}_v = r_v$，并通过~\Eq{eq:S3_Up}~向那条唯一偶边贡献对角角点时钟 $\pm r_v$（具体而言，在~\Eq{eq:S3_Up}~中，仅当与某条外连偶边 $e_j$ 相邻的两条格面边界边同时为 $\sigma$ 时，格面 $p$ 才会在 $e_j$ 上插入角点相位 $\chi(a_p, z_{e_j})^{\pm 1}$，这恰恰发生在双-$\sigma$ 顶点唯一偶边所对的第三个格面上）。
 \item 在奇数条 $\sigma$ 边顶点处，相邻的三个格面均为非良性格面，故 $t_v = \tilde{u}_v = 0$。
 \end{enumerate}
 现在考察任意连接顶点 $v_1, v_2$ 并分隔格面 $p_1, p_2$ 的偶边 $e \in E_0$：
@@ -566,7 +630,7 @@ m(x,\eta,q) = d^{|E_0| - |G| - |V_0|} \sum_{(a,u) \in R_0} c(a,u) \prod_{p \in G
 
 \subsubsection*{二进制输入下的多项式 Smith 标准型算法}
 
-若群 $A \cong \bigoplus_{i=1}^r \mathbb{Z}_{d_i}$ 以二进制输入的循环阶数 $d_i$ 给出（元素表示为模 $d_i$ 的整数向量，此时 $d$ 本身随 $\sum_i \log d_i$ 呈指数级），且双特征标 $\chi$ 与良性格面特征标 $\eta_p$ 通过模 $\operatorname{lcm}_i(d_i)$（$2\pi$ 的有理数倍）的整数双线性配对及相位向量显式给出，则可借助 Smith 标准型绕开对 $d^2$ 个种子的枚举。由于沿着生成树跨越偶边只会复制 $t$ 和 $\pm\tilde{u}$，跨越 $\sigma$ 边只会置换 $\{t, r\}$，树上每处参数 $(a_p, u_v)$ 要么为 $0$，要么等于两个根参数 $(s_1, s_2)$ 之一的带符号拷贝（从不出现 $s_1 \pm s_2$）。据此将求和~\eqref{eq:S3_m_rank}~按 $(s_1, s_2)$ 的四种零/非零支集模式划分为：$(s_1=0, s_2=0)$、$(s_1\neq 0, s_2=0)$、$(s_1=0, s_2\neq 0)$ 以及 $(s_1\neq 0, s_2\neq 0)$。在每一种模式下，$\prod_{v \in V_0} \kappa_v(u_v)$ 都是单个常数整数（因为 $q_v = 0$ 时 $\kappa_v(0) = d-1$ 而 $\kappa_v(u\neq 0) = -1$）。通过容斥原理强制施加 $s_\alpha \neq 0$（减去满足 $s_\alpha = 0$ 的子群），可将~\Eq{eq:S3_m_rank}~表达为常数个子群 $K \le R_0$ 上求和的线性组合，其中每个 $K$ 由整系数同余方程组定义。计算同余矩阵的整数 Smith 标准型可在多项式比特复杂度内求出 $K$ 的阶 $|K|$ 及其生成元；因为 $c(a,u)\prod_p \overline{\eta_p(a_p)}$ 是 $K$ 的一维有理相位特征标，只需在生成元上检验其（模 $2\pi$）是否平庸，平庸则返回 $|K|$，否则返回 $0$。须注意，这里界定的是计算单个纤维维数 $m(x,\eta,q)$ 的算术复杂度，而完整世界线历史模拟还包含翻转与 $V$ 的求值。
+尽管诸如 $d = 2, 3$ 等固定小群阶模型均可直接采用上文基于 $d^2$ 个根种子的生成树传播法在 $O(d^2 N)$ 步内高效完成计数，下文构造的 Smith 标准型算法则用于覆盖群阶 $d$ 随输入群二进制编码长度呈指数增长的渐近计算复杂度理论体制。若群 $A \cong \bigoplus_{i=1}^r \mathbb{Z}_{d_i}$ 以二进制输入的循环阶数 $d_i$ 给出（元素表示为模 $d_i$ 的整数向量，此时 $d$ 本身随 $\sum_i \log d_i$ 呈指数级），且双特征标 $\chi$ 与良性格面特征标 $\eta_p$ 通过模 $\operatorname{lcm}_i(d_i)$（$2\pi$ 的有理数倍）的整数双线性配对及相位向量显式给出，则可借助 Smith 标准型绕开对 $d^2$ 个种子的枚举。由于沿着生成树跨越偶边只会复制 $t$ 和 $\pm\tilde{u}$，跨越 $\sigma$ 边只会置换 $\{t, r\}$，树上每处参数 $(a_p, u_v)$ 要么为 $0$，要么等于两个根参数 $(s_1, s_2)$ 之一的带符号拷贝（从不出现 $s_1 \pm s_2$）。据此将求和~\eqref{eq:S3_m_rank}~按 $(s_1, s_2)$ 的四种零/非零支集模式划分为：$(s_1=0, s_2=0)$、$(s_1\neq 0, s_2=0)$、$(s_1=0, s_2\neq 0)$ 以及 $(s_1\neq 0, s_2\neq 0)$。在每一种模式下，$\prod_{v \in V_0} \kappa_v(u_v)$ 都是单个常数整数（因为 $q_v = 0$ 时 $\kappa_v(0) = d-1$ 而 $\kappa_v(u\neq 0) = -1$）。通过容斥原理强制施加 $s_\alpha \neq 0$（减去满足 $s_\alpha = 0$ 的子群），可将~\Eq{eq:S3_m_rank}~表达为常数个子群 $K \le R_0$ 上求和的线性组合，其中每个 $K$ 由整系数同余方程组定义。计算同余矩阵的整数 Smith 标准型可在多项式比特复杂度内求出 $K$ 的阶 $|K|$ 及其生成元；因为 $c(a,u)\prod_p \overline{\eta_p(a_p)}$ 是 $K$ 的一维有理相位特征标，只需在生成元上检验其（模 $2\pi$）是否平庸，平庸则返回 $|K|$，否则返回 $0$。须注意，这里界定的是计算单个纤维维数 $m(x,\eta,q)$ 的算术复杂度，而完整世界线历史模拟还包含翻转与 $V$ 的求值。
 
 \subsection{四个环面缠绕扇区中 \texorpdfstring{$\Tr_{\mathcal{H}_{x_0,1,1}}(W) = +d$}{Tr(W) = +d} 的精确证明}
 \label{sec:S3_traceW}
@@ -606,9 +670,11 @@ m_w \le d \qquad (w \neq 0).
 
 \subsubsection*{第三步：经由分级玻色子 \texorpdfstring{$b$}{b} 统计 Drinfeld 中心 \texorpdfstring{$\mathcal{Z}(\mathrm{TY})$}{Z(TY)}}
 
-利用 Levin--Wen 环面基态与体 Drinfeld 中心 $\mathcal{Z}(\mathrm{TY}(A,\chi,\epsilon))$ 环面希尔伯特空间的等同，我们借助 Gelaki、Naidu 与 Nikshych 的分类~\cite{GelakiNaiduNikshych2009Centers} 来计算 $g_w$。将环柱首尾闭合成环面时，每个简单体任意子贡献一个独立基态，可在实心环面中表现为将该任意子的世界线沿核心轴放置。沿核心方向再放入第二条线表现为融合作用，而绕经线方向环绕一周的线则测量绕核心任意子的全单值编织。
+利用 Levin--Wen 环面基态与体 Drinfeld 中心 $\mathcal{Z}(\mathrm{TY}(A,\chi,\epsilon))$ 环面希尔伯特空间的等同，我们借助 Gelaki、Naidu 与 Nikshych 的分类~\cite{GelakiNaiduNikshych2009Centers} 来计算 $g_w$。用标准的二维凝聚态物理语言来说，将有限环柱首尾相接闭合成环面，会为每一种涌现体任意子留下一个正交基矢，可直观视为将该任意子的通量-电荷世界线沿着环面的某条不可收缩大孔（即加厚实心环面的“核心轴”周期）穿行；沿同一核心孔再作用第二条拓扑环路等价于与被困任意子融合，而垂直绕着环柄缠绕一周的测试环路（“经线”周期）则测量绕行该任意子一周的完整 $2\pi$ 互编织相位。
 
-$\mathrm{TY}(A,\chi,\epsilon)$ 的 $\mathbb{Z}_2$ 分级定义了一个典范的二阶体玻色子 $b$（其底层微观弦为真空 $0$），它的半编织在跨过任意 $a \in A$ 时拾取 $+1$，而在跨过 $\sigma$ 时拾取 $-1$~\cite{GelakiNaiduNikshych2009Centers}。因此，闭合的核心 $b$-线与经线 $b$-线在不改变边标签的前提下恰恰测量微观弦网的两个空间 $\mathbb{Z}_2$ 缠绕符号 $(s_1, s_2) \in \{\pm 1\}^2$，彼此对易且满足 $b_{\mathrm{core}}^2 = b_{\mathrm{mer}}^2 = 1$。在 $\mathcal{Z}(\mathrm{TY}(A,\chi,\epsilon))$ 中（经由 $\chi$ 等同 $\widehat{A} \cong A$），简单体任意子划分为如下三个物理族~\cite{GelakiNaiduNikshych2009Centers}（表~\ref{tab:S3_center}）：$2d$ 个携带 $A$-电荷的阿贝尔激发 $X$，其两个 $\mathbb{Z}_2$ 提升态在 $b_{\mathrm{core}}$ 作用下彼此交换；$c = d(d-1)/2$ 个量子维数为 $2$ 的激发 $Y$，由无序互异对 $\{a_1, a_2\} \subset A$ 构成且在 $b_{\mathrm{core}}$ 融合下保持不动；以及 $2d$ 个携带 $\sigma$-磁通的奇激发 $Z$（量子维数为 $\sqrt{d}$），它们绕 $b_{\mathrm{mer}}$ 编织时产生 $-1$ 符号。
+在任意 $\mathrm{TY}(A,\chi,\epsilon)$ 弦网上，区分阿贝尔弦与缺陷 $\sigma$ 的 $\mathbb{Z}_2$ 宇称定义了一个典范的二阶体玻色子 $b$：其微观边标签纯然为真空 $0$，但其体编织（半编织）相位在跨过任意 $a \in A$ 时拾取 $+1$，而在跨过 $\sigma$ 时拾取 $-1$~\cite{GelakiNaiduNikshych2009Centers}。因此，闭合的 $b$-核心环线 $b_{\mathrm{core}}$ 与经线环线 $b_{\mathrm{mer}}$ 在不改变微观边标签的前提下恰恰测量出 $\sigma$-环路绕 $T^2$ 两个空间周期的缠绕宇称 $(s_1, s_2) \in \{\pm 1\}^2$，彼此对易且满足 $b_{\mathrm{core}}^2 = b_{\mathrm{mer}}^2 = 1$。经由 $\chi$ 等同 $\widehat{A} \cong A$ 后，$\mathcal{Z}(\mathrm{TY}(A,\chi,\epsilon))$ 的简单体任意子划分为如下三个物理族~\cite{GelakiNaiduNikshych2009Centers}（表~\ref{tab:S3_center}）：$2d$ 个携带 $A$-电荷的阿贝尔激发 $X$（分裂为两个由 $b_{\mathrm{core}}$ 互换的 $\mathbb{Z}_2$ 副本），$c = d(d-1)/2$ 个量子维数为 $2$ 的激发 $Y$（由无序互异对 $\{a_1, a_2\} \subset A$ 构成且在 $b_{\mathrm{core}}$ 融合下保持不动），以及 $2d$ 个携带 $\sigma$-磁通的奇激发 $Z$（量子维数为 $\sqrt{d}$），它们绕 $b_{\mathrm{mer}}$ 编织时产生 $-1$ 符号。
+
+以物理最直观的 $d = 2$ 双伊辛模型（$\mathrm{Ising}\boxtimes\overline{\mathrm{Ising}}$）为例，其 $9$ 种体任意子正是由 $\{1,\psi,\sigma\} \times \{1,\bar{\psi},\bar{\sigma}\}$ 组成的配对 $(\alpha, \bar{\beta})$。此时分级玻色子恰为 $b = \psi\bar{\psi}$，它与整数电荷粒子编织平庸（$+1$），而绕过单一 $\sigma$ 或 $\bar{\sigma}$ 扭转缺陷时拾取 $-1$：因此 $2d = 4$ 个 $X = \{1, \psi\bar{\psi}, \psi, \bar{\psi}\}$ 在 $b_{\mathrm{core}}$ 下发生对换 $1 \leftrightarrow \psi\bar{\psi}$ 与 $\psi \leftrightarrow \bar{\psi}$ 且经线为 $+1$；$c = 1$ 个 $Y = \{\sigma\bar{\sigma}\}$ 在 $b_{\mathrm{core}}$ 下保持不变且经线为 $+1$（由于 $(-1)\times(-1)=+1$）；而 $2d = 4$ 个 $Z = \{\sigma, \bar{\sigma}, \sigma\bar{\psi}, \psi\bar{\sigma}\}$ 在 $b_{\mathrm{core}}$ 下成对互换且经线为 $-1$。
 
 \begin{table}[htbp]
 \caption{Drinfeld 中心 $\mathcal{Z}(\mathrm{TY}(A,\chi,\epsilon))$（$|A| = d$）中的简单体任意子分类，对两种指标 $\epsilon = \pm 1$ 均成立~\cite{GelakiNaiduNikshych2009Centers}。}
@@ -617,9 +683,9 @@ $\mathrm{TY}(A,\chi,\epsilon)$ 的 $\mathbb{Z}_2$ 分级定义了一个典范的
 \begin{tabular}{lcccc}
 任意子族 & 数目 & 量子维数 & 核心 $b_{\mathrm{core}}$ 融合作用 & 经线 $b_{\mathrm{mer}}$ 本征值 \\
 \colrule
-$X$ & $2d$ & $1$ & 交换两个 $\mathbb{Z}_2$ 提升态 & $+1$ \\
+$X$ & $2d$ & $1$ & 交换两个 $\mathbb{Z}_2$ 副本 & $+1$ \\
 $Y$ & $c = d(d-1)/2$ & $2$ & 固定每个配对标签 & $+1$ \\
-$Z$ & $2d$ & $\sqrt{d}$ & 交换两个 $\mathbb{Z}_2$ 提升态 & $-1$ \\
+$Z$ & $2d$ & $\sqrt{d}$ & 交换两个 $\mathbb{Z}_2$ 副本 & $-1$ \\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -640,7 +706,7 @@ d, & \text{三个 } w \neq 0 \text{ 扇区各自取}.
 \end{cases}
 \label{eq:S3_TrW}
 \end{equation}
-在 $w = 0$ 处，$W$ 的确在 $d(d+1)/2$ 个 $+1$ 本征值之外携带 $c = d(d-1)/2$ 个 $-1$ 本征值，然而对阿贝尔纤维求迹后，在每一个缠绕扇区、对任意 $A$、$\chi$ 以及 $\epsilon = \pm 1$，全局净迹都保持 $+d > 0$。注意这个全局全格面翻转算符 $W$ 仅属于~\Eq{eq:S3_M}~中的 $k_p = 1$ 分支；第~\ref{sec:S2}~节中的局域四步阻碍发生在单个格面 $p$ 处的偶翻转宇称（各处 $k_p = 0$），并不探测 $\operatorname{spec}(W)$。此外，表~\ref{tab:S3_center} 还清晰揭示了为何只要 $d$ 非完全平方数（$d = 2, 3, 5, 6, \dots$），$\mathcal{Z}(\mathrm{TY})$ 便严格位于所有有限群扭曲量子偶 $\mathcal{D}^\omega(G_{\!f})$ 之外：$\mathcal{D}^\omega(G_{\!f})$ 中的每个简单任意子 $([g], \pi)$ 都具有整数量子维数 $|[g]|\dim\pi \in \mathbb{Z}$~\cite{Ostrik2003ModuleCategories}，而这里的 $2d$ 个体激发 $Z$ 却拥有无理量子维数 $\sqrt{d} \notin \mathbb{Z}$。
+在 $w = 0$ 处，$W$ 的确在 $d(d+1)/2$ 个 $+1$ 本征值之外携带 $c = d(d-1)/2$ 个 $-1$ 本征值，然而对阿贝尔纤维求迹后，在每一个缠绕扇区、对任意 $A$、$\chi$ 以及 $\epsilon = \pm 1$，全局净迹都保持 $+d > 0$。注意这个全局全格面翻转算符 $W$ 仅属于~\Eq{eq:S3_M}~中的 $k_p = 1$ 分支；第~\ref{sec:S2}~节中的局域四步阻碍发生在单个格面 $p$ 处的偶翻转宇称（各处 $k_p = 0$），并不探测 $\operatorname{spec}(W)$。此外，表~\ref{tab:S3_center} 还清晰揭示了为何只要 $d$ 非完全平方数（$d = 2, 3, 5, 6, \dots$），$\mathcal{Z}(\mathrm{TY})$ 便严格位于所有有限群扭曲量子偶 $\mathcal{D}^\omega(G_{\!f})$ 之外：$\mathcal{D}^\omega(G_{\!f})$ 中的每个简单任意子 $([g], \pi)$（由磁通共轭类 $[g]$ 与其中心化子的电不可约射影表示 $\pi$ 共同标记）都具有整数量子维数 $|[g]|\dim\pi \in \mathbb{Z}$~\cite{Ostrik2003ModuleCategories}，而这里的 $2d$ 个体激发 $Z$ 却拥有无理量子维数 $\sqrt{d} \notin \mathbb{Z}$。
 
 \subsection{显式置换基构造与 FDLU 不可行性的环关联证明}
 \label{sec:S3_fdlu}

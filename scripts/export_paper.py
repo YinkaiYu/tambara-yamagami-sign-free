@@ -205,6 +205,25 @@ def try_extract_bracket(text: str, pos: int) -> tuple[str | None, int]:
     return None, pos
 
 
+def extract_bracketed(text: str, pos: int) -> tuple[str, int]:
+    """Extract required [...] group starting at or after whitespace."""
+    return extract_braced(text, pos, "[", "]")
+
+
+def parse_cite_args(text: str, pos: int) -> tuple[list[str], str, int]:
+    """Parse \\cite[note1][note2]{keys} starting right after \\cite."""
+    notes: list[str] = []
+    cur = pos
+    for _ in range(2):
+        opt, nxt = try_extract_bracket(text, cur)
+        if opt is None:
+            break
+        notes.append(opt.strip())
+        cur = nxt
+    keys_arg, end_pos = extract_braced(text, cur)
+    return notes, keys_arg, end_pos
+
+
 def decode_latex_accents(s: str) -> str:
     """Convert common LaTeX text accents, dashes, and escapes to Unicode."""
     def repl_braced(m: re.Match[str]) -> str:
@@ -498,11 +517,22 @@ def build_label_and_cite_index(
     cite_order: dict[str, int] = {}
 
     def record_cites(txt: str) -> None:
-        for m in re.finditer(r"\\cite\{([^}]+)\}", txt):
-            for k in m.group(1).split(","):
+        pos = 0
+        while True:
+            cm = re.search(r"\\cite(?![A-Za-z])", txt[pos:])
+            if not cm:
+                break
+            after_cite = pos + cm.end()
+            try:
+                _notes, arg, nxt = parse_cite_args(txt, after_cite)
+            except ValueError:
+                pos = after_cite
+                continue
+            for k in arg.split(","):
                 kk = k.strip()
                 if kk and kk not in cite_order:
                     cite_order[kk] = len(cite_order) + 1
+            pos = nxt
 
     def index_doc(doc: str, is_sm: bool) -> None:
         sec_idx = 0
@@ -518,7 +548,7 @@ def build_label_and_cite_index(
             r"\\phantomsection\s*\\label\{(?P<ph>[^}]+)\}|"
             r"\\begin\{(?P<env>equation\*?|align\*?|figure\*?|table|theorem|lemma|proposition|corollary|remark)\}|"
             r"\\label\{(?P<lbl>[^}]+)\}|"
-            r"\\cite\{(?P<cite>[^}]+)\}"
+            r"(?P<cite>\\cite)(?![A-Za-z])"
         )
         i = 0
         last_num = ""
@@ -532,10 +562,12 @@ def build_label_and_cite_index(
                 pending_ph = None
             i = m.end()
             if m.group("cite"):
-                for k in m.group("cite").split(","):
+                _notes, arg, endp = parse_cite_args(doc, i)
+                for k in arg.split(","):
                     kk = k.strip()
                     if kk and kk not in cite_order:
                         cite_order[kk] = len(cite_order) + 1
+                i = endp
                 pending_ph = None
                 continue
             if m.group("ph"):
@@ -705,16 +737,38 @@ def _convert_text_macros(
                     i = nxt
                     continue
                 if cmd == "cite":
-                    arg, nxt = extract_braced(seg, after)
+                    notes, arg, nxt = parse_cite_args(seg, after)
                     keys = [k.strip() for k in arg.split(",") if k.strip()]
-                    cites: list[str] = []
-                    for k in keys:
+                    pre_note = notes[0] if len(notes) == 2 else ""
+                    post_note = notes[1] if len(notes) == 2 else (notes[0] if len(notes) == 1 else "")
+                    pre_conv = _convert_text_macros(pre_note, labels, cite_order, mode, is_zh=is_zh) if pre_note else ""
+                    post_conv = _convert_text_macros(post_note, labels, cite_order, mode, is_zh=is_zh) if post_note else ""
+                    pre_pfx = f"{pre_conv} " if pre_conv else ""
+                    post_sfx = f", {post_conv}" if post_conv else ""
+                    if len(keys) == 1 and (pre_conv or post_conv):
+                        k = keys[0]
                         num = cite_order[k]
                         if mode == "html":
-                            cites.append(f"<a class='cite' href='#ref-{html.escape(k)}'>[{num}]</a>")
+                            push_rendered(f"<a class='cite' href='#ref-{html.escape(k)}'>[{pre_pfx}{num}{post_sfx}]</a>")
                         else:
-                            cites.append(f"[[{num}]](#ref-{k})")
-                    push_rendered(", ".join(cites))
+                            push_rendered(f"[[{pre_pfx}{num}{post_sfx}]](#ref-{k})")
+                    elif pre_conv or post_conv:
+                        if mode == "html":
+                            bare = ", ".join(
+                                f"<a class='cite' href='#ref-{html.escape(k)}'>{cite_order[k]}</a>" for k in keys
+                            )
+                            push_rendered(f"[{pre_pfx}{bare}{post_sfx}]")
+                        else:
+                            cites = [f"[{cite_order[k]}](#ref-{k})" for k in keys]
+                            push_rendered(f"[{pre_pfx}{', '.join(cites)}{post_sfx}]")
+                    else:
+                        cites = [
+                            f"<a class='cite' href='#ref-{html.escape(k)}'>[{cite_order[k]}]</a>"
+                            if mode == "html"
+                            else f"[[{cite_order[k]}]](#ref-{k})"
+                            for k in keys
+                        ]
+                        push_rendered(", ".join(cites))
                     i = nxt
                     continue
                 if cmd == "href":
@@ -1010,8 +1064,12 @@ def render_table_block(
     )
 
     md_lines: list[str] = []
+    if tab_id:
+        md_lines.append(f"\n<a id='{tab_id}'></a>")
     if cap_md:
         md_lines.append(f"\n{cap_md}\n")
+    elif tab_id:
+        md_lines.append("")
     flat_rows: list[list[str]] = []
     for r_cells in parsed_rows:
         flat: list[str] = []
@@ -1056,7 +1114,7 @@ def render_display_math(
                 f"<span class='eq-num'>({num})</span>"
                 f"</div>"
             )
-            md_out = f"\n$$\n{clean} \\tag{{{num}}}\n$$\n"
+            md_out = f"\n<a id='{eq_id}'></a>\n\n$$\n{clean} \\tag{{{num}}}\n$$\n"
         else:
             html_out = f"<div class='eq-row'><div class='math-scroll'>$$ {clean_html} $$</div></div>"
             md_out = f"\n$$\n{clean}\n$$\n"
@@ -1090,7 +1148,9 @@ def render_display_math(
         + "</div>"
     )
     tag_str = f" \\tag{{{', '.join(x.strip('()') for x in nums)}}}" if nums else ""
-    md_out = f"\n$$\n{aligned_tex}{tag_str}\n$$\n"
+    anchors_md = "".join(f"<a id='{aid}'></a>" for aid in ids)
+    anchor_prefix_md = f"{anchors_md}\n\n" if anchors_md else ""
+    md_out = f"\n{anchor_prefix_md}$$\n{aligned_tex}{tag_str}\n$$\n"
     return html_out, md_out
 
 
@@ -1115,7 +1175,10 @@ def render_figure_block(
         return "", ""
     img_src = pdf_to_web_svg(inc_m.group(1).strip())
     lbl = lbl_m.group(1).strip() if lbl_m else ""
-    fig_num, fig_id = labels.get(lbl, ("", f"{anchor_prefix}fig"))
+    if lbl and lbl in labels:
+        fig_num, fig_id = labels[lbl]
+    else:
+        fig_num, fig_id = ("", make_anchor(lbl, anchor_prefix) if lbl else "")
     if is_zh:
         fig_title = f"图 {fig_num}." if fig_num else "图."
         zoom_label = "放大图像"
@@ -1133,8 +1196,9 @@ def render_figure_block(
 
     alt_text = html.escape(zoom_title, quote=True)
     lazy_attr = " loading='lazy'" if is_sm else ""
+    id_attr = f" id='{html.escape(fig_id)}'" if fig_id else ""
     html_out = (
-        f"<figure class='fig-card' id='{html.escape(fig_id)}'>"
+        f"<figure class='fig-card'{id_attr}>"
         f"<div class='fig-img-wrap'>"
         f"<img class='svg-zoomable' src='{html.escape(img_src)}' alt='{alt_text}'{lazy_attr} "
         f"data-zoom-src='{html.escape(img_src)}' data-zoom-title='{html.escape(zoom_title, quote=True)}' />"
@@ -1146,7 +1210,8 @@ def render_figure_block(
         f"<figcaption><strong>{html.escape(fig_title)}</strong> {cap_html}</figcaption>"
         f"</figure>"
     )
-    md_out = f"\n![{zoom_title}]({img_src})\n\n**{fig_title}** {cap_md}\n"
+    anchor_md = f"<a id='{fig_id}'></a>\n\n" if fig_id else ""
+    md_out = f"\n{anchor_md}![{zoom_title}]({img_src})\n\n**{fig_title}** {cap_md}\n"
     return html_out, md_out
 
 
@@ -1340,7 +1405,8 @@ def render_env_sequence(
                     joined_h = ih[0][3:-4]
                 li_html.append(f"<li>{joined_h}</li>")
                 bullet = f"{idx}." if env == "enumerate" else "-"
-                md_txt = "\n  ".join(x.strip() for x in im if x.strip())
+                im_lines = [line for block in im if block.strip() for line in block.strip().splitlines()]
+                md_txt = "\n   ".join(im_lines)
                 li_md.append(f"{bullet} {md_txt}")
             html_parts.append(f"<{tag}>" + "".join(li_html) + f"</{tag}>")
             md_parts.append("\n".join(li_md))
@@ -1373,9 +1439,10 @@ def render_env_sequence(
                 + "".join(bh)
                 + "</div>"
             )
+            bm_lines = [line for block in bm if block.strip() for line in block.strip().splitlines()]
             md_parts.append(
-                f"\n> **{kind_lbl} {num}{title_md}.** "
-                + "\n> ".join(x.strip() for x in bm if x.strip())
+                f"\n<a id='{thm_id}'></a>\n\n> **{kind_lbl} {num}{title_md}.** "
+                + "\n> ".join(bm_lines)
                 + "\n"
             )
         elif env == "proof":
@@ -1390,9 +1457,10 @@ def render_env_sequence(
                 + "".join(bh)
                 + "</div>"
             )
+            bm_lines = [line for block in bm if block.strip() for line in block.strip().splitlines()]
             md_parts.append(
                 f"\n> **{kind_lbl}.** "
-                + "\n> ".join(x.strip() for x in bm if x.strip())
+                + "\n> ".join(bm_lines)
                 + "\n"
             )
 
@@ -1607,13 +1675,14 @@ def parse_sm_tex(
                 base_sid = slbl.replace(":", "-") if slbl else f"{base_id}-{ALPHA_SUBSECTIONS[sub_alpha - 1]}"
                 sid = f"{anchor_prefix}{base_sid}"
                 html_blocks.append(f"<h3 id='{html.escape(sid)}'>{html.escape(num_str)} {sh_html}</h3>")
-                md_blocks.append(f"\n### {num_str} {sh_md}\n")
+                md_blocks.append(f"\n<a id='{sid}'></a>\n\n### {num_str} {sh_md}\n")
                 sub_toc.append({"id": sid, "label": f"{num_str} {sh_html}"})
             else:
                 sid = f"{anchor_prefix}{slbl.replace(':', '-')}" if slbl else ""
                 id_attr = f" id='{html.escape(sid)}'" if sid else ""
+                anchor_md = f"<a id='{sid}'></a>\n\n" if sid else ""
                 html_blocks.append(f"<h4{id_attr}>{sh_html}</h4>")
-                md_blocks.append(f"\n#### {sh_md}\n")
+                md_blocks.append(f"\n{anchor_md}#### {sh_md}\n")
             hb, mb = render_env_sequence(
                 sub_body, True, labels, cite_order, eq_counter, thm_counters,
                 is_zh=is_zh, anchor_prefix=anchor_prefix,
@@ -2956,7 +3025,7 @@ def run_check(
         if banned in html_text:
             errors.append(f"Forbidden clutter/CSS string present in main.html: {banned!r}")
 
-    # 5. Unique IDs and zero broken #anchor links
+    # 5. Unique IDs and zero broken #anchor links (in both main.html and main.md)
     id_list = re.findall(r"""\bid=['"]([^'"]+)['"]""", body_only)
     dup_ids = [k for k, cnt in Counter(id_list).items() if cnt > 1]
     for d in dup_ids:
@@ -2965,6 +3034,15 @@ def run_check(
     for target in re.findall(r"""href=['"]#([^'"]+)['"]""", body_only):
         if target not in all_ids:
             errors.append(f"Broken internal link href='#{target}' in main.html")
+
+    md_id_list = re.findall(r"""\bid=['"]([^'"]+)['"]""", md_text)
+    md_dup_ids = [k for k, cnt in Counter(md_id_list).items() if cnt > 1]
+    for d in md_dup_ids:
+        errors.append(f"Duplicate anchor id='{d}' in main.md")
+    md_ids = set(md_id_list)
+    for target in re.findall(r"""\]\(#([^)]+)\)""", md_text):
+        if target not in md_ids:
+            errors.append(f"Broken internal link ](#{target}) in main.md")
 
     # 6. Main Text figures must NOT use loading='lazy'; SM figures MUST use loading='lazy'
     main_m = re.search(r"""<article id=['"]main-text['"][^>]*>(.*?)</article>""", body_only, flags=re.S)
