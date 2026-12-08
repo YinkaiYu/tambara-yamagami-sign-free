@@ -1,13 +1,26 @@
 \PassOptionsToPackage{hyphens}{url}
 \documentclass[10pt,twocolumn,aps,prl,amsmath,amssymb,superscriptaddress,longbibliography,floatfix]{revtex4-2}
 
-\usepackage{newtxtext}
-\usepackage{newtxmath}
+\usepackage{iftex}
+\ifpdftex
+    \usepackage{newtxtext}
+    \usepackage{newtxmath}
+\else
+    \usepackage{fontspec}
+    \setmainfont{TeX Gyre Termes}
+    \usepackage{unicode-math}
+    \setmathfont{TeX Gyre Termes Math}
+\fi
 \usepackage{microtype}
 
 \usepackage{graphicx}
 \usepackage{dcolumn}
-\usepackage{bm}
+\ifpdftex
+    \usepackage{bm}
+\else
+    \providecommand{\bm}[1]{\symbf{#1}}
+    \renewcommand{\bm}[1]{\symbf{#1}}
+\fi
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -25,7 +38,9 @@
     \noindent{\color{PRLBlue}\itshape #2}\nobreak\hspace{0.15em}---\hspace{0.3em}\ignorespaces
 }
 \usepackage{braket}
-\usepackage{CJK}
+\ifpdftex
+    \usepackage{CJK}
+\fi
 \usepackage{indentfirst}
 \usepackage{cases}
 
